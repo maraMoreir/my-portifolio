@@ -147,6 +147,16 @@ export const Hero: React.FC = () => {
               desacoplamento arquitetural e construção de soluções preparadas
               para crescimento.
             </Description>
+            <Description
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+            >
+              Sou formada em Análise e Desenvolvimento de Sistemas pela
+              Universidade Estácio de Sá (2022–2024) e atualmente estou cursando
+              o MBA em Engenharia de Software com IA da FullCycle e também fazendo
+              um curso de cibersegurança Hackers do Bem (MCTI/RNP).
+            </Description>
           </TextContent>
 
           <VisualContent aria-label="3D visualization">
