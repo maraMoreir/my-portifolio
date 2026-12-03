@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link, useLocation } from "react-router-dom";
 import { useSectionNav } from "../../shared/hooks/useSectionNav";
+import { useAuth } from "../auth/hooks";
 
 interface NavLink {
   label: string;
@@ -112,6 +114,22 @@ const NavItem = styled.a<{ $active?: boolean }>`
   }
 `;
 
+// Atalho discreto para a área admin: separado dos links públicos por uma
+// linha fina e com um tom mais apagado, para não chamar a atenção de quem
+// só está visitando o portfólio.
+const AdminNavItem = styled(NavItem)`
+  margin-left: ${({ theme }) => theme.spacing.xs};
+  padding-left: ${({ theme }) => theme.spacing.md};
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  opacity: ${({ $active }) => ($active ? 1 : 0.7)};
+  border-left: 1px solid rgba(123, 44, 255, 0.25);
+  border-radius: 0;
+
+  &:hover {
+    opacity: 1;
+  }
+`;
+
 const HamburgerButton = styled.button`
   display: none;
   flex-direction: column;
@@ -215,11 +233,23 @@ const MobileNavItem = styled.a<{ $active?: boolean }>`
   }
 `;
 
+const MobileAdminNavItem = styled(MobileNavItem)`
+  margin-top: ${({ theme }) => theme.spacing.xs};
+  border-top: 1px solid rgba(123, 44, 255, 0.15);
+  border-radius: 0;
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+`;
+
 export const Header: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>("hero");
   const [menuOpen, setMenuOpen] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const handleNavClick = useSectionNav();
+  const { pathname } = useLocation();
+  const { isAuthenticated } = useAuth();
+  // Logada vai direto ao painel; senão, para o login (que volta ao painel).
+  const adminHref = isAuthenticated ? "/admin" : "/admin/login";
+  const onAdmin = pathname.startsWith("/admin");
 
   useEffect(() => {
     const sectionMap = new Map<Element, string>();
@@ -288,6 +318,14 @@ export const Header: React.FC = () => {
                 </NavItem>
               );
             })}
+            <AdminNavItem
+              as={Link}
+              to={adminHref}
+              $active={onAdmin}
+              aria-current={onAdmin ? "page" : undefined}
+            >
+              Admin
+            </AdminNavItem>
           </Nav>
 
           <HamburgerButton
@@ -330,6 +368,15 @@ export const Header: React.FC = () => {
                 </MobileNavItem>
               );
             })}
+            <MobileAdminNavItem
+              as={Link}
+              to={adminHref}
+              $active={onAdmin}
+              aria-current={onAdmin ? "page" : undefined}
+              onClick={() => setMenuOpen(false)}
+            >
+              Admin
+            </MobileAdminNavItem>
           </MobileMenu>
         )}
       </AnimatePresence>
