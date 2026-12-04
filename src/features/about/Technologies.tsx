@@ -40,7 +40,7 @@ const technologies = [
   },
   {
     category: 'Enterprise & Integração',
-    techs: ['SAP Business One', 'SAP ERP', 'NF-e / NFS-e / CT-e / GNRE', 'TaxOne / Mastersaf', 'Integrações Corporativas', 'Sistemas Legados'],
+    techs: ['SAP Business One', 'SAP ERP', 'NF-e / NFS-e / CT-e / GNRE', 'TaxPlus', 'TaxOne / Mastersaf', 'Integrações Corporativas', 'Sistemas Legados'],
   },
   {
     category: 'IA Generativa',
