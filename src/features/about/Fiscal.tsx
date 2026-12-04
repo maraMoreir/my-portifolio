@@ -7,13 +7,6 @@ import { FadeInWhenVisible } from "../../shared/animations/FadeInWhenVisible";
 
 const FiscalContainer = styled(Section)``;
 
-const Intro = styled.p`
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.lg};
-  line-height: 1.7;
-  max-width: 800px;
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
-`;
 
 const FeatureIcon = styled.div`
   font-size: ${({ theme }) => theme.fontSizes.xxl};
@@ -74,10 +67,6 @@ export const Fiscal: React.FC = () => (
   <FiscalContainer id="fiscal">
     <Container>
       <SectionTitle>Documentos Fiscais & ERP</SectionTitle>
-      <Intro>
-        Desde 2020 trabalho com plataformas que processam e integram documentos
-        fiscais eletrônicos entre SAP, serviços cloud e sistemas corporativos.
-      </Intro>
       <FadeInWhenVisible delay={0.2}>
         <Grid $columns={2}>
           {items.map((item) => (
