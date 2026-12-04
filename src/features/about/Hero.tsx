@@ -134,7 +134,7 @@ export const Hero: React.FC = () => {
               role="heading"
               aria-level={1}
             >
-              Desenvolvedora de Software
+              Desenvolvedora de Software .NET
             </Headline>
             <Description
               initial={{ opacity: 0, y: 50 }}
@@ -146,6 +146,15 @@ export const Hero: React.FC = () => {
               modernização de código legado. Forte atuação em resiliência,
               desacoplamento arquitetural e construção de soluções preparadas
               para crescimento.
+            </Description>
+            <Description
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+            >
+              Sou formada em Análise e Desenvolvimento de Sistemas pela
+              Universidade Estácio de Sá e atualmente estou cursando o MBA em
+              Engenharia de Software com IA da FullCycle.
             </Description>
           </TextContent>
 
