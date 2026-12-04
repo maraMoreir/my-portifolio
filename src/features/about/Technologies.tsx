@@ -24,19 +24,27 @@ const TechList = styled.div`
 const technologies = [
   {
     category: 'Frontend',
-    techs: ['React', 'TypeScript', 'Styled-components', 'HTML5 / CSS3'],
+    techs: ['React', 'Angular', 'TypeScript', 'JavaScript', 'SAP UI5', 'HTML5 / CSS3', 'Styled-components'],
   },
   {
     category: 'Backend',
-    techs: ['C#', '.NET / ASP.NET Core', 'Entity Framework Core'],
+    techs: ['C#', '.NET 8 / ASP.NET Core', 'APIs REST', 'Microsserviços', 'GraphQL', 'SOAP', 'WebSockets', 'Entity Framework Core', 'Dapper'],
   },
   {
     category: 'Dados & Infra',
-    techs: ['SQL Server', 'PostgreSQL', 'MySQL', 'Docker', 'RabbitMQ', 'Microsoft Azure'],
+    techs: ['SQL Server', 'PostgreSQL', 'MySQL', 'SAP HANA', 'Redis', 'Docker', 'Kubernetes', 'CI/CD (GitLab)', 'Microsoft Azure'],
+  },
+  {
+    category: 'Mensageria & Arquitetura',
+    techs: ['RabbitMQ', 'Event-Driven', 'Outbox Pattern', 'CQRS', 'Clean Architecture', 'Arquitetura Hexagonal', 'DDD'],
   },
   {
     category: 'Enterprise & Integração',
-    techs: ['SAP Business One', 'SAP ERP', 'Integrações Corporativas', 'NF-e / NFSe / DFe', 'Sistemas Legados'],
+    techs: ['SAP Business One', 'SAP ERP', 'NF-e / NFS-e / CT-e / GNRE', 'TaxOne / Mastersaf', 'Integrações Corporativas', 'Sistemas Legados'],
+  },
+  {
+    category: 'IA Generativa',
+    techs: ['LLMs', 'Agentes de IA', 'MCP (Model Context Protocol)', 'Claude Code'],
   },
 ];
 
