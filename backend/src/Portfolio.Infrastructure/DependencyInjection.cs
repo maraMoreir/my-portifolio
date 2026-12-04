@@ -7,9 +7,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Portfolio.Application.Auth;
 using Portfolio.Application.Posts;
+using Portfolio.Application.Radar;
 using Portfolio.Infrastructure.Auth;
 using Portfolio.Infrastructure.Identity;
 using Portfolio.Infrastructure.Persistence;
+using Portfolio.Infrastructure.Radar;
 using Portfolio.Infrastructure.Seed;
 
 namespace Portfolio.Infrastructure;
@@ -72,6 +74,15 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IPasswordAuthenticator, PasswordAuthenticator>();
         services.AddSingleton<ITokenService, JwtTokenService>();
+
+        services.Configure<RadarOptions>(configuration.GetSection(RadarOptions.SectionName));
+        services.AddScoped<IRadarRepository, RadarRepository>();
+        services.AddHttpClient<IRadarFeedClient, RadarFeedClient>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(20);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("PortfolioRadar/1.0");
+        });
+        services.AddHostedService<RadarRefreshWorker>();
 
         return services;
     }

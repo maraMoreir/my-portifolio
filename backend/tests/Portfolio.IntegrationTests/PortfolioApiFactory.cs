@@ -36,6 +36,8 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
         // tests log in many times against the same loopback IP partition,
         // so it's relaxed here rather than testing around production limits.
         Environment.SetEnvironmentVariable("RateLimiting__LoginPermitLimit", "1000");
+        // No outbound calls to news feeds during tests.
+        Environment.SetEnvironmentVariable("Radar__Enabled", "false");
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
