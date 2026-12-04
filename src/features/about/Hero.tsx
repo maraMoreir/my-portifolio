@@ -134,7 +134,7 @@ export const Hero: React.FC = () => {
               role="heading"
               aria-level={1}
             >
-              Desenvolvedora de Software
+              Desenvolvedora de Software .NET
             </Headline>
             <Description
               initial={{ opacity: 0, y: 50 }}

@@ -189,7 +189,7 @@ export const Footer: React.FC = () => {
             {/* Brand */}
             <FooterSection variants={itemVariants}>
               <BrandName>Silmara M.</BrandName>
-              <BrandTagline>Desenvolvedora de Software</BrandTagline>
+              <BrandTagline>Desenvolvedora de Software .NET</BrandTagline>
             </FooterSection>
 
             {/* Contact */}
