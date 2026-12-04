@@ -55,8 +55,8 @@ const Status = styled.div`
 `;
 
 /**
- * "Radar da Reforma": latest news about the tax reform that mention fiscal
- * documents (NF-e, NFS-e, CT-e, Notas Técnicas...). The API collects them
+ * "Radar da Reforma": latest news about the tax reform (IBS, CBS, ISS) and its
+ * fiscal documents (NF-e, CT-e, BP-e, DC-e, Notas Técnicas...). The API collects them
  * from news feeds; here we only list headline, source and date, linking to
  * the original article. Hidden when no API is configured.
  */
@@ -93,8 +93,9 @@ export const RadarReforma: React.FC = () => {
       <Container>
         <SectionTitle>Radar da Reforma</SectionTitle>
         <Intro>
-          Notícias recentes da Reforma Tributária sobre documentos fiscais: NF-e, NFC-e, NFS-e,
-          CT-e, IBS/CBS e Notas Técnicas. Atualizado automaticamente.
+          Novidades da Reforma Tributária: IBS, CBS, ISS e os documentos fiscais NF-e, NFC-e,
+          NFS-e, CT-e, MDF-e, GNRE, BP-e (TM e TA), NFCom, DC-e e Notas Técnicas. Atualizado
+          automaticamente.
         </Intro>
 
         {isLoading ? (

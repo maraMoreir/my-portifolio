@@ -10,5 +10,5 @@ export interface RadarNews {
   topics: string[];
 }
 
-export const getRadarNews = async (take = 9): Promise<RadarNews[]> =>
+export const getRadarNews = async (take = 12): Promise<RadarNews[]> =>
   apiFetch<RadarNews[]>(`/radar?take=${take}`, { skipAuth: true });

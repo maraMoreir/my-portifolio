@@ -4,7 +4,7 @@ using Portfolio.Application.Radar;
 
 namespace Portfolio.Api.Controllers;
 
-/// <summary>Public "Radar da Reforma": latest news about the tax reform that mention fiscal documents.</summary>
+/// <summary>Public "Radar da Reforma": latest news about the tax reform (IBS, CBS, ISS...) and its fiscal documents.</summary>
 [ApiController]
 [Route("api/radar")]
 [AllowAnonymous]
