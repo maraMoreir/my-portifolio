@@ -36,7 +36,7 @@ const features = [
     icon: "🛡️",
     name: "Sistemas Resilientes",
     description:
-      "Aplicações preparadas para falhas com retry strategies, isolamento de serviços e graceful degradation.",
+      "Aplicações preparadas para falhas com estratégias de retry, isolamento de serviços e degradação controlada.",
   },
   {
     icon: "🔧",
@@ -73,7 +73,7 @@ export const Engineering: React.FC = () => {
   return (
     <EngineeringContainer id="engineering">
       <Container>
-        <SectionTitle>Performance & Segurança</SectionTitle>
+        <SectionTitle>Engenharia</SectionTitle>
 
         <FadeInWhenVisible delay={0.2}>
           <Grid $columns={2}>
