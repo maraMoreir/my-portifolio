@@ -32,18 +32,6 @@ const items = [
       "Envio, recepção, consulta e processamento de NF-e, NFS-e, CT-e, MDF-e, DF-e e GNRE, com ingestão de XML por NSU, e-mail, importação manual e provedores externos.",
   },
   {
-    icon: "📜",
-    name: "Reforma Tributária",
-    description:
-      "Implementação dos requisitos das Notas Técnicas: novos grupos, campos, validações e regras exigidas.",
-  },
-  {
-    icon: "🏛️",
-    name: "Módulo GNRE em .NET 8",
-    description:
-      "Reestruturação arquitetural e migração de componentes legados, com as regras de negócio centralizadas na camada de domínio.",
-  },
-  {
     icon: "🔗",
     name: "SAP Business One",
     description:
