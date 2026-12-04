@@ -36,7 +36,7 @@ const technologies = [
   },
   {
     category: 'Enterprise & Integração',
-    techs: ['SAP Business One', 'SAP', 'Integrações Corporativas', 'NF-e / NFSe / DFe', 'Sistemas Legados'],
+    techs: ['SAP Business One', 'SAP ERP', 'Integrações Corporativas', 'NF-e / NFSe / DFe', 'Sistemas Legados'],
   },
 ];
 

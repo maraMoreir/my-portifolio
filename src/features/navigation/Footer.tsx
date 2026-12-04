@@ -152,7 +152,10 @@ const FooterBottom = styled.div`
 const NAV_LINKS = [
   { label: "Início", href: "#hero" },
   { label: "Tecnologias", href: "#technologies" },
+  { label: "Fiscal & ERP", href: "#fiscal" },
   { label: "Engenharia", href: "#engineering" },
+  { label: "Projetos", href: "#projects" },
+  { label: "IA Aplicada", href: "#ai" },
   { label: "Blog", href: "#blog" },
 ];
 

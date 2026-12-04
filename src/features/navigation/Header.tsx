@@ -13,12 +13,24 @@ interface NavLink {
 const NAV_LINKS: NavLink[] = [
   { label: "Início", href: "#hero" },
   { label: "Tecnologias", href: "#technologies" },
+  { label: "Fiscal & ERP", href: "#fiscal" },
   { label: "Engenharia", href: "#engineering" },
+  { label: "Projetos", href: "#projects" },
+  { label: "IA", href: "#ai" },
   { label: "Blog", href: "#blog" },
   { label: "Contato", href: "#footer" },
 ];
 
-const SECTION_IDS = ["hero", "technologies", "engineering", "blog", "footer"];
+const SECTION_IDS = [
+  "hero",
+  "technologies",
+  "fiscal",
+  "engineering",
+  "projects",
+  "ai",
+  "blog",
+  "footer",
+];
 
 const HeaderWrapper = styled(motion.header)`
   position: fixed;
@@ -72,8 +84,11 @@ const Nav = styled.nav`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.md};
+  white-space: nowrap;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
+  /* Com 9 itens o menu não cabe em telas médias: abaixo de 1024px usa o
+     menu hambúrguer. */
+  @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: none;
   }
 `;
@@ -156,7 +171,7 @@ const HamburgerButton = styled.button`
     outline-offset: 2px;
   }
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
+  @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     display: flex;
   }
 `;
@@ -281,7 +296,7 @@ export const Header: React.FC = () => {
   // Close mobile menu on resize to desktop
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth > 768) setMenuOpen(false);
+      if (window.innerWidth > 1024) setMenuOpen(false);
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);

@@ -153,9 +153,8 @@ export const Hero: React.FC = () => {
               transition={{ duration: 0.8, delay: 0.3 }}
             >
               Sou formada em Análise e Desenvolvimento de Sistemas pela
-              Universidade Estácio de Sá e atualmente estou cursando
-              o MBA em Engenharia de Software com IA da FullCycle e também fazendo
-              um curso de cibersegurança Hackers do Bem (MCTI/RNP).
+              Universidade Estácio de Sá e atualmente estou cursando o MBA em
+              Engenharia de Software com IA da FullCycle.
             </Description>
           </TextContent>
 
