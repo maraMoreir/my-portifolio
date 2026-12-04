@@ -71,7 +71,7 @@ const retailFlow = {
     "Precisa falar com qualquer ERP (SAP, Protheus, Sankhya): camada anticorrupção com modelo canônico e adaptadores.",
     "LGPD: CPF guardado só como fingerprint HMAC, consultas auditadas e retenção por categoria de dado.",
   ],
-  stack: [".NET 10", "PostgreSQL", "RabbitMQ", "Wolverine", "Outbox e Saga", "OpenTelemetry", "Testes de caos"],
+  stack: [".NET 10", "PostgreSQL", "RabbitMQ", "Wolverine", "Outbox e Saga", "OpenTelemetry"],
   link: {
     href: "https://github.com/maraMoreir/retail-flow",
     label: "Ler o código e os ADRs no GitHub",
