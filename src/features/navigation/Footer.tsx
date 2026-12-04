@@ -1,7 +1,6 @@
 import React from "react";
 import styled from "styled-components";
 import { motion } from "framer-motion";
-import { useSectionNav } from "../../shared/hooks/useSectionNav";
 
 const FooterWrapper = styled.footer`
   background: rgba(5, 1, 15, 0.85);
@@ -23,15 +22,10 @@ const FooterInner = styled.div`
 `;
 
 const FooterGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: ${({ theme }) => theme.spacing.xl};
+  display: flex;
+  justify-content: center;
+  text-align: center;
   margin-bottom: ${({ theme }) => theme.spacing.xl};
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
-    grid-template-columns: 1fr;
-    gap: ${({ theme }) => theme.spacing.lg};
-  }
 `;
 
 const FooterSection = styled(motion.div)``;
@@ -45,31 +39,12 @@ const FooterTitle = styled.h3`
   margin-bottom: ${({ theme }) => theme.spacing.md};
 `;
 
-const BrandName = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.lg};
-  font-weight: 700;
-  background: linear-gradient(
-    135deg,
-    ${({ theme }) => theme.colors.text},
-    ${({ theme }) => theme.colors.glow}
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: ${({ theme }) => theme.spacing.sm};
-`;
-
-const BrandTagline = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  line-height: 1.6;
-`;
-
 const ContactList = styled.ul`
   list-style: none;
   display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.sm};
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: ${({ theme }) => theme.spacing.lg};
 `;
 
 const ContactItem = styled.li``;
@@ -103,34 +78,6 @@ const IconWrapper = styled.span`
   flex-shrink: 0;
 `;
 
-const NavList = styled.ul`
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.xs};
-`;
-
-const NavItem = styled.li``;
-
-const NavLink = styled.a`
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  text-decoration: none;
-  transition: color ${({ theme }) => theme.transition.fast};
-  padding: 2px 0;
-  display: inline-block;
-
-  &:hover {
-    color: ${({ theme }) => theme.colors.glow};
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary};
-    outline-offset: 4px;
-    border-radius: ${({ theme }) => theme.radius.sm};
-  }
-`;
-
 const Divider = styled.div`
   height: 1px;
   background: linear-gradient(
@@ -149,17 +96,6 @@ const FooterBottom = styled.div`
   line-height: 1.6;
 `;
 
-const NAV_LINKS = [
-  { label: "Início", href: "#hero" },
-  { label: "Tecnologias", href: "#technologies" },
-  { label: "Fiscal & ERP", href: "#fiscal" },
-  { label: "Engenharia", href: "#engineering" },
-  { label: "Projetos", href: "#projects" },
-  { label: "IA Aplicada", href: "#ai" },
-  { label: "Blog", href: "#blog" },
-];
-
-
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -174,8 +110,6 @@ const itemVariants = {
 };
 
 export const Footer: React.FC = () => {
-  const handleNavClick = useSectionNav();
-
   return (
     <FooterWrapper id="footer" aria-label="Rodapé">
       <FooterInner>
@@ -186,16 +120,11 @@ export const Footer: React.FC = () => {
           viewport={{ once: true, margin: "-50px" }}
         >
           <FooterGrid>
-            {/* Brand */}
-            <FooterSection variants={itemVariants}>
-              <BrandName>Silmara M.</BrandName>
-              <BrandTagline>Desenvolvedora de Software .NET</BrandTagline>
-            </FooterSection>
 
             {/* Contact */}
             <FooterSection variants={itemVariants}>
               <FooterTitle>Contato</FooterTitle>
-              <ContactList>
+              <ContactList translate="no">
                 <ContactItem>
                   <ContactLink
                     href="https://www.linkedin.com/in/silmaraa/"
@@ -261,22 +190,6 @@ export const Footer: React.FC = () => {
               </ContactList>
             </FooterSection>
 
-            {/* Quick Navigation */}
-            <FooterSection variants={itemVariants}>
-              <FooterTitle>Navegação</FooterTitle>
-              <NavList>
-                {NAV_LINKS.map((link) => (
-                  <NavItem key={link.href}>
-                    <NavLink
-                      href={link.href}
-                      onClick={(e) => handleNavClick(e, link.href)}
-                    >
-                      {link.label}
-                    </NavLink>
-                  </NavItem>
-                ))}
-              </NavList>
-            </FooterSection>
           </FooterGrid>
         </motion.div>
 
