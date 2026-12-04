@@ -54,7 +54,7 @@ const items = [
 export const Fiscal: React.FC = () => (
   <FiscalContainer id="fiscal">
     <Container>
-      <SectionTitle>Fiscais & ERP</SectionTitle>
+      <SectionTitle>Fiscal & ERP</SectionTitle>
       <FadeInWhenVisible delay={0.2}>
         <Grid $columns={2}>
           {items.map((item) => (
