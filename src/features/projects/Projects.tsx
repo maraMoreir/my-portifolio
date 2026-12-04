@@ -95,7 +95,7 @@ export const Projects: React.FC = () => (
           </Points>
           <Stack>
             {retailFlow.stack.map((tech) => (
-              <Tag key={tech}>{tech}</Tag>
+              <Tag key={tech} translate="no">{tech}</Tag>
             ))}
           </Stack>
           <ProjectLink

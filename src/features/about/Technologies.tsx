@@ -43,7 +43,7 @@ const technologies = [
     techs: ['SAP Business One', 'SAP ERP', 'NF-e / NFS-e / CT-e / GNRE', 'TaxPlus', 'TaxOne / Mastersaf', 'Integrações Corporativas', 'Sistemas Legados'],
   },
   {
-    category: 'IA Generativa',
+    category: 'GenAI',
     techs: ['LLMs', 'Agentes de IA', 'MCP (Model Context Protocol)', 'Claude Code'],
   },
 ];
@@ -61,7 +61,7 @@ export const Technologies: React.FC = () => {
                 <CategoryTitle>{tech.category}</CategoryTitle>
                 <TechList>
                   {tech.techs.map((item, i) => (
-                    <Tag key={i}>{item}</Tag>
+                    <Tag key={i} translate="no">{item}</Tag>
                   ))}
                 </TechList>
               </CategoryCard>
