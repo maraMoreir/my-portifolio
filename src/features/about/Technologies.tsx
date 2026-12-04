@@ -32,7 +32,7 @@ const technologies = [
   },
   {
     category: 'Dados & Infra',
-    techs: ['SQL Server', 'MySQL', 'Docker', 'RabbitMQ', 'Microsoft Azure'],
+    techs: ['SQL Server', 'PostgreSQL', 'MySQL', 'Docker', 'RabbitMQ', 'Microsoft Azure'],
   },
   {
     category: 'Enterprise & Integração',
