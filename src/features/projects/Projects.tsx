@@ -128,7 +128,7 @@ const adrGroups = [
   {
     role: "Arquiteto de Soluções",
     adrs: [
-      { number: "0002", title: "Poucos processos, não seis serviços: extrair sob pressão, não por antecipação", file: "ADR-0002-quatro-deployables.md" },
+      { number: "0002", title: "Poucos processos na cloud: extrair sob pressão, não por antecipação", file: "ADR-0002-quatro-deployables.md" },
       { number: "0005", title: "Store Edge: a loja continua vendendo com o link caído", file: "ADR-0005-store-edge-operacao-offline.md" },
       { number: "0006", title: "Fiscal partido em dois: NFC-e na loja, NF-e e governança na cloud", file: "ADR-0006-fiscal-contexto-isolado.md" },
       { number: "0016", title: "Saga de venda: compensação explícita e um ponto de não retorno", file: "ADR-0016-saga-venda-compensacao.md" },
@@ -165,7 +165,7 @@ const adrGroups = [
       { number: "0015", title: "Importação em massa com COPY binário: o gargalo não é CPU", file: "ADR-0015-import-copy-staging.md" },
       { number: "0031", title: "Identidade da transação: data de movimento e sequência por caixa", file: "ADR-0031-identidade-da-transacao.md" },
       { number: "0032", title: "Hierarquia de parâmetro: rede, região, loja e terminal, com vigência", file: "ADR-0032-hierarquia-de-parametro.md" },
-      { number: "0012", title: "OpenSearch para busca de catálogo (decisão removida do escopo)", file: "ADR-0012-opensearch-busca-catalogo.md" },
+      { number: "0012", title: "OpenSearch para busca de catálogo (substituída pelo ADR-0020)", file: "ADR-0012-opensearch-busca-catalogo.md" },
     ],
   },
   {
