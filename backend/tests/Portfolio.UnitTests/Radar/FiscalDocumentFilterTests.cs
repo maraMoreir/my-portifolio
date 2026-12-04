@@ -16,6 +16,7 @@ public class FiscalDocumentFilterTests
     [InlineData("NFCom e GNRE: o que muda em 2026", new[] { "GNRE", "NFCom" })]
     [InlineData("Senado aprova regulamentação do IBS", new[] { "IBS" })]
     [InlineData("Comitê Gestor define transição do ISS para o IBS", new[] { "IBS", "Reforma Tributária", "ISS" })]
+    [InlineData("LC nº 214 é regulamentada", new[] { "Reforma Tributária" })]
     [InlineData("Split payment: como vai funcionar o recolhimento", new[] { "Reforma Tributária" })]
     public void Match_returns_the_reform_and_fiscal_document_topics_in_the_headline(string title, string[] expected) =>
         Assert.Equal(expected, FiscalDocumentFilter.Match(title));

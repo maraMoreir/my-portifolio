@@ -40,7 +40,7 @@ public static partial class FiscalDocumentFilter
         ("IBS", new Regex(@"\bibs\b|\bimposto sobre bens e servicos\b", RegexOptions.Compiled)),
         ("CBS", new Regex(@"\bcbs\b|\bcontribuicao sobre bens e servicos\b", RegexOptions.Compiled)),
         ("Imposto Seletivo", new Regex(@"\bimposto seletivo\b", RegexOptions.Compiled)),
-        ("Reforma Tributária", new Regex(@"\breforma tributaria\b|\bsplit payment\b|\bcomite gestor\b|\blc 214\b|\blei complementar 214\b|\bplp 108\b", RegexOptions.Compiled)),
+        ("Reforma Tributária", new Regex(@"\breforma tributaria\b|\bsplit payment\b|\bcomite gestor\b|\b(lc|lei complementar|plp) (n[oº°]\.? ?)?(214|108)\b", RegexOptions.Compiled)),
     ];
 
     // ISS is tagged, but only counts when the headline is also about the

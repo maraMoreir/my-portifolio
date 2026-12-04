@@ -32,6 +32,7 @@ public class RadarServiceTests
         [
             new FeedItem("IBS e CBS na NFC-e: novas regras", "https://a.com/1", "Fonte A", now),
             new FeedItem("IBS e CBS na NFC-e: novas regras", "https://b.com/mesma-noticia", "Fonte B", now), // same story, other feed
+            new FeedItem("NFC-e: título diferente, mesmo link", "https://a.com/1", "Fonte B", now),       // same link, other title
             new FeedItem("Bolsa fecha em alta", "https://a.com/2", "Fonte A", now),                         // not about the reform
             new FeedItem("Notícia antiga de CT-e", "https://a.com/ja-salva", "Fonte A", now),              // URL already stored
             new FeedItem("TÍTULO JÁ VISTO sobre NF-e", "https://c.com/3", "Fonte C", now),                 // title already stored
