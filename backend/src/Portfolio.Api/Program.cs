@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Portfolio.Api.Middleware;
 using Portfolio.Application.Auth;
 using Portfolio.Application.Posts;
+using Portfolio.Application.Radar;
 using Portfolio.Infrastructure;
 using Portfolio.Infrastructure.Persistence;
 using Portfolio.Infrastructure.Seed;
@@ -19,6 +20,7 @@ builder.Services
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<PostService>();
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<RadarService>();
 
 // CORS: only the configured frontend origin(s) may call this API, and only
 // they may receive credentials (the refresh-token cookie) — a wildcard

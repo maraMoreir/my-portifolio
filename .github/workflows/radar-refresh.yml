@@ -1,0 +1,26 @@
+# Wakes the API on Render's free tier a few times a day. The API re-reads
+# the "Radar da Reforma" news feeds every time it starts (and every 3h
+# while awake), so this keeps the section fresh even with no visitors.
+name: Radar da Reforma - atualizar notícias
+
+on:
+  schedule:
+    - cron: "0 9,15,21 * * *" # 06h, 12h e 18h em Brasília
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    env:
+      API_URL: ${{ vars.RADAR_API_URL || 'https://portfolio-api-on29.onrender.com' }}
+    steps:
+      - name: Acordar a API
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 60 "$API_URL/health"; then exit 0; fi
+            echo "API ainda acordando (tentativa $i), aguardando..."
+            sleep 30
+          done
+          exit 1
+      - name: Conferir o radar
+        run: curl -fsS --max-time 60 "$API_URL/api/radar?take=3" | head -c 1000

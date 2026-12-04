@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Domain.Auth;
 using Portfolio.Domain.Posts;
+using Portfolio.Domain.Radar;
 using Portfolio.Domain.Tags;
 using Portfolio.Infrastructure.Identity;
 
@@ -19,6 +20,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<Tag> Tags => Set<Tag>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<RadarNewsItem> RadarNews => Set<RadarNewsItem>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
