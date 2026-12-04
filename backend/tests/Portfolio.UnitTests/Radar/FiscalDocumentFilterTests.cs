@@ -5,19 +5,27 @@ namespace Portfolio.UnitTests.Radar;
 public class FiscalDocumentFilterTests
 {
     [Theory]
-    [InlineData("Receita publica Nota Técnica com novos campos de IBS e CBS na NF-e", new[] { "NF-e", "Nota Técnica", "Reforma Tributária" })]
+    [InlineData("Receita publica Nota Técnica com novos campos de IBS e CBS na NF-e", new[] { "NF-e", "Nota Técnica", "IBS", "CBS" })]
     [InlineData("NFS-e nacional passa a ser obrigatória para municípios", new[] { "NFS-e" })]
     [InlineData("Reforma tributária: o que muda no CT-e e no MDF-e", new[] { "CT-e", "MDF-e", "Reforma Tributária" })]
     [InlineData("NOTA TECNICA 2025.002 altera leiaute", new[] { "Nota Técnica" })]
-    [InlineData("Empresas devem destacar IBS e CBS nos documentos fiscais em 2026", new[] { "Documentos fiscais", "Reforma Tributária" })]
-    public void Match_returns_the_fiscal_document_topics_in_the_headline(string title, string[] expected) =>
+    [InlineData("Empresas devem destacar IBS e CBS nos documentos fiscais em 2026", new[] { "Documentos fiscais", "IBS", "CBS" })]
+    [InlineData("BP-e TM e BP-e TA ganham novos campos", new[] { "BP-e TM", "BP-e TA" })]
+    [InlineData("BP-e: SEFAZ atualiza leiaute do bilhete de passagem", new[] { "BP-e" })]
+    [InlineData("DC-e substitui declaração de conteúdo em papel", new[] { "DC-e" })]
+    [InlineData("NFCom e GNRE: o que muda em 2026", new[] { "GNRE", "NFCom" })]
+    [InlineData("Senado aprova regulamentação do IBS", new[] { "IBS" })]
+    [InlineData("Comitê Gestor define transição do ISS para o IBS", new[] { "IBS", "Reforma Tributária", "ISS" })]
+    [InlineData("LC nº 214 é regulamentada", new[] { "Reforma Tributária" })]
+    [InlineData("Split payment: como vai funcionar o recolhimento", new[] { "Reforma Tributária" })]
+    public void Match_returns_the_reform_and_fiscal_document_topics_in_the_headline(string title, string[] expected) =>
         Assert.Equal(expected, FiscalDocumentFilter.Match(title));
 
     [Theory]
-    [InlineData("Reforma tributária: Senado aprova regulamentação do IBS")]
     [InlineData("Dólar fecha em alta com cenário fiscal")]
+    [InlineData("Prefeitura amplia prazo para pagar ISS")] // ISS alone isn't reform news
     [InlineData("Conheça a nova CTe-commerce startup")] // "cte" must be a whole word
-    public void Match_ignores_headlines_that_are_not_about_fiscal_documents(string title) =>
+    public void Match_ignores_headlines_that_are_not_about_the_reform_or_fiscal_documents(string title) =>
         Assert.Empty(FiscalDocumentFilter.Match(title));
 
     [Fact]

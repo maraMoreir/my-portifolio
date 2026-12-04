@@ -19,7 +19,7 @@ public class RadarService
         return items.Select(i => new RadarNewsDto(i.Id, i.Title, i.Url, i.Source, i.PublishedAt, i.TopicList)).ToList();
     }
 
-    /// <summary>Fetches every feed, keeps only fiscal-document headlines not seen before, and stores them. Returns how many were added.</summary>
+    /// <summary>Fetches every feed, keeps only tax-reform or fiscal-document headlines not seen before, and stores them. Returns how many were added.</summary>
     public async Task<int> RefreshAsync(CancellationToken ct = default)
     {
         var fetched = await _feedClient.FetchAllAsync(ct);
@@ -40,10 +40,11 @@ public class RadarService
             .ToHashSet();
 
         var toAdd = new List<RadarNewsItem>();
+        var batchUrls = new HashSet<string>();
         foreach (var (item, topics) in candidates.OrderByDescending(c => c.Item.PublishedAt))
         {
             var normalizedTitle = FiscalDocumentFilter.Normalize(item.Title);
-            if (item.Url.Length > 2048 || existingUrls.Contains(item.Url) || !seenTitles.Add(normalizedTitle))
+            if (item.Url.Length > 2048 || existingUrls.Contains(item.Url) || !batchUrls.Add(item.Url) || !seenTitles.Add(normalizedTitle))
             {
                 continue;
             }
