@@ -44,7 +44,7 @@ const technologies = [
   },
   {
     category: 'GenAI',
-    techs: ['LLMs', 'Agentes de IA', 'MCP (Model Context Protocol)', 'Claude Code'],
+    techs: ['LLMs (Claude)', 'Agentes de IA com ferramentas e APIs', 'MCP · Model Context Protocol', 'Claude Code · Dev assistido por IA', 'Práticas AI First'],
   },
 ];
 
