@@ -80,6 +80,10 @@ const Logo = styled.a`
   @media (max-width: 480px) {
     font-size: ${({ theme }) => theme.fontSizes.md};
   }
+
+  @media (max-width: 360px) {
+    font-size: ${({ theme }) => theme.fontSizes.sm};
+  }
 `;
 
 const Nav = styled.nav`
