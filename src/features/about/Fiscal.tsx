@@ -29,25 +29,25 @@ const items = [
     icon: "🧾",
     name: "Documentos Fiscais Eletrônicos",
     description:
-      "Atuação em processos de emissão, recepção, consulta e processamento de documentos fiscais eletrônicos, incluindo NF-e, NFS-e, CT-e, MDF-e, DF-e e GNRE. Integração e ingestão de XML por NSU, e-mail, importação manual e provedores externos.",
+      "Desenvolvimento e evolução de soluções para emissão, recepção, consulta e processamento de documentos fiscais eletrônicos, incluindo NF-e, NFS-e, CT-e, MDF-e, GNRE e outros documentos fiscais. Integração e ingestão de XML por NSU, e-mail, importação manual e provedores externos.",
   },
   {
     icon: "🔗",
     name: "SAP Business One",
     description:
-      "Integração entre add-ons e plataformas cloud, envolvendo o ciclo de processamento de documentos fiscais, com utilização de SAP DI API, UI API, SAP UI5 e SAP HANA.",
+      "Desenvolvimento e manutenção de add-ons e integrações para SAP Business One, envolvendo processos fiscais e comunicação entre sistemas por meio de SAP DI API, UI API e SAP HANA.",
   },
   {
     icon: "🏭",
     name: "SAP ERP",
     description:
-      "Integrações via SOAP com sistemas SAP, em colaboração com equipes de MM, PI/PO e ABAP, envolvendo processos de logística, suprimentos e faturamento.",
+      "Desenvolvimento e manutenção de integrações via SOAP com sistemas SAP ERP, envolvendo diferentes módulos e processos de negócio, como FI (Financeiro), CO (Controladoria), MM (Materiais) e outros. Atuação em conjunto com equipes funcionais e técnicas, incluindo PI/PO e ABAP, atendendo demandas de integração relacionadas a processos financeiros, contábeis, logísticos, suprimentos e faturamento.",
   },
   {
     icon: "🔄",
     name: "Plataformas Fiscais",
     description:
-      "Atuação em integrações e evolução de plataformas fiscais, incluindo migração do Mastersaf DW (Thomson Reuters) para TaxOne, preservando a comunicação com SAP e demais sistemas corporativos.",
+      "Integração e evolução de plataformas fiscais, incluindo processos de migração do Mastersaf DW (Thomson Reuters) para TaxOne, mantendo a comunicação com SAP e demais sistemas corporativos.",
   },
 ];
 

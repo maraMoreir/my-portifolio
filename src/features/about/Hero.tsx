@@ -48,23 +48,18 @@ const TextContent = styled.div`
   z-index: 10;
 `;
 
-const Headline = styled(motion.h1)`
-  font-size: ${({ theme }) => theme.fontSizes.xxxl};
-  font-weight: 700;
-  line-height: 1.2;
-  margin-bottom: ${({ theme }) => theme.spacing.lg};
-  background: linear-gradient(
-    135deg,
-    ${({ theme }) => theme.colors.text},
-    ${({ theme }) => theme.colors.glow}
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
-    font-size: ${({ theme }) => theme.fontSizes.xxl};
-  }
+// No visible title on the hero (Silmara asked for only the paragraphs); the
+// page still gets an h1 for screen readers and search engines.
+const VisuallyHiddenHeading = styled.h1`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 `;
 
 const Description = styled(motion.p)`
@@ -130,36 +125,27 @@ export const Hero: React.FC = () => {
       <Container $maxWidth="1400px">
         <HeroContent>
           <TextContent>
-            <Headline
+            <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
+            <Description
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              as="h1"
-              role="heading"
-              aria-level={1}
+              transition={{ duration: 0.8, delay: 0.1 }}
             >
-              Olá, me chamo Silmara!
-            </Headline>
+              Sou formada em Análise e Desenvolvimento de Sistemas e atualmente curso MBA em Engenharia de Software com IA. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, unindo qualidade de código, boas práticas de engenharia e visão de negócio.
+            </Description>
             <Description
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              Sou formada em Análise e Desenvolvimento de Sistemas e atualmente estou cursando MBA em Engenharia de Software com IA. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, combinando qualidade de código, boas práticas de engenharia e visão de negócio.
+              Atuo como desenvolvedora Back-End .NET, com experiência em APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Também trabalho com o ecossistema SAP e soluções voltadas ao processamento de documentos fiscais eletrônicos.
             </Description>
             <Description
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
             >
-              Atuo no desenvolvimento Back-End com .NET, trabalhando com APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Tenho experiência no ecossistema SAP e em soluções voltadas ao processamento de documentos fiscais eletrônicos, buscando construir arquiteturas desacopladas, aplicações resilientes e sistemas preparados para evoluir com as necessidades do negócio.
-            </Description>
-            <Description
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-            >
-              Acredito que boas soluções vão além de fazer o sistema funcionar: precisam ser bem estruturadas, confiáveis, manuteníveis e capazes de acompanhar a evolução do negócio.
+              Busco desenvolver sistemas bem estruturados, confiáveis e manuteníveis, aplicando princípios de arquitetura de software para construir soluções que acompanhem a evolução e as necessidades do negócio.
             </Description>
           </TextContent>
 

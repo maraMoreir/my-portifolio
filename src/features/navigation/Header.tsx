@@ -14,6 +14,7 @@ const NAV_LINKS: NavLink[] = [
   { label: "Sobre", href: "#hero" },
   { label: "Radar da Reforma", href: "#radar" },
   { label: "Tecnologias", href: "#technologies" },
+  { label: "Projetos", href: "#projects" },
   { label: "Blog", href: "#blog" },
   { label: "Contato", href: "#footer" },
 ];
@@ -26,6 +27,7 @@ const SECTION_IDS: Record<string, string> = {
   technologies: "technologies",
   fiscal: "technologies",
   engineering: "technologies",
+  projects: "projects",
   blog: "blog",
   footer: "footer",
 };
@@ -322,7 +324,7 @@ export const Header: React.FC = () => {
             aria-label="Ir para o início"
             onClick={(e) => handleNavClick(e, "#hero")}
           >
-            Desenvolvedora de software .NET
+            Silmara M.
           </Logo>
 
           <Nav aria-label="Navegação principal">

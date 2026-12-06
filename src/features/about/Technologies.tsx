@@ -61,7 +61,7 @@ const technologies = [
   },
   {
     category: 'Enterprise & Integrações',
-    techs: ['SAP Business One', 'SAP ERP', 'DI API', 'UI API', 'SAP MM', 'SAP PI/PO', 'ABAP', 'Webservices SEFAZ', 'TaxPlus', 'TaxOne', 'Mastersaf', 'Qive'],
+    techs: ['SAP Business One', 'SAP ERP', 'SAP DI API', 'SAP UI API', 'SAP MM', 'SAP FI', 'SAP CO', 'SAP PI/PO', 'ABAP', 'Webservices SEFAZ', 'TaxPlus', 'TaxOne', 'Mastersaf', 'Qive'],
   },
   {
     category: 'Inteligência Artificial',

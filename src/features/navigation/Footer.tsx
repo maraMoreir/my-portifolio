@@ -196,8 +196,8 @@ export const Footer: React.FC = () => {
         <Divider />
 
         <FooterBottom>
-          © 2026 Silmara M. - Construído com .NET, React/TypeScript, PostgreSQL
-          &amp; muito carinho ❤️
+          <p>© 2026 Silmara Moreira. Todos os direitos reservados.</p>
+          <p>Desenvolvido com .NET, React, TypeScript e PostgreSQL.</p>
         </FooterBottom>
       </FooterInner>
     </FooterWrapper>

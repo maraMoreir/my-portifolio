@@ -36,25 +36,25 @@ const features = [
     icon: "🛡️",
     name: "Sistemas Resilientes",
     description:
-      "Desenvolvimento de aplicações preparadas para falhas, utilizando estratégias de retry, tratamento de exceções, isolamento de falhas e processamento confiável.",
+      "Desenvolvimento de aplicações tolerantes a falhas, com estratégias de retry, tratamento de exceções, isolamento de falhas e mecanismos para garantir a continuidade dos processos.",
   },
   {
     icon: "🔧",
     name: "Código Manutenível",
     description:
-      "Desenvolvimento de código modular, testável e organizado, aplicando princípios SOLID, boas práticas e padrões de projeto.",
+      "Desenvolvimento de código modular, testável e organizado, aplicando princípios SOLID, padrões de projeto e boas práticas de engenharia.",
   },
   {
     icon: "🏗️",
     name: "Arquitetura Desacoplada",
     description:
-      "Aplicação de Clean Architecture, DDD e separação de responsabilidades, buscando baixo acoplamento e alta coesão.",
+      "Aplicação de Clean Architecture, DDD e separação de responsabilidades, buscando baixo acoplamento, alta coesão e facilidade de evolução.",
   },
   {
     icon: "📊",
     name: "Observabilidade",
     description:
-      "Monitoramento de aplicações por meio de logging estruturado, métricas e tracing distribuído, facilitando diagnóstico e análise de falhas.",
+      "Implementação de logging estruturado, métricas e tracing distribuído para monitoramento, diagnóstico e análise do comportamento das aplicações.",
   },
   {
     icon: "🔐",
@@ -66,13 +66,19 @@ const features = [
     icon: "⚡",
     name: "APIs e Integrações",
     description:
-      "Construção de APIs REST e integrações entre sistemas, com foco em contratos bem definidos, consistência, desempenho e confiabilidade.",
+      "Desenvolvimento de APIs REST e integrações corporativas, priorizando contratos bem definidos, consistência de dados, desempenho e confiabilidade.",
   },
   {
     icon: "📨",
     name: "Processamento Assíncrono",
     description:
-      "Construção de fluxos assíncronos e orientados a eventos, utilizando mensageria, controle de idempotência, estratégias de retry, DLQ e Outbox Pattern para garantir confiabilidade na comunicação entre serviços.",
+      "Desenvolvimento de fluxos assíncronos e orientados a eventos com mensageria, utilizando idempotência, retry, Dead Letter Queue (DLQ) e Outbox Pattern para aumentar a confiabilidade da comunicação entre serviços.",
+  },
+  {
+    icon: "🧪",
+    name: "Testes Automatizados",
+    description:
+      "Desenvolvimento de testes unitários e de integração para validar comportamentos, reduzir regressões e aumentar a confiabilidade das aplicações.",
   },
 ];
 
