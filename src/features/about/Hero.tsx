@@ -117,7 +117,6 @@ const interests = [
   { icon: "🧪", title: "Testes Automatizados" },
   { icon: "🔐", title: "Autenticação e Autorização" },
   { icon: "☁️", title: "Cloud e Deploy Contínuo" },
-  { icon: "🧩", title: "APIs e Microsserviços" },
 ];
 
 export const Hero: React.FC = () => {
