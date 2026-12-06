@@ -29,25 +29,25 @@ const items = [
     icon: "🧾",
     name: "Documentos Fiscais Eletrônicos",
     description:
-      "Envio, recepção, consulta e processamento de NF-e, NFS-e, CT-e, MDF-e, DF-e e GNRE, com ingestão de XML por NSU, e-mail, importação manual e provedores externos.",
+      "Desenvolvimento e evolução de soluções para emissão, recepção, consulta e processamento de documentos fiscais eletrônicos, incluindo NF-e, NFS-e, CT-e, MDF-e, GNRE e outros documentos fiscais. Integração e ingestão de XML por NSU, e-mail, importação manual e provedores externos.",
   },
   {
     icon: "🔗",
     name: "SAP Business One",
     description:
-      "Integração entre add-on e cloud para o ciclo dos documentos eletrônicos, com DI API, UI API, SAP UI5 e SAP HANA.",
+      "Desenvolvimento e manutenção de add-ons e integrações para SAP Business One, envolvendo processos fiscais e comunicação entre sistemas por meio de SAP DI API, UI API e SAP HANA.",
   },
   {
     icon: "🏭",
     name: "SAP ERP",
     description:
-      "Integrações via SOAP junto às equipes SAP MM, PI/PO e ABAP, em processos de logística, suprimentos e faturamento.",
+      "Desenvolvimento e manutenção de integrações via SOAP com sistemas SAP ERP, envolvendo diferentes módulos e processos de negócio, como FI (Financeiro), CO (Controladoria), MM (Materiais) e outros. Atuação em conjunto com equipes funcionais e técnicas, incluindo PI/PO e ABAP, atendendo demandas de integração relacionadas a processos financeiros, contábeis, logísticos, suprimentos e faturamento.",
   },
   {
     icon: "🔄",
     name: "Plataformas Fiscais",
     description:
-      "Migração do Mastersaf DW (Thomson Reuters) para o TaxOne, mantendo as integrações fiscais com SAP e sistemas corporativos.",
+      "Integração e evolução de plataformas fiscais, como TaxPlus e TaxOne, incluindo processos de migração do Mastersaf DW (Thomson Reuters) para TaxOne, mantendo a comunicação com SAP e demais sistemas corporativos.",
   },
 ];
 

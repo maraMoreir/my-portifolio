@@ -56,3 +56,35 @@ export const newsImpacts = (topics: string[]): string[] => {
   if (hasRule) impacts.push('Adequações em sistemas fiscais');
   return impacts;
 };
+
+// Government portals: SEFAZ, Receita, Portal NF-e, CONFAZ, Congress, courts.
+const OFFICIAL_HOST = /(\.gov\.br|\.leg\.br|\.jus\.br)$|(^|\.)(sefaz|fazenda|receita|confaz|encat)\b/;
+
+/** Official only when the link itself is on a government portal; everything else is press. */
+export const isOfficialSource = (url: string): boolean => {
+  try {
+    return OFFICIAL_HOST.test(new URL(url).hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+};
+
+export type ImpactLevel = 'confirmado' | 'possível' | 'informativo';
+
+const LAYOUT_TOPICS = ['Nota Técnica', 'Ajuste SINIEF', 'Ato COTEPE'];
+
+/**
+ * "Confirmado" only for a technical act (NT, Ajuste SINIEF, Ato COTEPE)
+ * published on an official portal; topic-based guesses stay "possível".
+ */
+export const impactLevel = (topics: string[], official: boolean): ImpactLevel => {
+  if (official && topics.some((t) => LAYOUT_TOPICS.includes(t))) return 'confirmado';
+  return newsImpacts(topics).length > 0 ? 'possível' : 'informativo';
+};
+
+const NEW_DAYS = 30;
+
+/** A Nota Técnica published in the last 30 days gets highlighted. */
+export const isNewTechnicalNote = (title: string, topics: string[], publishedAt: string, now = Date.now()): boolean =>
+  newsType(title, topics) === 'Nota Técnica' &&
+  now - new Date(publishedAt).getTime() <= NEW_DAYS * 24 * 60 * 60 * 1000;

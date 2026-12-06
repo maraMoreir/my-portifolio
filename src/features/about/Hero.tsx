@@ -10,10 +10,15 @@ const ThreeOrb = lazy(() =>
   })),
 );
 
+// `main` already offsets the fixed header (64px), so the hero only adds a
+// small gap — no full-screen height pushing the text down. The scroll margin
+// makes "Sobre" land on the very top of the page instead of under the menu.
 const HeroContainer = styled(Section)`
-  min-height: 100vh;
+  min-height: auto;
+  padding-top: ${({ theme }) => theme.spacing.lg};
+  scroll-margin-top: 64px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   position: relative;
   overflow: hidden;
 `;
@@ -43,23 +48,26 @@ const TextContent = styled.div`
   z-index: 10;
 `;
 
-const Headline = styled(motion.h1)`
-  font-size: ${({ theme }) => theme.fontSizes.xxxl};
-  font-weight: 700;
-  line-height: 1.2;
-  margin-bottom: ${({ theme }) => theme.spacing.lg};
-  background: linear-gradient(
-    135deg,
-    ${({ theme }) => theme.colors.text},
-    ${({ theme }) => theme.colors.glow}
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+// No visible title on the hero (Silmara asked for only the paragraphs); the
+// page still gets an h1 for screen readers and search engines.
+const VisuallyHiddenHeading = styled.h1`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+`;
 
-  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
-    font-size: ${({ theme }) => theme.fontSizes.xxl};
-  }
+const Subtitle = styled(motion.p)`
+  font-size: ${({ theme }) => theme.fontSizes.xl};
+  font-weight: 700;
+  color: ${({ theme }) => theme.colors.glow};
+  letter-spacing: 0.02em;
+  margin-bottom: ${({ theme }) => theme.spacing.md};
 `;
 
 const Description = styled(motion.p)`
@@ -117,7 +125,6 @@ const interests = [
   { icon: "🧪", title: "Testes Automatizados" },
   { icon: "🔐", title: "Autenticação e Autorização" },
   { icon: "☁️", title: "Cloud e Deploy Contínuo" },
-  { icon: "🧩", title: "APIs e Microsserviços" },
 ];
 
 export const Hero: React.FC = () => {
@@ -126,35 +133,35 @@ export const Hero: React.FC = () => {
       <Container $maxWidth="1400px">
         <HeroContent>
           <TextContent>
-            <Headline
+            <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
+            <Subtitle
+              aria-hidden="true"
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
-              as="h1"
-              role="heading"
-              aria-level={1}
             >
-              Desenvolvedora de Software .NET
-            </Headline>
+              Desenvolvedora Back-End .NET
+            </Subtitle>
+            <Description
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.1 }}
+            >
+              Sou formada em Análise e Desenvolvimento de Sistemas e atualmente curso MBA em Engenharia de Software com IA. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, unindo qualidade de código, boas práticas de engenharia e visão de negócio.
+            </Description>
             <Description
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              Com foco em resolver desafios através de software sustentável.
-              Experiência com sistemas distribuídos, integrações empresariais e
-              modernização de código legado. Forte atuação em resiliência,
-              desacoplamento arquitetural e construção de soluções preparadas
-              para crescimento.
+              Tenho experiência em APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Também trabalho com o ecossistema SAP e soluções voltadas ao processamento de documentos fiscais eletrônicos.
             </Description>
             <Description
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
             >
-              Sou formada em Análise e Desenvolvimento de Sistemas pela
-              Universidade Estácio de Sá e atualmente estou cursando o MBA em
-              Engenharia de Software com IA da FullCycle.
+              Busco desenvolver sistemas bem estruturados, confiáveis e manuteníveis, aplicando princípios de arquitetura de software para construir soluções que acompanhem a evolução e as necessidades do negócio.
             </Description>
           </TextContent>
 

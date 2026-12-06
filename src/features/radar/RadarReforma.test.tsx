@@ -106,18 +106,16 @@ describe('RadarReforma', () => {
     expect(mockedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, pageSize: 9 }));
   });
 
-  it('searches by text and filters by topic', async () => {
+  it('filters by topic and has no text search box', async () => {
     mockedSearch.mockResolvedValue(pageOf([news('1', 'Split payment na NFS-e')]));
 
     renderRadar();
     await screen.findByText('Split payment na NFS-e');
-
-    fireEvent.change(screen.getByRole('searchbox', { name: /Buscar notícias/ }), { target: { value: 'split' } });
-    await waitFor(() => expect(mockedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'split', page: 1 })));
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'CT-e' }));
     await waitFor(() =>
-      expect(mockedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'split', topic: 'CT-e', page: 1 })),
+      expect(mockedSearch).toHaveBeenLastCalledWith(expect.objectContaining({ topic: 'CT-e', page: 1 })),
     );
   });
 });
