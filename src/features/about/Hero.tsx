@@ -62,6 +62,14 @@ const VisuallyHiddenHeading = styled.h1`
   border: 0;
 `;
 
+const Subtitle = styled(motion.p)`
+  font-size: ${({ theme }) => theme.fontSizes.xl};
+  font-weight: 700;
+  color: ${({ theme }) => theme.colors.glow};
+  letter-spacing: 0.02em;
+  margin-bottom: ${({ theme }) => theme.spacing.md};
+`;
+
 const Description = styled(motion.p)`
   font-size: ${({ theme }) => theme.fontSizes.lg};
   color: ${({ theme }) => theme.colors.textSecondary};
@@ -126,6 +134,14 @@ export const Hero: React.FC = () => {
         <HeroContent>
           <TextContent>
             <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
+            <Subtitle
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+            >
+              Desenvolvedora Back-End .NET
+            </Subtitle>
             <Description
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}

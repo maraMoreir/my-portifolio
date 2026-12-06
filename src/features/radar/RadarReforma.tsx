@@ -390,11 +390,6 @@ export const RadarReforma: React.FC = () => {
             Monitore mudanças na legislação, atualizações técnicas, Notas Técnicas e impactos relacionados ao
             IBS, CBS, Imposto Seletivo e documentos fiscais eletrônicos.
           </p>
-          <p>
-            Informações organizadas por categorias, com histórico de publicações, identificação de possíveis
-            impactos técnicos e acesso às fontes originais.
-          </p>
-          <p>Atualização automática para manter você informado sobre a evolução do cenário tributário brasileiro.</p>
         </Intro>
 
         {stats && (
