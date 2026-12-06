@@ -12,12 +12,12 @@ import { RadarReforma } from '../features/radar/RadarReforma';
 export const Home: React.FC = () => (
   <>
     <Hero />
+    <RadarReforma />
     <Technologies />
     <Fiscal />
     <Engineering />
     <Projects />
     <AppliedAI />
     <Blog />
-    <RadarReforma />
   </>
 );
