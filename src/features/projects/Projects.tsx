@@ -83,8 +83,8 @@ export const Projects: React.FC = () => (
     <Container>
       <SectionTitle>Projetos em Destaque</SectionTitle>
       <Intro>
-        Soluções e experimentos que demonstram minha experiência com desenvolvimento de software, integração de
-        sistemas e aplicação de novas tecnologias.
+        Soluções e experimentos que demonstram minha experiência em engenharia de software, integração de
+        sistemas, arquitetura de aplicações e exploração de novas tecnologias.
       </Intro>
       <FadeInWhenVisible delay={0.2}>
         <Grid $columns={3}>
