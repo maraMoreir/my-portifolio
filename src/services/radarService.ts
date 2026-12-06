@@ -18,6 +18,14 @@ export interface RadarPage {
   totalPages: number;
 }
 
+/** Real totals shown above the list. */
+export interface RadarStats {
+  totalItems: number;
+  topicsTracked: number;
+  sources: number;
+  lastCollectedAt: string | null;
+}
+
 export interface RadarQuery {
   q?: string;
   topic?: string;
@@ -34,10 +42,11 @@ const normalize = (text: string) =>
 /** Pages/filters an in-memory list the same way the API's /radar/search does. */
 export const pageLocally = (all: RadarNews[], { q, topic, page, pageSize }: RadarQuery): RadarPage => {
   const term = q ? normalize(q.trim()) : '';
+  const topics = (topic ?? '').split(',').map((t) => t.trim()).filter(Boolean);
   const filtered = all.filter(
     (n) =>
       (!term || normalize(n.title).includes(term) || normalize(n.source).includes(term)) &&
-      (!topic || n.topics.includes(topic)),
+      (topics.length === 0 || topics.some((t) => n.topics.includes(t))),
   );
   const totalPages = Math.ceil(filtered.length / pageSize);
   const start = (page - 1) * pageSize;
@@ -59,6 +68,25 @@ export const searchRadarNews = async (query: RadarQuery): Promise<RadarPage> => 
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
       return pageLocally(await getRadarNews(50), query);
+    }
+    throw error;
+  }
+};
+
+/** Computes the indicators from a list (used while the API has no /radar/stats yet). */
+export const statsLocally = (all: RadarNews[]): RadarStats => ({
+  totalItems: all.length,
+  topicsTracked: new Set(all.flatMap((n) => n.topics)).size,
+  sources: new Set(all.map((n) => n.source)).size,
+  lastCollectedAt: all.reduce<string | null>((max, n) => (!max || n.publishedAt > max ? n.publishedAt : max), null),
+});
+
+export const getRadarStats = async (): Promise<RadarStats> => {
+  try {
+    return await apiFetch<RadarStats>('/radar/stats', { skipAuth: true });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return statsLocally(await getRadarNews(50));
     }
     throw error;
   }

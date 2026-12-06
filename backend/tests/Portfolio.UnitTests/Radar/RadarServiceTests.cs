@@ -61,7 +61,7 @@ public class RadarServiceTests
     public async Task SearchAsync_clamps_paging_and_reports_total_pages()
     {
         var item = new RadarNewsItem("CT-e e IBS", "https://a.com/1", "Fonte", DateTime.UtcNow, ["CT-e"]);
-        _repository.Setup(r => r.SearchAsync("ct-e", null, 50, 50, default))
+        _repository.Setup(r => r.SearchAsync("ct-e", It.Is<IReadOnlyList<string>>(t => t.Count == 0), 50, 50, default))
             .ReturnsAsync(([item], 120));
 
         var page = await _sut.SearchAsync("  ct-e ", " ", page: 2, pageSize: 500);
@@ -76,7 +76,7 @@ public class RadarServiceTests
     [Fact]
     public async Task SearchAsync_treats_page_below_one_as_first_page()
     {
-        _repository.Setup(r => r.SearchAsync(null, "NF-e", 0, 9, default))
+        _repository.Setup(r => r.SearchAsync(null, It.Is<IReadOnlyList<string>>(t => t.SequenceEqual(new[] { "NF-e" })), 0, 9, default))
             .ReturnsAsync((Array.Empty<RadarNewsItem>(), 0));
 
         var page = await _sut.SearchAsync(null, "NF-e", page: 0, pageSize: 9);
@@ -84,5 +84,41 @@ public class RadarServiceTests
         Assert.Equal(1, page.Page);
         Assert.Equal(0, page.TotalPages);
         Assert.Empty(page.Items);
+    }
+
+    [Fact]
+    public async Task SearchAsync_splits_comma_separated_topics()
+    {
+        _repository.Setup(r => r.SearchAsync(null, It.IsAny<IReadOnlyList<string>>(), 0, 9, default))
+            .ReturnsAsync((Array.Empty<RadarNewsItem>(), 0));
+
+        await _sut.SearchAsync(null, "BP-e, BP-e TM,BP-e TA,", page: 1, pageSize: 9);
+
+        _repository.Verify(r => r.SearchAsync(null,
+            It.Is<IReadOnlyList<string>>(t => t.SequenceEqual(new[] { "BP-e", "BP-e TM", "BP-e TA" })), 0, 9, default));
+    }
+
+    [Fact]
+    public async Task ReclassifyAsync_updates_topics_with_current_rules()
+    {
+        var item = new RadarNewsItem("Ajuste SINIEF altera layout da NF-e", "https://a.com/1", "Fonte", DateTime.UtcNow, ["NF-e"]);
+        var unchanged = new RadarNewsItem("CBS na NFC-e", "https://a.com/2", "Fonte", DateTime.UtcNow, ["NFC-e", "CBS"]);
+        _repository.Setup(r => r.GetAllForUpdateAsync(default)).ReturnsAsync([item, unchanged]);
+
+        Assert.Equal(1, await _sut.ReclassifyAsync());
+        Assert.Equal(["NF-e", "Ajuste SINIEF", "Legislação"], item.TopicList);
+        _repository.Verify(r => r.SaveChangesAsync(default), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetStatsAsync_counts_distinct_topics()
+    {
+        var collected = new DateTime(2026, 12, 6, 12, 0, 0, DateTimeKind.Utc);
+        _repository.Setup(r => r.GetStatsAsync(default))
+            .ReturnsAsync((120, 14, collected, (IReadOnlyList<string>)["NF-e,IBS", "IBS,CBS", "CT-e"]));
+
+        var stats = await _sut.GetStatsAsync();
+
+        Assert.Equal(new RadarStatsDto(120, 4, 14, collected), stats);
     }
 }

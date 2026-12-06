@@ -19,14 +19,19 @@ public class RadarService
         return items.Select(i => new RadarNewsDto(i.Id, i.Title, i.Url, i.Source, i.PublishedAt, i.TopicList)).ToList();
     }
 
+    /// <param name="topic">One topic, or several separated by commas (an item matches if it has any of them, e.g. "BP-e,BP-e TM,BP-e TA").</param>
     public async Task<RadarPageDto> SearchAsync(string? search, string? topic, int page, int pageSize, CancellationToken ct = default)
     {
         pageSize = Math.Clamp(pageSize, 1, 50);
         page = Math.Max(1, page);
         search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
-        topic = string.IsNullOrWhiteSpace(topic) ? null : topic.Trim();
+        var topics = (topic ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct()
+            .Take(20)
+            .ToList();
 
-        var (items, total) = await _repository.SearchAsync(search, topic, (page - 1) * pageSize, pageSize, ct);
+        var (items, total) = await _repository.SearchAsync(search, topics, (page - 1) * pageSize, pageSize, ct);
         var totalPages = (int)Math.Ceiling(total / (double)pageSize);
 
         return new RadarPageDto(
@@ -35,6 +40,38 @@ public class RadarService
             pageSize,
             total,
             totalPages);
+    }
+
+    public async Task<RadarStatsDto> GetStatsAsync(CancellationToken ct = default)
+    {
+        var (total, sources, lastCollectedAt, topicStrings) = await _repository.GetStatsAsync(ct);
+        var topicsTracked = topicStrings
+            .SelectMany(t => t.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            .Distinct()
+            .Count();
+        return new RadarStatsDto(total, topicsTracked, sources, lastCollectedAt);
+    }
+
+    /// <summary>Recalculates the topics of stored news with the current rules (e.g. after new topics are added). Returns how many changed.</summary>
+    public async Task<int> ReclassifyAsync(CancellationToken ct = default)
+    {
+        var items = await _repository.GetAllForUpdateAsync(ct);
+        var changed = 0;
+        foreach (var item in items)
+        {
+            var topics = FiscalDocumentFilter.Match(item.Title);
+            if (topics.Count > 0 && item.UpdateTopics(topics))
+            {
+                changed++;
+            }
+        }
+
+        if (changed > 0)
+        {
+            await _repository.SaveChangesAsync(ct);
+        }
+
+        return changed;
     }
 
     /// <summary>Fetches every feed, keeps only tax-reform or fiscal-document headlines not seen before, and stores them. Returns how many were added.</summary>

@@ -31,6 +31,8 @@ public static partial class FiscalDocumentFilter
         ("BP-e", new Regex(@"\bbp-?e(?![\w-])(?![ -]?t[am]\b)|\bbilhete de passagem eletronico\b", RegexOptions.Compiled)),
         ("DC-e", new Regex(@"\bdc-?e(?![\w-])|\bdeclaracao de conteudo eletronica\b", RegexOptions.Compiled)),
         ("Nota Técnica", new Regex(@"\bnotas? tecnicas?\b|\bnt ?20\d\d\.?\d{3}\b", RegexOptions.Compiled)),
+        ("Ajuste SINIEF", new Regex(@"\bajustes? sinief\b", RegexOptions.Compiled)),
+        ("Ato COTEPE", new Regex(@"\batos? cotepe\b", RegexOptions.Compiled)),
         ("Documentos fiscais", new Regex(@"\bdocumentos? fisca(l|is)\b|\bdf-?e(?![\w-])|\bnotas? fisca(l|is)\b|\bdanfe\b", RegexOptions.Compiled)),
     ];
 
@@ -47,7 +49,12 @@ public static partial class FiscalDocumentFilter
     // reform or a fiscal document (plain municipal ISS news is left out).
     private static readonly Regex IssPattern = new(@"\biss(qn)?\b", RegexOptions.Compiled);
 
-    private static readonly HashSet<string> GenericDocumentTopics = ["Documentos fiscais", "Nota Técnica"];
+    // Legislation is tagged too, but like ISS only on headlines already in scope.
+    private static readonly Regex LegislationPattern = new(
+        @"\b(lei|leis|lc|plp|decreto|portaria|instrucao normativa|in rfb|resolucao|medida provisoria|regulamenta\w*|sancion\w*|convenio icms)\b",
+        RegexOptions.Compiled);
+
+    private static readonly HashSet<string> GenericDocumentTopics = ["Documentos fiscais", "Nota Técnica", "Ajuste SINIEF", "Ato COTEPE"];
 
     /// <summary>Returns the matched topics, or an empty list if the headline isn't about the reform or fiscal documents.</summary>
     public static IReadOnlyList<string> Match(string title)
@@ -71,6 +78,11 @@ public static partial class FiscalDocumentFilter
         if (IssPattern.IsMatch(text))
         {
             topics.Add("ISS");
+        }
+
+        if (LegislationPattern.IsMatch(text) || topics.Contains("Ajuste SINIEF") || topics.Contains("Ato COTEPE"))
+        {
+            topics.Add("Legislação");
         }
 
         return topics;

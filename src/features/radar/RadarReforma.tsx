@@ -7,19 +7,160 @@ import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
 import { env } from '../../config/env';
 import { Input } from '../../shared/components/Form';
-import { searchRadarNews, type RadarPage } from '../../services/radarService';
-import { PAGE_SIZE, RADAR_TOPICS, pageList } from './radarUtils';
+import { getRadarStats, searchRadarNews, type RadarPage, type RadarStats } from '../../services/radarService';
+import { PAGE_SIZE, TOPIC_GROUPS, formatDateTime, pageList, type TopicFilter } from './radarUtils';
+import { newsAgency, newsImpacts, newsType } from './radarInsights';
 
 const RadarSection = styled(Section)`
   min-height: auto;
 `;
 
-const Intro = styled.p`
+const Intro = styled.div`
   text-align: center;
   color: ${({ theme }) => theme.colors.textSecondary};
-  max-width: 720px;
-  margin: 0 auto ${({ theme }) => theme.spacing.xl};
+  max-width: 760px;
+  margin: -${({ theme }) => theme.spacing.md} auto ${({ theme }) => theme.spacing.xl};
   line-height: 1.6;
+
+  p + p {
+    margin-top: ${({ theme }) => theme.spacing.sm};
+  }
+`;
+
+const LiveBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.xs};
+  margin-bottom: ${({ theme }) => theme.spacing.md};
+  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
+  border-radius: 999px;
+  border: 1px solid rgba(46, 204, 113, 0.5);
+  color: #2ecc71;
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2ecc71;
+  }
+`;
+
+const Lead = styled.p`
+  color: ${({ theme }) => theme.colors.text};
+  font-weight: 600;
+`;
+
+const Coverage = styled.p`
+  margin-top: ${({ theme }) => theme.spacing.md};
+  color: ${({ theme }) => theme.colors.glow};
+  font-weight: 600;
+  letter-spacing: 0.02em;
+`;
+
+const Indicators = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: ${({ theme }) => theme.spacing.md};
+  margin-bottom: ${({ theme }) => theme.spacing.xl};
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+`;
+
+const Indicator = styled(Card)`
+  text-align: center;
+  padding: ${({ theme }) => theme.spacing.md};
+`;
+
+const IndicatorLabel = styled.p`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: ${({ theme }) => theme.colors.textSecondary};
+`;
+
+const IndicatorValue = styled.p`
+  font-size: ${({ theme }) => theme.fontSizes.xl};
+  font-weight: 700;
+  color: ${({ theme }) => theme.colors.text};
+  margin: ${({ theme }) => theme.spacing.xs} 0;
+`;
+
+const IndicatorValueSmall = styled(IndicatorValue)`
+  font-size: ${({ theme }) => theme.fontSizes.md};
+`;
+
+const IndicatorHint = styled.p`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  color: ${({ theme }) => theme.colors.textSecondary};
+`;
+
+const FilterGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.xs};
+`;
+
+const FilterGroupTitle = styled.p`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: ${({ theme }) => theme.colors.textSecondary};
+`;
+
+const CardHeader = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.spacing.xs};
+  align-items: center;
+  margin-bottom: ${({ theme }) => theme.spacing.sm};
+`;
+
+const TypeBadge = styled.span`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  font-weight: 700;
+  padding: 2px ${({ theme }) => theme.spacing.sm};
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: ${({ theme }) => theme.colors.text};
+`;
+
+const Agency = styled.span`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  color: ${({ theme }) => theme.colors.textSecondary};
+`;
+
+const Impact = styled.div`
+  margin-top: ${({ theme }) => theme.spacing.md};
+  padding: ${({ theme }) => theme.spacing.sm};
+  border-left: 3px solid #f5a623;
+  background: rgba(245, 166, 35, 0.08);
+  border-radius: ${({ theme }) => theme.radius.sm};
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  color: ${({ theme }) => theme.colors.textSecondary};
+
+  strong {
+    display: block;
+    color: #f5a623;
+    margin-bottom: 2px;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: ${({ theme }) => theme.spacing.md};
+  }
+`;
+
+const SourceLink = styled.span`
+  margin-top: ${({ theme }) => theme.spacing.md};
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  font-weight: 600;
+  color: ${({ theme }) => theme.colors.glow};
 `;
 
 const NewsCard = styled(Card)`
@@ -156,7 +297,21 @@ export const RadarReforma: React.FC = () => {
     return () => clearTimeout(id);
   }, [searchText]);
 
+  const [stats, setStats] = useState<RadarStats | null>(null);
   const requestKey = JSON.stringify([query, topic, page]);
+
+  useEffect(() => {
+    if (!env.hasApi) return;
+    let cancelled = false;
+    getRadarStats()
+      .then((data) => {
+        if (!cancelled) setStats(data);
+      })
+      .catch((err) => console.error('Failed to load radar stats:', err));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!env.hasApi) return;
@@ -194,6 +349,16 @@ export const RadarReforma: React.FC = () => {
     setPage(1);
   };
 
+  const selectTopic = (value: string) => {
+    setTopic(value);
+    setPage(1);
+  };
+
+  // A filter is lit when it, or one of its refinements, is selected.
+  const isActive = (filter: TopicFilter) =>
+    topic === filter.value || Boolean(filter.refinements?.some((r) => r.value === topic));
+  const openFilter = TOPIC_GROUPS.flatMap((g) => g.filters).find((f) => f.refinements && isActive(f));
+
   if (!env.hasApi) return null;
 
   const items = result?.items ?? [];
@@ -203,12 +368,41 @@ export const RadarReforma: React.FC = () => {
   return (
     <RadarSection id="radar" ref={sectionRef}>
       <Container>
-        <SectionTitle>Radar da Reforma</SectionTitle>
+        <SectionTitle>RADAR DA REFORMA TRIBUTÁRIA</SectionTitle>
         <Intro>
-          Novidades da Reforma Tributária: IBS, CBS, ISS e os documentos fiscais NF-e, NFC-e,
-          NFS-e, CT-e, MDF-e, GNRE, BP-e (TM e TA), NFCom, DC-e e Notas Técnicas. Atualizado
-          automaticamente.
+          <LiveBadge>Atualizado automaticamente</LiveBadge>
+          <Lead>Acompanhe a evolução da Reforma Tributária.</Lead>
+          <p>
+            Informações, atualizações técnicas e mudanças na legislação que impactam o ecossistema
+            fiscal brasileiro.
+          </p>
+          <Coverage>IBS · CBS · IS · Documentos Fiscais · Notas Técnicas · Legislação</Coverage>
         </Intro>
+
+        {stats && (
+          <Indicators aria-label="Indicadores do Radar">
+            <Indicator $glass>
+              <IndicatorLabel>Atualizações</IndicatorLabel>
+              <IndicatorValue>{stats.totalItems}</IndicatorValue>
+              <IndicatorHint>Publicações monitoradas</IndicatorHint>
+            </Indicator>
+            <Indicator $glass>
+              <IndicatorLabel>Categorias</IndicatorLabel>
+              <IndicatorValue>{stats.topicsTracked}</IndicatorValue>
+              <IndicatorHint>Temas acompanhados</IndicatorHint>
+            </Indicator>
+            <Indicator $glass>
+              <IndicatorLabel>Última atualização</IndicatorLabel>
+              <IndicatorValueSmall>{stats.lastCollectedAt ? formatDateTime(stats.lastCollectedAt) : '—'}</IndicatorValueSmall>
+              <IndicatorHint>Sincronização do radar</IndicatorHint>
+            </Indicator>
+            <Indicator $glass>
+              <IndicatorLabel>Fontes</IndicatorLabel>
+              <IndicatorValue>{stats.sources}</IndicatorValue>
+              <IndicatorHint>Portais e veículos monitorados</IndicatorHint>
+            </Indicator>
+          </Indicators>
+        )}
 
         <Toolbar>
           <SearchInput
@@ -218,16 +412,40 @@ export const RadarReforma: React.FC = () => {
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
-          <TopicBar role="group" aria-label="Filtrar por tema">
+          <TopicBar>
             <TopicButton $active={topic === null} onClick={() => { setTopic(null); setPage(1); }} aria-pressed={topic === null}>
-              Todos
+              Todos os temas
             </TopicButton>
-            {RADAR_TOPICS.map((value) => (
-              <TopicButton key={value} $active={topic === value} onClick={() => toggleTopic(value)} aria-pressed={topic === value}>
-                {value}
-              </TopicButton>
-            ))}
           </TopicBar>
+          {TOPIC_GROUPS.map((group) => (
+            <FilterGroup key={group.title}>
+              <FilterGroupTitle id={`radar-group-${group.title}`}>{group.title}</FilterGroupTitle>
+              <TopicBar role="group" aria-labelledby={`radar-group-${group.title}`}>
+                {group.filters.map((filter) => (
+                  <TopicButton
+                    key={filter.label}
+                    $active={isActive(filter)}
+                    onClick={() => (filter.refinements && isActive(filter) && topic !== filter.value ? selectTopic(filter.value) : toggleTopic(filter.value))}
+                    aria-pressed={isActive(filter)}
+                  >
+                    {filter.label}
+                  </TopicButton>
+                ))}
+              </TopicBar>
+            </FilterGroup>
+          ))}
+          {openFilter?.refinements && (
+            <TopicBar role="group" aria-label={`Refinar ${openFilter.label}`}>
+              <TopicButton $active={topic === openFilter.value} onClick={() => selectTopic(openFilter.value)} aria-pressed={topic === openFilter.value}>
+                Todos os {openFilter.label}
+              </TopicButton>
+              {openFilter.refinements.map((r) => (
+                <TopicButton key={r.value} $active={topic === r.value} onClick={() => selectTopic(r.value)} aria-pressed={topic === r.value}>
+                  {r.label}
+                </TopicButton>
+              ))}
+            </TopicBar>
+          )}
           {result && !failed && (
             <ResultCount aria-live="polite">
               {result.totalItems} {result.totalItems === 1 ? 'notícia' : 'notícias'}
@@ -246,19 +464,38 @@ export const RadarReforma: React.FC = () => {
         ) : (
           <FadeInWhenVisible delay={0.1}>
             <Grid $columns={3} style={{ opacity: isLoading ? 0.5 : 1 }}>
-              {items.map((item) => (
-                <NewsCard key={item.id} as="a" href={item.url} target="_blank" rel="noopener noreferrer" $glass>
-                  <NewsMeta>
-                    {item.source} · {formatDate(item.publishedAt)}
-                  </NewsMeta>
-                  <NewsTitle>{item.title}</NewsTitle>
-                  <Topics>
-                    {item.topics.map((t) => (
-                      <Tag key={t}>{t}</Tag>
-                    ))}
-                  </Topics>
-                </NewsCard>
-              ))}
+              {items.map((item) => {
+                const agency = newsAgency(item.title, item.source);
+                const impacts = newsImpacts(item.topics);
+                return (
+                  <NewsCard key={item.id} as="a" href={item.url} target="_blank" rel="noopener noreferrer" $glass>
+                    <CardHeader>
+                      <TypeBadge>{newsType(item.title, item.topics)}</TypeBadge>
+                      {agency && <Agency>{agency}</Agency>}
+                    </CardHeader>
+                    <NewsTitle>{item.title}</NewsTitle>
+                    <NewsMeta>
+                      {item.source} · Publicado em {formatDate(item.publishedAt)}
+                    </NewsMeta>
+                    <Topics>
+                      {item.topics.map((t) => (
+                        <Tag key={t}>{t}</Tag>
+                      ))}
+                    </Topics>
+                    {impacts.length > 0 && (
+                      <Impact>
+                        <strong>⚠ Possível impacto técnico</strong>
+                        <ul>
+                          {impacts.map((i) => (
+                            <li key={i}>{i}</li>
+                          ))}
+                        </ul>
+                      </Impact>
+                    )}
+                    <SourceLink>Ler na fonte ↗</SourceLink>
+                  </NewsCard>
+                );
+              })}
             </Grid>
           </FadeInWhenVisible>
         )}

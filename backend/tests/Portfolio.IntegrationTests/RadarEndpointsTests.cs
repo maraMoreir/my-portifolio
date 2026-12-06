@@ -66,4 +66,33 @@ public class RadarEndpointsTests : IClassFixture<PortfolioApiFactory>
         Assert.Equal(2, page.Page);
         Assert.Equal([$"BP-e {tag} número 2", $"BP-e {tag} número 3"], page.Items.Select(n => n.Title));
     }
+
+    [Fact]
+    public async Task Search_endpoint_accepts_several_topics_and_stats_reports_totals()
+    {
+        var tag = Guid.NewGuid().ToString("N")[..8];
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.RadarNews.AddRange(
+                new RadarNewsItem($"BP-e {tag}", $"https://a.com/{Guid.NewGuid()}", "Fonte X", DateTime.UtcNow, ["BP-e"]),
+                new RadarNewsItem($"BP-e TA {tag}", $"https://a.com/{Guid.NewGuid()}", "Fonte X", DateTime.UtcNow, ["BP-e TA"]),
+                new RadarNewsItem($"NF-e {tag}", $"https://a.com/{Guid.NewGuid()}", "Fonte X", DateTime.UtcNow, ["NF-e"]));
+            await db.SaveChangesAsync();
+        }
+
+        var client = _factory.CreateClient();
+        var page = await client.GetFromJsonAsync<RadarPageResponse>($"/api/radar/search?q={tag}&topic=BP-e,BP-e TM,BP-e TA");
+        Assert.NotNull(page);
+        Assert.Equal(2, page.TotalItems);
+
+        var stats = await client.GetFromJsonAsync<RadarStatsResponse>("/api/radar/stats");
+        Assert.NotNull(stats);
+        Assert.True(stats.TotalItems >= 3);
+        Assert.True(stats.TopicsTracked >= 3);
+        Assert.True(stats.Sources >= 1);
+        Assert.NotNull(stats.LastCollectedAt);
+    }
+
+    private sealed record RadarStatsResponse(int TotalItems, int TopicsTracked, int Sources, DateTime? LastCollectedAt);
 }

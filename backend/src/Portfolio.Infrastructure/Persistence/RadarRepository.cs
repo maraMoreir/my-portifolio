@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Application.Radar;
 using Portfolio.Domain.Radar;
@@ -20,7 +21,7 @@ public class RadarRepository : IRadarRepository
             .Take(take)
             .ToListAsync(ct);
 
-    public async Task<(IReadOnlyList<RadarNewsItem> Items, int Total)> SearchAsync(string? search, string? topic, int skip, int take, CancellationToken ct = default)
+    public async Task<(IReadOnlyList<RadarNewsItem> Items, int Total)> SearchAsync(string? search, IReadOnlyList<string> topics, int skip, int take, CancellationToken ct = default)
     {
         var query = _db.RadarNews.AsNoTracking();
 
@@ -30,12 +31,21 @@ public class RadarRepository : IRadarRepository
             query = query.Where(n => n.Title.ToLower().Contains(term) || n.Source.ToLower().Contains(term));
         }
 
-        if (topic is not null)
+        if (topics.Count > 0)
         {
             // Topics is a comma-separated list; wrap both sides in commas so
-            // "BP-e" doesn't also match "BP-e TM".
-            var wrapped = "," + topic + ",";
-            query = query.Where(n => ("," + n.Topics + ",").Contains(wrapped));
+            // "BP-e" doesn't also match "BP-e TM". Any of the given topics counts.
+            var item = Expression.Parameter(typeof(RadarNewsItem), "n");
+            var wrappedTopics = Expression.Call(
+                typeof(string).GetMethod(nameof(string.Concat), [typeof(string), typeof(string), typeof(string)])!,
+                Expression.Constant(","),
+                Expression.Property(item, nameof(RadarNewsItem.Topics)),
+                Expression.Constant(","));
+            var contains = typeof(string).GetMethod(nameof(string.Contains), [typeof(string)])!;
+            var anyTopic = topics
+                .Select(t => (Expression)Expression.Call(wrappedTopics, contains, Expression.Constant("," + t + ",")))
+                .Aggregate(Expression.OrElse);
+            query = query.Where(Expression.Lambda<Func<RadarNewsItem, bool>>(anyTopic, item));
         }
 
         var total = await query.CountAsync(ct);
@@ -62,4 +72,16 @@ public class RadarRepository : IRadarRepository
         await _db.RadarNews.AddRangeAsync(items, ct);
 
     public Task SaveChangesAsync(CancellationToken ct = default) => _db.SaveChangesAsync(ct);
+
+    public async Task<IReadOnlyList<RadarNewsItem>> GetAllForUpdateAsync(CancellationToken ct = default) =>
+        await _db.RadarNews.ToListAsync(ct);
+
+    public async Task<(int Total, int Sources, DateTime? LastCollectedAt, IReadOnlyList<string> TopicStrings)> GetStatsAsync(CancellationToken ct = default)
+    {
+        var total = await _db.RadarNews.CountAsync(ct);
+        var sources = await _db.RadarNews.Select(n => n.Source).Distinct().CountAsync(ct);
+        var lastCollectedAt = await _db.RadarNews.MaxAsync(n => (DateTime?)n.CollectedAt, ct);
+        var topicStrings = await _db.RadarNews.Select(n => n.Topics).Distinct().ToListAsync(ct);
+        return (total, sources, lastCollectedAt, topicStrings);
+    }
 }

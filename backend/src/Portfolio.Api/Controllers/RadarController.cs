@@ -32,4 +32,10 @@ public class RadarController : ControllerBase
         [FromQuery] int pageSize = 9,
         CancellationToken ct = default) =>
         Ok(await _radarService.SearchAsync(q, topic, page, pageSize, ct));
+
+    /// <summary>Real totals for the indicators above the list.</summary>
+    [HttpGet("stats")]
+    [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any)]
+    public async Task<ActionResult<RadarStatsDto>> Stats(CancellationToken ct = default) =>
+        Ok(await _radarService.GetStatsAsync(ct));
 }
