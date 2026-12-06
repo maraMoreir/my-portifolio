@@ -6,7 +6,6 @@ import { SectionTitle } from '../../shared/components/SectionTitle';
 import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
 import { env } from '../../config/env';
-import { Input } from '../../shared/components/Form';
 import { getRadarStats, searchRadarNews, type RadarPage, type RadarStats } from '../../services/radarService';
 import { PAGE_SIZE, TOPIC_GROUPS, formatDateTime, pageList, type TopicFilter } from './radarUtils';
 import { impactLevel, isNewTechnicalNote, isOfficialSource, newsAgency, newsImpacts, newsType } from './radarInsights';
@@ -218,12 +217,6 @@ const Toolbar = styled.div`
   margin-bottom: ${({ theme }) => theme.spacing.xl};
 `;
 
-const SearchInput = styled(Input)`
-  max-width: 520px;
-  width: 100%;
-  margin: 0 auto;
-`;
-
 const TopicBar = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -295,24 +288,13 @@ export const RadarReforma: React.FC = () => {
   // Each response is tagged with the request it answers, so "loading" is simply
   // "the latest response isn't for the current request" (no setState in the effect body).
   const [response, setResponse] = useState<{ key: string; data: RadarPage | null; failed: boolean } | null>(null);
-  const [searchText, setSearchText] = useState('');
-  const [query, setQuery] = useState('');
   const [topic, setTopic] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
   const isFirstLoad = useRef(true);
 
-  // Debounce typing so every keystroke doesn't hit the API.
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setQuery(searchText);
-      setPage(1);
-    }, 400);
-    return () => clearTimeout(id);
-  }, [searchText]);
-
   const [stats, setStats] = useState<RadarStats | null>(null);
-  const requestKey = JSON.stringify([query, topic, page]);
+  const requestKey = JSON.stringify([topic, page]);
 
   useEffect(() => {
     if (!env.hasApi) return;
@@ -331,7 +313,7 @@ export const RadarReforma: React.FC = () => {
     if (!env.hasApi) return;
     let cancelled = false;
 
-    searchRadarNews({ q: query, topic: topic ?? undefined, page, pageSize: PAGE_SIZE })
+    searchRadarNews({ topic: topic ?? undefined, page, pageSize: PAGE_SIZE })
       .then((data) => {
         if (!cancelled) setResponse({ key: requestKey, data, failed: false });
       })
@@ -343,7 +325,7 @@ export const RadarReforma: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [query, topic, page, requestKey]);
+  }, [topic, page, requestKey]);
 
   const result = response?.data ?? null;
   const isLoading = response?.key !== requestKey;
@@ -377,7 +359,7 @@ export const RadarReforma: React.FC = () => {
 
   const items = result?.items ?? [];
   const totalPages = result?.totalPages ?? 0;
-  const filtering = Boolean(query.trim() || topic);
+  const filtering = Boolean(topic);
 
   return (
     <RadarSection id="radar" ref={sectionRef}>
@@ -418,13 +400,6 @@ export const RadarReforma: React.FC = () => {
         )}
 
         <Toolbar>
-          <SearchInput
-            type="search"
-            placeholder="Buscar por documento, tributo, palavra-chave ou fonte (ex.: NFS-e, IBS, split payment, Contábeis)"
-            aria-label="Buscar notícias do Radar"
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-          />
           <TopicBar>
             <TopicButton $active={topic === null} onClick={() => { setTopic(null); setPage(1); }} aria-pressed={topic === null}>
               Todos os temas
