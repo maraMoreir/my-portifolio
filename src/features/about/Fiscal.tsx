@@ -47,14 +47,14 @@ const items = [
     icon: "🔄",
     name: "Plataformas Fiscais",
     description:
-      "Integração e evolução de plataformas fiscais, incluindo processos de migração do Mastersaf DW (Thomson Reuters) para TaxOne, mantendo a comunicação com SAP e demais sistemas corporativos.",
+      "Integração e evolução de plataformas fiscais, como TaxPlus e TaxOne, incluindo processos de migração do Mastersaf DW (Thomson Reuters) para TaxOne, mantendo a comunicação com SAP e demais sistemas corporativos.",
   },
 ];
 
 export const Fiscal: React.FC = () => (
   <FiscalContainer id="fiscal">
     <Container>
-      <SectionTitle>Especialidades em Fiscal & ERP</SectionTitle>
+      <SectionTitle>Fiscal & ERP</SectionTitle>
       <FadeInWhenVisible delay={0.2}>
         <Grid $columns={2}>
           {items.map((item) => (
