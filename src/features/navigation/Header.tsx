@@ -11,7 +11,7 @@ interface NavLink {
 }
 
 const NAV_LINKS: NavLink[] = [
-  { label: "Início", href: "#hero" },
+  { label: "Sobre", href: "#hero" },
   { label: "Radar da Reforma", href: "#radar" },
   { label: "Tecnologias", href: "#technologies" },
   { label: "Blog", href: "#blog" },
