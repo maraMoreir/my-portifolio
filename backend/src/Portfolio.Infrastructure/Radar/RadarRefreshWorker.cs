@@ -32,6 +32,8 @@ public class RadarRefreshWorker : BackgroundService
             return;
         }
 
+        await ReclassifyStoredNewsAsync(stoppingToken);
+
         var interval = TimeSpan.FromHours(Math.Max(0.25, _options.RefreshIntervalHours));
         using var timer = new PeriodicTimer(interval);
 
@@ -54,5 +56,21 @@ public class RadarRefreshWorker : BackgroundService
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken));
+    }
+
+    /// <summary>Once per start: applies the current topic rules to news already stored.</summary>
+    private async Task ReclassifyStoredNewsAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var service = scope.ServiceProvider.GetRequiredService<RadarService>();
+            var changed = await service.ReclassifyAsync(stoppingToken);
+            _logger.LogInformation("Radar: {Changed} notícias reclassificadas.", changed);
+        }
+        catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+        {
+            _logger.LogError(ex, "Radar: falha ao reclassificar as notícias.");
+        }
     }
 }

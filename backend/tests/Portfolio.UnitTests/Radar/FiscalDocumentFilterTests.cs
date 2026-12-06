@@ -14,9 +14,12 @@ public class FiscalDocumentFilterTests
     [InlineData("BP-e: SEFAZ atualiza leiaute do bilhete de passagem", new[] { "BP-e" })]
     [InlineData("DC-e substitui declaração de conteúdo em papel", new[] { "DC-e" })]
     [InlineData("NFCom e GNRE: o que muda em 2026", new[] { "GNRE", "NFCom" })]
-    [InlineData("Senado aprova regulamentação do IBS", new[] { "IBS" })]
+    [InlineData("Senado aprova regulamentação do IBS", new[] { "IBS", "Legislação" })]
     [InlineData("Comitê Gestor define transição do ISS para o IBS", new[] { "IBS", "Reforma Tributária", "ISS" })]
-    [InlineData("LC nº 214 é regulamentada", new[] { "Reforma Tributária" })]
+    [InlineData("LC nº 214 é regulamentada", new[] { "Reforma Tributária", "Legislação" })]
+    [InlineData("Ajuste SINIEF 11/2026 muda prazos da NF-e", new[] { "NF-e", "Ajuste SINIEF", "Legislação" })]
+    [InlineData("Ato COTEPE publica nova versão do manual", new[] { "Ato COTEPE", "Legislação" })]
+    [InlineData("Decreto regulamenta a CBS", new[] { "CBS", "Legislação" })]
     [InlineData("Split payment: como vai funcionar o recolhimento", new[] { "Reforma Tributária" })]
     public void Match_returns_the_reform_and_fiscal_document_topics_in_the_headline(string title, string[] expected) =>
         Assert.Equal(expected, FiscalDocumentFilter.Match(title));

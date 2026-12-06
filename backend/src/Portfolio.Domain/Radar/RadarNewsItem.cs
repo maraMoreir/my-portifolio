@@ -43,6 +43,19 @@ public class RadarNewsItem
         Topics = string.Join(',', topics.Distinct());
     }
 
+    /// <summary>Replaces the topics (used when the classification rules change).</summary>
+    public bool UpdateTopics(IEnumerable<string> topics)
+    {
+        var joined = string.Join(',', topics.Distinct());
+        if (joined == Topics)
+        {
+            return false;
+        }
+
+        Topics = joined;
+        return true;
+    }
+
     public IReadOnlyList<string> TopicList =>
         Topics.Length == 0 ? [] : Topics.Split(',');
 }

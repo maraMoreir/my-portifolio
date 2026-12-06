@@ -12,25 +12,23 @@ interface NavLink {
 
 const NAV_LINKS: NavLink[] = [
   { label: "Início", href: "#hero" },
+  { label: "Radar da Reforma", href: "#radar" },
   { label: "Tecnologias", href: "#technologies" },
-  { label: "Fiscal & ERP", href: "#fiscal" },
-  { label: "Engenharia", href: "#engineering" },
-  { label: "Projetos", href: "#projects" },
-  { label: "IA", href: "#ai" },
   { label: "Blog", href: "#blog" },
   { label: "Contato", href: "#footer" },
 ];
 
-const SECTION_IDS = [
-  "hero",
-  "technologies",
-  "fiscal",
-  "engineering",
-  "projects",
-  "ai",
-  "blog",
-  "footer",
-];
+// Page section id -> menu item it highlights. Fiscal & ERP and Engenharia
+// are part of "Tecnologias", so they keep that item lit.
+const SECTION_IDS: Record<string, string> = {
+  hero: "hero",
+  radar: "radar",
+  technologies: "technologies",
+  fiscal: "technologies",
+  engineering: "technologies",
+  blog: "blog",
+  footer: "footer",
+};
 
 const HeaderWrapper = styled(motion.header)`
   position: fixed;
@@ -270,9 +268,9 @@ export const Header: React.FC = () => {
   useEffect(() => {
     const sectionMap = new Map<Element, string>();
 
-    SECTION_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) sectionMap.set(el, id);
+    Object.entries(SECTION_IDS).forEach(([sectionId, navId]) => {
+      const el = document.getElementById(sectionId);
+      if (el) sectionMap.set(el, navId);
     });
 
     observerRef.current = new IntersectionObserver(
