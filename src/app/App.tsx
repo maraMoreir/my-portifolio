@@ -10,6 +10,7 @@ import { SkipLink } from "../shared/components/SkipLink";
 import { Header } from "../features/navigation/Header";
 import { Footer } from "../features/navigation/Footer";
 import { Home } from "../pages/Home";
+import { scrollToSection } from "../shared/hooks/useSectionNav";
 
 // Code-split like ThreeOrb: react-markdown/remark-gfm and the whole admin
 // area are meaningful weight that most visitors (reading the public site)
@@ -35,7 +36,7 @@ const AppRoutes: React.FC = () => {
 
     const id = location.hash.slice(1);
     const frame = requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollToSection(id);
     });
     return () => cancelAnimationFrame(frame);
   }, [location.pathname, location.hash]);

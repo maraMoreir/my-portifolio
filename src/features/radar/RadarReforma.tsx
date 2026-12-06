@@ -6,10 +6,9 @@ import { SectionTitle } from '../../shared/components/SectionTitle';
 import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
 import { env } from '../../config/env';
-import { Input } from '../../shared/components/Form';
 import { getRadarStats, searchRadarNews, type RadarPage, type RadarStats } from '../../services/radarService';
 import { PAGE_SIZE, TOPIC_GROUPS, formatDateTime, pageList, type TopicFilter } from './radarUtils';
-import { newsAgency, newsImpacts, newsType } from './radarInsights';
+import { impactLevel, isNewTechnicalNote, isOfficialSource, newsAgency, newsImpacts, newsType } from './radarInsights';
 
 const RadarSection = styled(Section)`
   min-height: auto;
@@ -51,13 +50,6 @@ const LiveBadge = styled.span`
 const Lead = styled.p`
   color: ${({ theme }) => theme.colors.text};
   font-weight: 600;
-`;
-
-const Coverage = styled.p`
-  margin-top: ${({ theme }) => theme.spacing.md};
-  color: ${({ theme }) => theme.colors.glow};
-  font-weight: 600;
-  letter-spacing: 0.02em;
 `;
 
 const Indicators = styled.div`
@@ -130,23 +122,43 @@ const TypeBadge = styled.span`
   color: ${({ theme }) => theme.colors.text};
 `;
 
+const SourceBadge = styled.span<{ $official: boolean }>`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  font-weight: 600;
+  padding: 2px ${({ theme }) => theme.spacing.sm};
+  border-radius: 999px;
+  border: 1px solid ${({ $official }) => ($official ? 'rgba(46, 204, 113, 0.6)' : 'rgba(255, 255, 255, 0.2)')};
+  color: ${({ $official, theme }) => ($official ? '#2ecc71' : theme.colors.textSecondary)};
+`;
+
+const NewBadge = styled.span`
+  font-size: ${({ theme }) => theme.fontSizes.xs};
+  font-weight: 700;
+  padding: 2px ${({ theme }) => theme.spacing.sm};
+  border-radius: 999px;
+  background: ${({ theme }) => theme.colors.primary};
+  color: #fff;
+`;
+
 const Agency = styled.span`
   font-size: ${({ theme }) => theme.fontSizes.xs};
   color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
-const Impact = styled.div`
+const IMPACT_COLORS = { confirmado: '#ff6b6b', 'possível': '#f5a623', informativo: '#8a94a6' } as const;
+
+const Impact = styled.div<{ $level: keyof typeof IMPACT_COLORS }>`
   margin-top: ${({ theme }) => theme.spacing.md};
   padding: ${({ theme }) => theme.spacing.sm};
-  border-left: 3px solid #f5a623;
-  background: rgba(245, 166, 35, 0.08);
+  border-left: 3px solid ${({ $level }) => IMPACT_COLORS[$level]};
+  background: rgba(255, 255, 255, 0.04);
   border-radius: ${({ theme }) => theme.radius.sm};
   font-size: ${({ theme }) => theme.fontSizes.xs};
   color: ${({ theme }) => theme.colors.textSecondary};
 
   strong {
     display: block;
-    color: #f5a623;
+    color: ${({ $level }) => IMPACT_COLORS[$level]};
     margin-bottom: 2px;
   }
 
@@ -156,14 +168,18 @@ const Impact = styled.div`
   }
 `;
 
+// Content stays right under the title; only the link is pinned to the bottom
+// so cards of different lengths in a row still line up there.
 const SourceLink = styled.span`
-  margin-top: ${({ theme }) => theme.spacing.md};
+  margin-top: auto;
+  padding-top: ${({ theme }) => theme.spacing.md};
   font-size: ${({ theme }) => theme.fontSizes.sm};
   font-weight: 600;
   color: ${({ theme }) => theme.colors.glow};
 `;
 
-const NewsCard = styled(Card)`
+const NewsCard = styled(Card)<{ $highlight?: boolean }>`
+  ${({ $highlight, theme }) => ($highlight ? `border: 1px solid ${theme.colors.primary}; box-shadow: 0 0 18px rgba(123, 44, 255, 0.35);` : '')}
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -181,8 +197,7 @@ const NewsTitle = styled.h3`
   font-size: ${({ theme }) => theme.fontSizes.lg};
   color: ${({ theme }) => theme.colors.text};
   line-height: 1.4;
-  margin-bottom: ${({ theme }) => theme.spacing.md};
-  flex-grow: 1;
+  margin-bottom: ${({ theme }) => theme.spacing.sm};
 `;
 
 const Topics = styled.div`
@@ -202,12 +217,6 @@ const Toolbar = styled.div`
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.md};
   margin-bottom: ${({ theme }) => theme.spacing.xl};
-`;
-
-const SearchInput = styled(Input)`
-  max-width: 520px;
-  width: 100%;
-  margin: 0 auto;
 `;
 
 const TopicBar = styled.div`
@@ -281,24 +290,13 @@ export const RadarReforma: React.FC = () => {
   // Each response is tagged with the request it answers, so "loading" is simply
   // "the latest response isn't for the current request" (no setState in the effect body).
   const [response, setResponse] = useState<{ key: string; data: RadarPage | null; failed: boolean } | null>(null);
-  const [searchText, setSearchText] = useState('');
-  const [query, setQuery] = useState('');
   const [topic, setTopic] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
   const isFirstLoad = useRef(true);
 
-  // Debounce typing so every keystroke doesn't hit the API.
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setQuery(searchText);
-      setPage(1);
-    }, 400);
-    return () => clearTimeout(id);
-  }, [searchText]);
-
   const [stats, setStats] = useState<RadarStats | null>(null);
-  const requestKey = JSON.stringify([query, topic, page]);
+  const requestKey = JSON.stringify([topic, page]);
 
   useEffect(() => {
     if (!env.hasApi) return;
@@ -317,7 +315,7 @@ export const RadarReforma: React.FC = () => {
     if (!env.hasApi) return;
     let cancelled = false;
 
-    searchRadarNews({ q: query, topic: topic ?? undefined, page, pageSize: PAGE_SIZE })
+    searchRadarNews({ topic: topic ?? undefined, page, pageSize: PAGE_SIZE })
       .then((data) => {
         if (!cancelled) setResponse({ key: requestKey, data, failed: false });
       })
@@ -329,7 +327,7 @@ export const RadarReforma: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [query, topic, page, requestKey]);
+  }, [topic, page, requestKey]);
 
   const result = response?.data ?? null;
   const isLoading = response?.key !== requestKey;
@@ -363,20 +361,19 @@ export const RadarReforma: React.FC = () => {
 
   const items = result?.items ?? [];
   const totalPages = result?.totalPages ?? 0;
-  const filtering = Boolean(query.trim() || topic);
+  const filtering = Boolean(topic);
 
   return (
     <RadarSection id="radar" ref={sectionRef}>
       <Container>
-        <SectionTitle>RADAR DA REFORMA TRIBUTÁRIA</SectionTitle>
+        <SectionTitle>Radar da Reforma Tributária</SectionTitle>
         <Intro>
           <LiveBadge>Atualizado automaticamente</LiveBadge>
-          <Lead>Acompanhe a evolução da Reforma Tributária.</Lead>
+          <Lead>Acompanhe as principais atualizações da Reforma Tributária e do ecossistema fiscal brasileiro.</Lead>
           <p>
-            Informações, atualizações técnicas e mudanças na legislação que impactam o ecossistema
-            fiscal brasileiro.
+            Monitore mudanças na legislação, atualizações técnicas, Notas Técnicas e impactos relacionados ao
+            IBS, CBS, Imposto Seletivo e documentos fiscais eletrônicos.
           </p>
-          <Coverage>IBS · CBS · IS · Documentos Fiscais · Notas Técnicas · Legislação</Coverage>
         </Intro>
 
         {stats && (
@@ -399,19 +396,12 @@ export const RadarReforma: React.FC = () => {
             <Indicator $glass>
               <IndicatorLabel>Fontes</IndicatorLabel>
               <IndicatorValue>{stats.sources}</IndicatorValue>
-              <IndicatorHint>Portais e veículos monitorados</IndicatorHint>
+              <IndicatorHint>Portais e sites monitorados</IndicatorHint>
             </Indicator>
           </Indicators>
         )}
 
         <Toolbar>
-          <SearchInput
-            type="search"
-            placeholder="Buscar notícia ou fonte (ex.: NFS-e, split payment, Contábeis)"
-            aria-label="Buscar notícias do Radar"
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-          />
           <TopicBar>
             <TopicButton $active={topic === null} onClick={() => { setTopic(null); setPage(1); }} aria-pressed={topic === null}>
               Todos os temas
@@ -467,10 +457,15 @@ export const RadarReforma: React.FC = () => {
               {items.map((item) => {
                 const agency = newsAgency(item.title, item.source);
                 const impacts = newsImpacts(item.topics);
+                const official = isOfficialSource(item.url);
+                const level = impactLevel(item.topics, official);
+                const isNewNote = isNewTechnicalNote(item.title, item.topics, item.publishedAt);
                 return (
-                  <NewsCard key={item.id} as="a" href={item.url} target="_blank" rel="noopener noreferrer" $glass>
+                  <NewsCard key={item.id} as="a" href={item.url} target="_blank" rel="noopener noreferrer" $glass $highlight={isNewNote}>
                     <CardHeader>
+                      {isNewNote && <NewBadge>Nova</NewBadge>}
                       <TypeBadge>{newsType(item.title, item.topics)}</TypeBadge>
+                      <SourceBadge $official={official}>{official ? 'Fonte oficial' : 'Imprensa'}</SourceBadge>
                       {agency && <Agency>{agency}</Agency>}
                     </CardHeader>
                     <NewsTitle>{item.title}</NewsTitle>
@@ -482,16 +477,22 @@ export const RadarReforma: React.FC = () => {
                         <Tag key={t}>{t}</Tag>
                       ))}
                     </Topics>
-                    {impacts.length > 0 && (
-                      <Impact>
-                        <strong>⚠ Possível impacto técnico</strong>
+                    <Impact $level={level}>
+                      <strong>
+                        {level === 'confirmado'
+                          ? '⚠ Impacto técnico confirmado'
+                          : level === 'possível'
+                            ? '⚠ Possível impacto técnico'
+                            : 'ℹ Conteúdo informativo'}
+                      </strong>
+                      {impacts.length > 0 && (
                         <ul>
                           {impacts.map((i) => (
                             <li key={i}>{i}</li>
                           ))}
                         </ul>
-                      </Impact>
-                    )}
+                      )}
+                    </Impact>
                     <SourceLink>Ler na fonte ↗</SourceLink>
                   </NewsCard>
                 );

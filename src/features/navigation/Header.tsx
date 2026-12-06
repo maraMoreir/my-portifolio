@@ -11,9 +11,10 @@ interface NavLink {
 }
 
 const NAV_LINKS: NavLink[] = [
-  { label: "Início", href: "#hero" },
+  { label: "Sobre", href: "#hero" },
   { label: "Radar da Reforma", href: "#radar" },
   { label: "Tecnologias", href: "#technologies" },
+  { label: "Projetos", href: "#projects" },
   { label: "Blog", href: "#blog" },
   { label: "Contato", href: "#footer" },
 ];
@@ -26,6 +27,7 @@ const SECTION_IDS: Record<string, string> = {
   technologies: "technologies",
   fiscal: "technologies",
   engineering: "technologies",
+  projects: "projects",
   blog: "blog",
   footer: "footer",
 };
@@ -75,6 +77,14 @@ const Logo = styled.a`
     outline: 2px solid ${({ theme }) => theme.colors.primary};
     outline-offset: 4px;
     border-radius: ${({ theme }) => theme.radius.sm};
+  }
+
+  @media (max-width: 480px) {
+    font-size: ${({ theme }) => theme.fontSizes.md};
+  }
+
+  @media (max-width: 360px) {
+    font-size: ${({ theme }) => theme.fontSizes.sm};
   }
 `;
 
