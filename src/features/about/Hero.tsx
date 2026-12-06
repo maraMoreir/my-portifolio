@@ -134,27 +134,28 @@ export const Hero: React.FC = () => {
               role="heading"
               aria-level={1}
             >
-              Desenvolvedora de Software .NET
+              Olá, me chamo Silmara!
             </Headline>
             <Description
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              Com foco em resolver desafios através de software sustentável.
-              Experiência com sistemas distribuídos, integrações empresariais e
-              modernização de código legado. Forte atuação em resiliência,
-              desacoplamento arquitetural e construção de soluções preparadas
-              para crescimento.
+              Sou formada em Análise e Desenvolvimento de Sistemas e atualmente
+              estou cursando MBA em Engenharia de Software com IA. Sou apaixonada
+              por tecnologia e por transformar desafios complexos em soluções de
+              software sustentáveis, eficientes e escaláveis.
             </Description>
             <Description
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
             >
-              Sou formada em Análise e Desenvolvimento de Sistemas pela
-              Universidade Estácio de Sá e atualmente estou cursando o MBA em
-              Engenharia de Software com IA da FullCycle.
+              Tenho experiência com desenvolvimento Back-End .NET, sistemas
+              distribuídos, integrações corporativas e modernização de sistemas
+              legados, atuando na construção de soluções resilientes, arquiteturas
+              desacopladas e sistemas preparados para evoluir junto às
+              necessidades do negócio.
             </Description>
           </TextContent>
 

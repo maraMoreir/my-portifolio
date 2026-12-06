@@ -76,6 +76,10 @@ const Logo = styled.a`
     outline-offset: 4px;
     border-radius: ${({ theme }) => theme.radius.sm};
   }
+
+  @media (max-width: 480px) {
+    font-size: ${({ theme }) => theme.fontSizes.md};
+  }
 `;
 
 const Nav = styled.nav`
@@ -314,7 +318,7 @@ export const Header: React.FC = () => {
             aria-label="Ir para o início"
             onClick={(e) => handleNavClick(e, "#hero")}
           >
-            Silmara M.
+            Desenvolvedora de software .NET
           </Logo>
 
           <Nav aria-label="Navegação principal">
