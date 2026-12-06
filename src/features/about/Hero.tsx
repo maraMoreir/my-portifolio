@@ -140,21 +140,21 @@ export const Hero: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              Sou formada em Análise e Desenvolvimento de Sistemas e atualmente
-              estou cursando MBA em Engenharia de Software com IA. Sou apaixonada
-              por tecnologia e por transformar desafios complexos em soluções de
-              software sustentáveis, eficientes e escaláveis.
+              Sou formada em Análise e Desenvolvimento de Sistemas e atualmente estou cursando MBA em Engenharia de Software com IA. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, combinando qualidade de código, boas práticas de engenharia e visão de negócio.
             </Description>
             <Description
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.3 }}
             >
-              Tenho experiência com desenvolvimento Back-End .NET, sistemas
-              distribuídos, integrações corporativas e modernização de sistemas
-              legados, atuando na construção de soluções resilientes, arquiteturas
-              desacopladas e sistemas preparados para evoluir junto às
-              necessidades do negócio.
+              Atuo no desenvolvimento Back-End com .NET, trabalhando com APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Tenho experiência no ecossistema SAP e em soluções voltadas ao processamento de documentos fiscais eletrônicos, buscando construir arquiteturas desacopladas, aplicações resilientes e sistemas preparados para evoluir com as necessidades do negócio.
+            </Description>
+            <Description
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+            >
+              Acredito que boas soluções vão além de fazer o sistema funcionar: precisam ser bem estruturadas, confiáveis, manuteníveis e capazes de acompanhar a evolução do negócio.
             </Description>
           </TextContent>
 

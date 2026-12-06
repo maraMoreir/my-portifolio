@@ -36,36 +36,43 @@ const features = [
     icon: "🛡️",
     name: "Sistemas Resilientes",
     description:
-      "Aplicações preparadas para falhas com estratégias de retry, isolamento de serviços e degradação controlada.",
+      "Desenvolvimento de aplicações preparadas para falhas, utilizando estratégias de retry, tratamento de exceções, isolamento de falhas e processamento confiável.",
   },
   {
     icon: "🔧",
     name: "Código Manutenível",
-    description: "Código modular, testável e orientado à evolução contínua.",
+    description:
+      "Desenvolvimento de código modular, testável e organizado, aplicando princípios SOLID, boas práticas e padrões de projeto.",
   },
   {
     icon: "🏗️",
     name: "Arquitetura Desacoplada",
     description:
-      "Separação clara de responsabilidades com baixo acoplamento e alta coesão.",
+      "Aplicação de Clean Architecture, DDD e separação de responsabilidades, buscando baixo acoplamento e alta coesão.",
   },
   {
     icon: "📊",
     name: "Observabilidade",
     description:
-      "Logging estruturado, métricas e tracing distribuído para monitoramento em produção.",
+      "Monitoramento de aplicações por meio de logging estruturado, métricas e tracing distribuído, facilitando diagnóstico e análise de falhas.",
   },
   {
     icon: "🔐",
     name: "Segurança por Design",
     description:
-      "Validação de entrada, autenticação segura e proteção contra vulnerabilidades desde o design da solução.",
+      "Aplicação de práticas de segurança desde a concepção das soluções, incluindo validação de entradas, autenticação, autorização e proteção de APIs.",
   },
   {
     icon: "⚡",
-    name: "APIs de Alta Performance",
+    name: "APIs e Integrações",
     description:
-      "APIs REST com validação consistente, controle de acesso e foco em performance.",
+      "Construção de APIs REST e integrações entre sistemas, com foco em contratos bem definidos, consistência, desempenho e confiabilidade.",
+  },
+  {
+    icon: "📨",
+    name: "Processamento Assíncrono",
+    description:
+      "Construção de fluxos assíncronos e orientados a eventos, utilizando mensageria, controle de idempotência, estratégias de retry, DLQ e Outbox Pattern para garantir confiabilidade na comunicação entre serviços.",
   },
 ];
 
@@ -73,12 +80,17 @@ export const Engineering: React.FC = () => {
   return (
     <EngineeringContainer id="engineering">
       <Container>
-        <SectionTitle>Engenharia</SectionTitle>
+        <SectionTitle>Práticas de Engenharia de Software</SectionTitle>
 
         <FadeInWhenVisible delay={0.2}>
           <Grid $columns={2}>
             {features.map((feature, index) => (
-              <FeatureCard key={index} $glass>
+              <FeatureCard
+                key={index}
+                $glass
+                // An odd last card spans both columns instead of sitting alone.
+                style={features.length % 2 === 1 && index === features.length - 1 ? { gridColumn: "1 / -1" } : undefined}
+              >
                 <FeatureIcon>{feature.icon}</FeatureIcon>
                 <FeatureTitle>{feature.name}</FeatureTitle>
                 <FeatureDescription>{feature.description}</FeatureDescription>
