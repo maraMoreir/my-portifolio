@@ -168,8 +168,11 @@ const Impact = styled.div<{ $level: keyof typeof IMPACT_COLORS }>`
   }
 `;
 
+// Content stays right under the title; only the link is pinned to the bottom
+// so cards of different lengths in a row still line up there.
 const SourceLink = styled.span`
-  margin-top: ${({ theme }) => theme.spacing.md};
+  margin-top: auto;
+  padding-top: ${({ theme }) => theme.spacing.md};
   font-size: ${({ theme }) => theme.fontSizes.sm};
   font-weight: 600;
   color: ${({ theme }) => theme.colors.glow};
@@ -194,8 +197,7 @@ const NewsTitle = styled.h3`
   font-size: ${({ theme }) => theme.fontSizes.lg};
   color: ${({ theme }) => theme.colors.text};
   line-height: 1.4;
-  margin-bottom: ${({ theme }) => theme.spacing.md};
-  flex-grow: 1;
+  margin-bottom: ${({ theme }) => theme.spacing.sm};
 `;
 
 const Topics = styled.div`
