@@ -396,7 +396,7 @@ export const RadarReforma: React.FC = () => {
             <Indicator $glass>
               <IndicatorLabel>Fontes</IndicatorLabel>
               <IndicatorValue>{stats.sources}</IndicatorValue>
-              <IndicatorHint>Portais e veículos monitorados</IndicatorHint>
+              <IndicatorHint>Portais e sites monitorados</IndicatorHint>
             </Indicator>
           </Indicators>
         )}
