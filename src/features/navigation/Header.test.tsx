@@ -63,3 +63,15 @@ describe('Header — aba Admin', () => {
     expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('aria-current', 'page');
   });
 });
+
+describe('Header — menu', () => {
+  it('segue a ordem Início, Radar, Tecnologias, Blog e Contato', () => {
+    mockedUseAuth.mockReturnValue({ ...baseAuth, isAuthenticated: false });
+    renderHeader();
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+    const labels = Array.from(nav.querySelectorAll('a')).map((a) => a.textContent);
+    expect(labels.slice(0, 5)).toEqual(['Início', 'Radar da Reforma', 'Tecnologias', 'Blog', 'Contato']);
+    expect(labels).not.toContain('Projetos');
+    expect(labels).not.toContain('IA');
+  });
+});

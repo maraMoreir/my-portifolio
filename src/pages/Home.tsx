@@ -3,8 +3,6 @@ import { Hero } from '../features/about/Hero';
 import { Technologies } from '../features/about/Technologies';
 import { Engineering } from '../features/about/Engineering';
 import { Fiscal } from '../features/about/Fiscal';
-import { AppliedAI } from '../features/about/AppliedAI';
-import { Projects } from '../features/projects/Projects';
 import { Blog } from '../features/blog/Blog';
 import { RadarReforma } from '../features/radar/RadarReforma';
 
@@ -16,8 +14,6 @@ export const Home: React.FC = () => (
     <Technologies />
     <Fiscal />
     <Engineering />
-    <Projects />
-    <AppliedAI />
     <Blog />
   </>
 );
