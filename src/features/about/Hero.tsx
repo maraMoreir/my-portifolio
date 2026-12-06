@@ -10,10 +10,13 @@ const ThreeOrb = lazy(() =>
   })),
 );
 
+// The header is fixed (64px tall), so the hero only needs that much plus a
+// small gap at the top — no full-screen height pushing the text down.
 const HeroContainer = styled(Section)`
-  min-height: 100vh;
+  min-height: auto;
+  padding-top: calc(64px + ${({ theme }) => theme.spacing.lg});
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   position: relative;
   overflow: hidden;
 `;
