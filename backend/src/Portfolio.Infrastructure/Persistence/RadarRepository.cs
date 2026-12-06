@@ -20,6 +20,34 @@ public class RadarRepository : IRadarRepository
             .Take(take)
             .ToListAsync(ct);
 
+    public async Task<(IReadOnlyList<RadarNewsItem> Items, int Total)> SearchAsync(string? search, string? topic, int skip, int take, CancellationToken ct = default)
+    {
+        var query = _db.RadarNews.AsNoTracking();
+
+        if (search is not null)
+        {
+            var term = search.ToLower();
+            query = query.Where(n => n.Title.ToLower().Contains(term) || n.Source.ToLower().Contains(term));
+        }
+
+        if (topic is not null)
+        {
+            // Topics is a comma-separated list; wrap both sides in commas so
+            // "BP-e" doesn't also match "BP-e TM".
+            var wrapped = "," + topic + ",";
+            query = query.Where(n => ("," + n.Topics + ",").Contains(wrapped));
+        }
+
+        var total = await query.CountAsync(ct);
+        var items = await query
+            .OrderByDescending(n => n.PublishedAt)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(ct);
+
+        return (items, total);
+    }
+
     public async Task<IReadOnlySet<string>> GetExistingUrlsAsync(IEnumerable<string> urls, CancellationToken ct = default)
     {
         var list = urls.Distinct().ToList();

@@ -19,6 +19,24 @@ public class RadarService
         return items.Select(i => new RadarNewsDto(i.Id, i.Title, i.Url, i.Source, i.PublishedAt, i.TopicList)).ToList();
     }
 
+    public async Task<RadarPageDto> SearchAsync(string? search, string? topic, int page, int pageSize, CancellationToken ct = default)
+    {
+        pageSize = Math.Clamp(pageSize, 1, 50);
+        page = Math.Max(1, page);
+        search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+        topic = string.IsNullOrWhiteSpace(topic) ? null : topic.Trim();
+
+        var (items, total) = await _repository.SearchAsync(search, topic, (page - 1) * pageSize, pageSize, ct);
+        var totalPages = (int)Math.Ceiling(total / (double)pageSize);
+
+        return new RadarPageDto(
+            items.Select(i => new RadarNewsDto(i.Id, i.Title, i.Url, i.Source, i.PublishedAt, i.TopicList)).ToList(),
+            page,
+            pageSize,
+            total,
+            totalPages);
+    }
+
     /// <summary>Fetches every feed, keeps only tax-reform or fiscal-document headlines not seen before, and stores them. Returns how many were added.</summary>
     public async Task<int> RefreshAsync(CancellationToken ct = default)
     {

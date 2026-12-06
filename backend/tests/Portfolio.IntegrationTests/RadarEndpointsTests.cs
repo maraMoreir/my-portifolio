@@ -38,4 +38,32 @@ public class RadarEndpointsTests : IClassFixture<PortfolioApiFactory>
         Assert.Equal("Nova sobre NFS-e", news[0].Title);
         Assert.Equal(["NFS-e", "Reforma Tributária"], news[0].Topics);
     }
+
+    private sealed record RadarPageResponse(RadarNewsResponse[] Items, int Page, int PageSize, int TotalItems, int TotalPages);
+
+    [Fact]
+    public async Task Search_endpoint_filters_by_text_and_exact_topic_and_pages_results()
+    {
+        var tag = Guid.NewGuid().ToString("N")[..8];
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var now = DateTime.UtcNow;
+            for (var i = 0; i < 5; i++)
+                db.RadarNews.Add(new RadarNewsItem($"BP-e {tag} número {i}", $"https://a.com/{Guid.NewGuid()}", "Fonte", now.AddMinutes(-i), ["BP-e"]));
+            db.RadarNews.Add(new RadarNewsItem($"BP-e TM {tag}", $"https://a.com/{Guid.NewGuid()}", "Fonte", now, ["BP-e TM"]));
+            await db.SaveChangesAsync();
+        }
+
+        var client = _factory.CreateClient();
+        var response = await client.GetAsync($"/api/radar/search?q={tag.ToUpperInvariant()}&topic=BP-e&page=2&pageSize=2");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await response.Content.ReadFromJsonAsync<RadarPageResponse>();
+        Assert.NotNull(page);
+        Assert.Equal(5, page.TotalItems); // "BP-e TM" isn't counted as "BP-e"
+        Assert.Equal(3, page.TotalPages);
+        Assert.Equal(2, page.Page);
+        Assert.Equal([$"BP-e {tag} número 2", $"BP-e {tag} número 3"], page.Items.Select(n => n.Title));
+    }
 }

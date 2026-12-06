@@ -56,4 +56,33 @@ public class RadarServiceTests
         Assert.Equal(0, await _sut.RefreshAsync());
         _repository.Verify(r => r.SaveChangesAsync(default), Times.Never);
     }
+
+    [Fact]
+    public async Task SearchAsync_clamps_paging_and_reports_total_pages()
+    {
+        var item = new RadarNewsItem("CT-e e IBS", "https://a.com/1", "Fonte", DateTime.UtcNow, ["CT-e"]);
+        _repository.Setup(r => r.SearchAsync("ct-e", null, 50, 50, default))
+            .ReturnsAsync(([item], 120));
+
+        var page = await _sut.SearchAsync("  ct-e ", " ", page: 2, pageSize: 500);
+
+        Assert.Equal(2, page.Page);
+        Assert.Equal(50, page.PageSize);
+        Assert.Equal(120, page.TotalItems);
+        Assert.Equal(3, page.TotalPages);
+        Assert.Equal("CT-e e IBS", Assert.Single(page.Items).Title);
+    }
+
+    [Fact]
+    public async Task SearchAsync_treats_page_below_one_as_first_page()
+    {
+        _repository.Setup(r => r.SearchAsync(null, "NF-e", 0, 9, default))
+            .ReturnsAsync((Array.Empty<RadarNewsItem>(), 0));
+
+        var page = await _sut.SearchAsync(null, "NF-e", page: 0, pageSize: 9);
+
+        Assert.Equal(1, page.Page);
+        Assert.Equal(0, page.TotalPages);
+        Assert.Empty(page.Items);
+    }
 }
