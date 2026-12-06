@@ -10,11 +10,13 @@ const ThreeOrb = lazy(() =>
   })),
 );
 
-// The header is fixed (64px tall), so the hero only needs that much plus a
-// small gap at the top — no full-screen height pushing the text down.
+// `main` already offsets the fixed header (64px), so the hero only adds a
+// small gap — no full-screen height pushing the text down. The scroll margin
+// makes "Sobre" land on the very top of the page instead of under the menu.
 const HeroContainer = styled(Section)`
   min-height: auto;
-  padding-top: calc(64px + ${({ theme }) => theme.spacing.lg});
+  padding-top: ${({ theme }) => theme.spacing.lg};
+  scroll-margin-top: 64px;
   display: flex;
   align-items: flex-start;
   position: relative;
