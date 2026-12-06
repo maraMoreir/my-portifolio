@@ -81,7 +81,7 @@ const projects: Project[] = [
 export const Projects: React.FC = () => (
   <ProjectsContainer id="projects">
     <Container>
-      <SectionTitle>Projetos em Destaque</SectionTitle>
+      <SectionTitle>Projetos Pessoais</SectionTitle>
       <Intro>
         Soluções e experimentos que demonstram minha experiência em engenharia de software, integração de
         sistemas, arquitetura de aplicações e exploração de novas tecnologias.
