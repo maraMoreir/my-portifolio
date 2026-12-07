@@ -45,7 +45,7 @@ const technologies = [
   {
     category: 'Backend',
     featured: true,
-    techs: ['C#', '.NET', 'ASP.NET Core', 'APIs REST', 'Microsserviços', 'GraphQL', 'SOAP', 'WebSockets', 'Entity Framework Core', 'Dapper'],
+    techs: ['C#', '.NET', 'ASP.NET Core', 'APIs REST', 'Microsserviços', 'GraphQL', 'SOAP', 'WebSockets', 'Entity Framework Core', 'Dapper', 'JWT', 'Keycloak'],
   },
   {
     category: 'Frontend',
@@ -53,7 +53,7 @@ const technologies = [
   },
   {
     category: 'Dados & Infraestrutura',
-    techs: ['SQL Server', 'PostgreSQL', 'MySQL', 'SAP HANA', 'Redis', 'Docker', 'Kubernetes', 'GitLab CI/CD', 'Microsoft Azure'],
+    techs: ['SQL Server', 'PostgreSQL', 'MySQL', 'SAP HANA', 'Redis', 'Docker', 'Kubernetes', 'CI/CD', 'Microsoft Azure'],
   },
   {
     category: 'Mensageria & Arquitetura',
