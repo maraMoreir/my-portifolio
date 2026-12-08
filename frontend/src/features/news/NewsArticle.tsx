@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import styled from 'styled-components';
-import { Container, Section } from '../shared/components/Layout';
-import { Card, Tag } from '../shared/components/Card';
-import { formatDate } from '../shared/utils/formatDate';
-import { NOVIDADES, type Novidade } from '../features/novidades/novidadesData';
-import { findNovidade } from '../features/novidades/novidadesUtils';
+import { Container, Section } from '../../shared/components/Layout';
+import { Card, Tag } from '../../shared/components/Card';
+import { formatDate } from '../../shared/utils/formatDate';
+import { NEWS_ITEMS, type NewsItem } from './newsData';
+import { findNewsItem } from './newsUtils';
 
 const PageSection = styled(Section)`
   min-height: auto;
@@ -139,13 +139,12 @@ const NotFound = styled.p`
 const BACK = '/#novidades';
 
 /**
- * Article page of one "Novidades" item (/novidades/:id): the card summary as
- * the lead, the longer didactic article, the main points and, at the end, the
- * official source.
+ * Full article of one "Novidades" item: the card summary as the lead, the
+ * longer didactic article, the main points and, at the end, the official
+ * source. Rendered by the route page pages/NewsArticlePage.tsx.
  */
-export const NovidadePage: React.FC<{ items?: Novidade[] }> = ({ items = NOVIDADES }) => {
-  const { id } = useParams();
-  const item = findNovidade(items, id);
+export const NewsArticle: React.FC<{ id: string | undefined; items?: NewsItem[] }> = ({ id, items = NEWS_ITEMS }) => {
+  const item = findNewsItem(items, id);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });

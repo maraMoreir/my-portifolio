@@ -2,12 +2,14 @@ import { useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 /**
- * Address shown in the URL for each Home section (section id -> hash), in
- * Portuguese like the menu: /#sobre, /#novidades, /#tecnologias...
+ * Address shown in the URL for each Home section (section id -> hash). The
+ * section ids in the code are in English; the URL stays in Portuguese, like
+ * the menu the visitor sees: /#sobre, /#novidades, /#tecnologias...
  * Sections not listed use their own id.
  */
 const SECTION_HASHES: Record<string, string> = {
   hero: 'sobre',
+  news: 'novidades',
   technologies: 'tecnologias',
   projects: 'projetos',
   footer: 'contato',
@@ -43,7 +45,7 @@ export const scrollToSection = (id: string, behavior: ScrollBehavior = 'smooth')
 };
 
 /**
- * Click handler for the menu links ("#hero", "#novidades"...). It puts the
+ * Click handler for the menu links ("#hero", "#news"...). It puts the
  * section in the URL (/#sobre, /#novidades...), so each section can be shared
  * and the browser's back button returns to the previous one. The effect in
  * app/App.tsx scrolls whenever that hash changes; clicking the section that is

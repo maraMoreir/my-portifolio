@@ -1,15 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import { theme } from '../../theme/theme';
-import { NovidadePage } from '../../pages/NovidadePage';
-import { Novidades } from './Novidades';
-import { CATEGORIES, NOVIDADES, type Novidade } from './novidadesData';
-import { filterNovidades, PAGE_SIZE } from './novidadesUtils';
+import { NewsArticle } from './NewsArticle';
+import { News } from './News';
+import { CATEGORIES, NEWS_ITEMS, type NewsItem } from './newsData';
+import { filterNews, PAGE_SIZE } from './newsUtils';
 import { TECH_CATEGORIES } from '../about/technologiesData';
 
-// styled-components' test build expects a global React (see RadarReforma.test.tsx).
+// styled-components' test build expects a global React (see TaxReformRadar.test.tsx).
 await vi.hoisted(async () => {
   (globalThis as { React?: unknown }).React = await import('react');
 });
@@ -28,7 +28,7 @@ vi.mock('../../shared/animations/FadeInWhenVisible', () => ({
   FadeInWhenVisible: ({ children }: { children: unknown }) => children,
 }));
 
-const item = (id: string, category: Novidade['category'], topics: string[], publishedAt: string): Novidade => ({
+const item = (id: string, category: NewsItem['category'], topics: string[], publishedAt: string): NewsItem => ({
   id,
   title: `Título ${id}`,
   category,
@@ -40,35 +40,33 @@ const item = (id: string, category: Novidade['category'], topics: string[], publ
   source: { name: `Fonte ${id}`, url: `https://exemplo.dev/${id}` },
 });
 
-const renderNovidades = (items?: Novidade[]) =>
+const renderNews = (items?: NewsItem[]) =>
   render(
     <MemoryRouter>
       <ThemeProvider theme={theme}>
-        <Novidades items={items} />
+        <News items={items} />
       </ThemeProvider>
     </MemoryRouter>,
   );
 
-const renderPage = (path: string, items: Novidade[]) =>
+const renderArticle = (id: string, items: NewsItem[]) =>
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter>
       <ThemeProvider theme={theme}>
-        <Routes>
-          <Route path="/novidades/:id" element={<NovidadePage items={items} />} />
-        </Routes>
+        <NewsArticle id={id} items={items} />
       </ThemeProvider>
     </MemoryRouter>,
   );
 
-describe('dados das Novidades', () => {
-  it('usa os nomes de tecnologia da seção Tecnologias', () => {
+describe('news data', () => {
+  it('uses the technology names of the Tecnologias section', () => {
     const known = new Set(TECH_CATEGORIES.flatMap((c) => c.techs));
-    const unknown = NOVIDADES.flatMap((n) => n.topics).filter((t) => !known.has(t));
+    const unknown = NEWS_ITEMS.flatMap((n) => n.topics).filter((t) => !known.has(t));
     expect(unknown).toEqual([]);
   });
 
-  it('cada item tem resumo, pontos, categoria conhecida e fonte https', () => {
-    for (const n of NOVIDADES) {
+  it('every item has a summary, main points, an article, a known category and an https source', () => {
+    for (const n of NEWS_ITEMS) {
       expect(n.summary.length).toBeGreaterThan(0);
       expect(n.highlights.length).toBeGreaterThan(0);
       expect(n.article.length).toBeGreaterThan(1);
@@ -84,31 +82,31 @@ describe('dados das Novidades', () => {
     }
   });
 
-  it('ids são únicos', () => {
-    expect(new Set(NOVIDADES.map((n) => n.id)).size).toBe(NOVIDADES.length);
+  it('ids are unique', () => {
+    expect(new Set(NEWS_ITEMS.map((n) => n.id)).size).toBe(NEWS_ITEMS.length);
   });
 });
 
-describe('filterNovidades', () => {
+describe('filterNews', () => {
   const all = [
     item('a', 'Backend', ['C#'], '2026-01-01'),
     item('b', 'Frontend', ['React'], '2026-03-01'),
     item('c', 'Backend', ['.NET', 'C#'], '2026-02-01'),
   ];
 
-  it('ordena da mais nova para a mais antiga', () => {
-    expect(filterNovidades(all, { category: null, topic: null }).map((n) => n.id)).toEqual(['b', 'c', 'a']);
+  it('sorts newest first', () => {
+    expect(filterNews(all, { category: null, topic: null }).map((n) => n.id)).toEqual(['b', 'c', 'a']);
   });
 
-  it('filtra por categoria e tecnologia', () => {
-    expect(filterNovidades(all, { category: 'Backend', topic: null }).map((n) => n.id)).toEqual(['c', 'a']);
-    expect(filterNovidades(all, { category: 'Backend', topic: '.NET' }).map((n) => n.id)).toEqual(['c']);
+  it('filters by category and technology', () => {
+    expect(filterNews(all, { category: 'Backend', topic: null }).map((n) => n.id)).toEqual(['c', 'a']);
+    expect(filterNews(all, { category: 'Backend', topic: '.NET' }).map((n) => n.id)).toEqual(['c']);
   });
 });
 
-describe('Novidades', () => {
-  it('mostra o resumo e termina o card com a fonte', () => {
-    renderNovidades([item('a', 'Backend', ['C#'], '2026-01-01')]);
+describe('News', () => {
+  it('shows the summary and ends the card with the source', () => {
+    renderNews([item('a', 'Backend', ['C#'], '2026-01-01')]);
     const card = screen.getByRole('article');
     expect(within(card).getByText('Resumo a')).toBeInTheDocument();
     const link = within(card).getByRole('link', { name: /Fonte a/ });
@@ -116,15 +114,15 @@ describe('Novidades', () => {
     expect(link).toHaveAttribute('target', '_blank');
   });
 
-  it('o card leva para a página do artigo', () => {
-    renderNovidades([{ ...item('a', 'Backend', ['C#'], '2026-01-01'), summary: ['Primeiro', 'Segundo'] }]);
+  it('the card links to the article page', () => {
+    renderNews([{ ...item('a', 'Backend', ['C#'], '2026-01-01'), summary: ['Primeiro', 'Segundo'] }]);
     expect(screen.getByText('Primeiro')).toBeInTheDocument();
     expect(screen.queryByText('Segundo')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Título a' })).toHaveAttribute('href', '/novidades/a');
   });
 
-  it('filtra por categoria e depois por tecnologia', () => {
-    renderNovidades([
+  it('filters by category, then by technology', () => {
+    renderNews([
       item('a', 'Backend', ['C#'], '2026-01-01'),
       item('b', 'Frontend', ['React'], '2026-03-01'),
       item('c', 'Backend', ['.NET'], '2026-02-01'),
@@ -141,26 +139,26 @@ describe('Novidades', () => {
     expect(screen.getByText('1 novidade encontrada')).toBeInTheDocument();
   });
 
-  it('pagina quando há mais itens que cabem numa página', () => {
+  it('paginates when there are more items than fit on a page', () => {
     const many = Array.from({ length: PAGE_SIZE + 2 }, (_, i) =>
       item(`n${i}`, 'Backend', ['C#'], `2026-01-${String(i + 1).padStart(2, '0')}`),
     );
     Element.prototype.scrollIntoView = vi.fn();
-    renderNovidades(many);
+    renderNews(many);
     expect(screen.getAllByRole('article')).toHaveLength(PAGE_SIZE);
     fireEvent.click(screen.getByRole('button', { name: 'Próxima página' }));
     expect(screen.getAllByRole('article')).toHaveLength(2);
   });
 
-  it('usa os itens reais por padrão', () => {
-    renderNovidades();
-    expect(screen.getByText(String(NOVIDADES.length))).toBeInTheDocument();
+  it('uses the real items by default', () => {
+    renderNews();
+    expect(screen.getByText(String(NEWS_ITEMS.length))).toBeInTheDocument();
   });
 });
 
-describe('NovidadePage', () => {
-  it('mostra o artigo completo e termina com a fonte oficial', () => {
-    renderPage('/novidades/a', [{ ...item('a', 'Backend', ['C#'], '2026-01-01'), summary: ['Primeiro', 'Segundo'] }]);
+describe('NewsArticle', () => {
+  it('shows the full article and ends with the official source', () => {
+    renderArticle('a', [{ ...item('a', 'Backend', ['C#'], '2026-01-01'), summary: ['Primeiro', 'Segundo'] }]);
     expect(screen.getByRole('heading', { level: 1, name: 'Título a' })).toBeInTheDocument();
     expect(screen.getByText('Segundo')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Seção a' })).toBeInTheDocument();
@@ -172,8 +170,8 @@ describe('NovidadePage', () => {
     expect(screen.getByRole('link', { name: /Voltar para Novidades/ })).toHaveAttribute('href', '/#novidades');
   });
 
-  it('avisa quando a novidade não existe', () => {
-    renderPage('/novidades/nao-existe', [item('a', 'Backend', ['C#'], '2026-01-01')]);
+  it('says so when the item does not exist', () => {
+    renderArticle('missing', [item('a', 'Backend', ['C#'], '2026-01-01')]);
     expect(screen.getByText('Esta novidade não foi encontrada.')).toBeInTheDocument();
   });
 });

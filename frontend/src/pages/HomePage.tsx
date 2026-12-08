@@ -4,15 +4,15 @@ import { Technologies } from '../features/about/Technologies';
 import { Engineering } from '../features/about/Engineering';
 import { Fiscal } from '../features/about/Fiscal';
 import { Projects } from '../features/projects/Projects';
-import { RadarReforma } from '../features/radar/RadarReforma';
-import { Novidades } from '../features/novidades/Novidades';
+import { TaxReformRadar } from '../features/radar/TaxReformRadar';
+import { News } from '../features/news/News';
 
-/** Public landing page, in the order of Silmara's page map. */
-export const Home: React.FC = () => (
+/** Route "/": the landing page, with the sections in the order of Silmara's page map. */
+export const HomePage: React.FC = () => (
   <>
     <Hero />
-    <RadarReforma />
-    <Novidades />
+    <TaxReformRadar />
+    <News />
     <Technologies />
     <Fiscal />
     <Engineering />
