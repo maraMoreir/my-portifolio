@@ -93,7 +93,7 @@ export const Blog: React.FC = () => {
     return (
       <BlogContainer id="blog">
         <Container>
-          <SectionTitle>Novidades</SectionTitle>
+          <SectionTitle>Blog</SectionTitle>
           <EmptyState>Carregando...</EmptyState>
         </Container>
       </BlogContainer>
@@ -103,7 +103,7 @@ export const Blog: React.FC = () => {
   return (
     <BlogContainer id="blog">
       <Container>
-        <SectionTitle>Novidades</SectionTitle>
+        <SectionTitle>Blog</SectionTitle>
 
         {error ? (
           <EmptyState role="alert">{error}</EmptyState>
