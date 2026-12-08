@@ -42,10 +42,6 @@ const CheckedBadge = styled.span`
   }
 `;
 
-const Lead = styled.p`
-  color: ${({ theme }) => theme.colors.text};
-  font-weight: 600;
-`;
 
 const Indicators = styled.div`
   display: grid;
@@ -354,11 +350,6 @@ export const Novidades: React.FC<{ items?: Novidade[] }> = ({ items: all = NOVID
         <SectionTitle>Novidades</SectionTitle>
         <Intro>
           <CheckedBadge>Conferido nas fontes oficiais</CheckedBadge>
-          <Lead>O que mudou nas tecnologias com que eu trabalho, explicado de forma direta.</Lead>
-          <p>
-            Cada novidade é um resumo didático feito a partir do anúncio ou da documentação oficial, com o link da
-            fonte no final para quem quiser se aprofundar.
-          </p>
         </Intro>
 
         <Indicators aria-label="Indicadores das Novidades">
