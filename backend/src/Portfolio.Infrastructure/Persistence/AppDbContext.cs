@@ -1,25 +1,13 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Portfolio.Domain.Auth;
-using Portfolio.Domain.Posts;
 using Portfolio.Domain.Radar;
-using Portfolio.Domain.Tags;
-using Portfolio.Infrastructure.Identity;
 
 namespace Portfolio.Infrastructure.Persistence;
 
-public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>
+public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
-
-    public DbSet<Post> Posts => Set<Post>();
-
-    public DbSet<Tag> Tags => Set<Tag>();
-
-    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     public DbSet<RadarNewsItem> RadarNews => Set<RadarNewsItem>();
 

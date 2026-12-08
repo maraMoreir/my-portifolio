@@ -28,10 +28,7 @@ tests/
 
 Regra de dependência: `Api`/`Infrastructure` → `Application` → `Domain`.
 
-O banco ainda tem as tabelas do antigo blog (`Posts`, `Tags`, `PostTags`,
-`RefreshTokens` e as tabelas do ASP.NET Core Identity). Os endpoints de login
-e de posts foram removidos, mas as entidades e o `AppDbContext` continuam
-iguais para não gerar uma migration que apague esses dados.
+O banco tem uma única tabela de negócio: `RadarNews`.
 
 ## Configuração local
 
@@ -73,9 +70,6 @@ O backend roda via Docker (`backend/Dockerfile`), com **Root Directory**
 | `Cors__AllowedOrigins__0` | URL de produção do frontend no Vercel |
 | `RunMigrationsOnStartup` | `true` só no deploy que trouxer migration nova |
 | `ASPNETCORE_ENVIRONMENT` | `Production` (padrão do Dockerfile) |
-
-As variáveis `Jwt__*` e `AdminUser__*` não são mais lidas e podem ser
-apagadas do Render.
 
 No Vercel, `VITE_API_BASE_URL` aponta para `https://<seu-app>.onrender.com/api`
 (lida só no build).
