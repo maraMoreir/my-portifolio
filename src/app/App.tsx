@@ -8,19 +8,18 @@ import { SkipLink } from "../shared/components/SkipLink";
 import { Header } from "../features/navigation/Header";
 import { Footer } from "../features/navigation/Footer";
 import { Home } from "../pages/Home";
-import { scrollToSection } from "../shared/hooks/useSectionNav";
+import { scrollToSection, sectionForHash } from "../shared/hooks/useSectionNav";
 
 // Needs to be inside <BrowserRouter> to read the current location.
 const AppRoutes: React.FC = () => {
   const location = useLocation();
 
-  // Completes the "navigate home, then scroll" half of useSectionNav: the
-  // header/footer nav links from a non-home route
-  // land here on "/#section" — once Home has mounted, scroll to it.
+  // Scrolls to the section in the URL (/#sobre, /#novidades...): after a menu
+  // click, on the browser's back/forward and when the page opens with a hash.
   useEffect(() => {
     if (location.pathname !== "/" || !location.hash) return;
 
-    const id = location.hash.slice(1);
+    const id = sectionForHash(location.hash);
     const frame = requestAnimationFrame(() => {
       scrollToSection(id);
     });
