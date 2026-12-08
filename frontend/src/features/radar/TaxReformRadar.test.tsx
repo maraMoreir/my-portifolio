@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { theme } from '../../theme/theme';
-import { RadarReforma } from './RadarReforma';
+import { TaxReformRadar } from './TaxReformRadar';
 import { getRadarStats, searchRadarNews, type RadarNews } from '../../services/radarService';
 import { pageList } from './radarUtils';
 
@@ -53,11 +53,11 @@ const pageOf = (items: RadarNews[], page = 1, totalPages = 1, totalItems = items
 const renderRadar = () =>
   render(
     <ThemeProvider theme={theme}>
-      <RadarReforma />
+      <TaxReformRadar />
     </ThemeProvider>,
   );
 
-describe('RadarReforma', () => {
+describe('TaxReformRadar', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mockedStats.mockResolvedValue({ totalItems: 120, topicsTracked: 18, sources: 25, lastCollectedAt: '2026-12-06T15:00:00Z' });
@@ -120,7 +120,7 @@ describe('RadarReforma', () => {
   });
 });
 
-describe('RadarReforma — cabeçalho e filtros', () => {
+describe('TaxReformRadar — header and filters', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mockedStats.mockResolvedValue({ totalItems: 120, topicsTracked: 18, sources: 25, lastCollectedAt: '2026-12-06T15:00:00Z' });

@@ -7,10 +7,10 @@ import { SectionTitle } from '../../shared/components/SectionTitle';
 import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
 import { pageList } from '../../shared/utils/pageList';
-import { LAST_REVIEWED_AT, NOVIDADES, type Category, type Novidade } from './novidadesData';
-import { PAGE_SIZE, categoriesWithItems, filterNovidades, novidadePath, novidadesStats, topicsOf } from './novidadesUtils';
+import { LAST_REVIEWED_AT, NEWS_ITEMS, type Category, type NewsItem } from './newsData';
+import { PAGE_SIZE, categoriesWithItems, filterNews, newsArticlePath, newsStats, topicsOf } from './newsUtils';
 
-const NovidadesSection = styled(Section)`
+const NewsSection = styled(Section)`
   min-height: auto;
 `;
 
@@ -242,14 +242,14 @@ const ReadMore = styled.span`
  * the item's page (/novidades/:id), which has the longer article: the title's
  * link is stretched over the card, and the source link stays clickable on top.
  */
-const NovidadeCard: React.FC<{ item: Novidade }> = ({ item }) => (
+const NewsItemCard: React.FC<{ item: NewsItem }> = ({ item }) => (
   <NewsCard as="article" $glass>
     <CardHeader>
       <CategoryBadge>{item.category}</CategoryBadge>
       <OfficialBadge>Fonte oficial</OfficialBadge>
     </CardHeader>
     <NewsTitle>
-      <CardLink to={novidadePath(item.id)}>{item.title}</CardLink>
+      <CardLink to={newsArticlePath(item.id)}>{item.title}</CardLink>
     </NewsTitle>
     <NewsMeta>Publicado em {formatDate(item.publishedAt)}</NewsMeta>
     <Summary>
@@ -274,20 +274,20 @@ const NovidadeCard: React.FC<{ item: Novidade }> = ({ item }) => (
  * "Novidades": recent changes in the technologies of the Tecnologias section,
  * each one rewritten as a short, didactic summary with the official source at
  * the end. Same layout as the Radar da Reforma (indicators, filters, cards and
- * pages), but the content is curated in novidadesData.ts, so it needs no API.
+ * pages), but the content is curated in newsData.ts, so it needs no API.
  */
-export const Novidades: React.FC<{ items?: Novidade[] }> = ({ items: all = NOVIDADES }) => {
+export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS }) => {
   const [category, setCategory] = useState<Category | null>(null);
   const [topic, setTopic] = useState<string | null>(null);
   const [requestedPage, setPage] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
 
-  const filtered = filterNovidades(all, { category, topic });
+  const filtered = filterNews(all, { category, topic });
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   // Keeps the page valid if the list gets shorter (e.g. a different items prop).
   const page = Math.min(requestedPage, Math.max(1, totalPages));
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const stats = novidadesStats(all);
+  const stats = newsStats(all);
   const filtering = Boolean(category || topic);
 
   const selectCategory = (value: Category | null) => {
@@ -307,7 +307,7 @@ export const Novidades: React.FC<{ items?: Novidade[] }> = ({ items: all = NOVID
   };
 
   return (
-    <NovidadesSection id="novidades" ref={sectionRef}>
+    <NewsSection id="news" ref={sectionRef}>
       <Container>
         <SectionTitle>Novidades</SectionTitle>
 
@@ -364,7 +364,7 @@ export const Novidades: React.FC<{ items?: Novidade[] }> = ({ items: all = NOVID
         <FadeInWhenVisible delay={0.1}>
           <Grid $columns={3}>
             {visible.map((item) => (
-              <NovidadeCard key={item.id} item={item} />
+              <NewsItemCard key={item.id} item={item} />
             ))}
           </Grid>
         </FadeInWhenVisible>
@@ -389,6 +389,6 @@ export const Novidades: React.FC<{ items?: Novidade[] }> = ({ items: all = NOVID
           </Pagination>
         )}
       </Container>
-    </NovidadesSection>
+    </NewsSection>
   );
 };

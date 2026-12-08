@@ -32,7 +32,7 @@ const renderHeader = (path = '/') =>
   );
 
 describe('Header — menu', () => {
-  it('segue a ordem Sobre, Radar, Novidades, Tecnologias, Projetos e Contato, sem Blog nem Admin', () => {
+  it('follows the order Sobre, Radar, Novidades, Tecnologias, Projetos, Contato, without Blog or Admin', () => {
     renderHeader();
     const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
     const labels = Array.from(nav.querySelectorAll('a')).map((a) => a.textContent);
@@ -41,8 +41,8 @@ describe('Header — menu', () => {
   });
 });
 
-describe('Header — endereço', () => {
-  it('mostra a seção na URL ao clicar no menu', async () => {
+describe('Header — address', () => {
+  it('shows the section in the URL when a menu item is clicked', async () => {
     const { fireEvent } = await import('@testing-library/react');
     const { useLocation } = await import('react-router-dom');
     const Spy = () => {

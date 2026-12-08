@@ -16,8 +16,8 @@ Site do portfólio em React 19 + TypeScript + Vite, publicado na Vercel. É uma 
 ```
 src/
  ├── app/            # App.tsx: providers e roteamento
- ├── pages/          # Home (página única)
- ├── features/       # UI por domínio (about, navigation, novidades, projects, radar)
+ ├── pages/          # Uma página por rota (HomePage, NewsArticlePage), que só monta as features
+ ├── features/       # UI por domínio (about, navigation, news, projects, radar)
  ├── services/       # Camada HTTP única: nenhum componente chama fetch diretamente
  ├── shared/         # Componentes, animações, hooks e utilitários reaproveitáveis
  ├── config/         # Acesso tipado a variáveis de ambiente
@@ -26,7 +26,8 @@ src/
 
 Fluxo de dados: `Componente → Service → HTTP client → API .NET`.
 
-- **Novidades** é estática: os resumos ficam em `src/features/novidades/novidadesData.ts`. Os tópicos usam os mesmos nomes de `src/features/about/technologiesData.ts` (um teste confere).
+- Nomes no código (pastas, arquivos, componentes, variáveis) ficam em inglês; o texto do site e os endereços que o visitante vê (`/#novidades`, `/novidades/:id`) ficam em português.
+- **Novidades** (`src/features/news`) é estática: o resumo e o artigo de cada item ficam em `newsData.ts`, e cada item abre em `/novidades/:id`. Os tópicos usam os mesmos nomes de `src/features/about/technologiesData.ts` (um teste confere).
 - **Radar da Reforma** lê `/api/radar/search` e `/api/radar/stats`. Sem `VITE_API_BASE_URL` (ver `.env.example`) a seção não aparece.
 
 ## 📦 Comandos
