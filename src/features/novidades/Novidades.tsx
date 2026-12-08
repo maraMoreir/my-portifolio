@@ -13,35 +13,6 @@ const NovidadesSection = styled(Section)`
   min-height: auto;
 `;
 
-const Intro = styled.div`
-  text-align: center;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  max-width: 760px;
-  margin: -${({ theme }) => theme.spacing.md} auto ${({ theme }) => theme.spacing.xl};
-  line-height: 1.6;
-
-  p + p {
-    margin-top: ${({ theme }) => theme.spacing.sm};
-  }
-`;
-
-const CheckedBadge = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xs};
-  margin-bottom: ${({ theme }) => theme.spacing.md};
-  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
-  border-radius: 999px;
-  border: 1px solid rgba(46, 204, 113, 0.5);
-  color: #2ecc71;
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: 600;
-
-  &::before {
-    content: '✓';
-  }
-`;
-
 
 const Indicators = styled.div`
   display: grid;
@@ -348,9 +319,6 @@ export const Novidades: React.FC<{ items?: Novidade[] }> = ({ items: all = NOVID
     <NovidadesSection id="novidades" ref={sectionRef}>
       <Container>
         <SectionTitle>Novidades</SectionTitle>
-        <Intro>
-          <CheckedBadge>Conferido nas fontes oficiais</CheckedBadge>
-        </Intro>
 
         <Indicators aria-label="Indicadores das Novidades">
           <Indicator $glass>
