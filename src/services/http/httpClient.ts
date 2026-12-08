@@ -23,6 +23,7 @@ export const apiFetch = async <T>(path: string, options: RequestInit = {}): Prom
 
   const response = await fetch(`${env.apiBaseUrl}${path}`, {
     ...rest,
+    credentials: 'omit',
     headers: { Accept: 'application/json', ...headers },
   });
 
