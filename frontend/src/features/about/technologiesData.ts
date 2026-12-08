@@ -3,7 +3,7 @@ export const TECH_CATEGORIES: { category: string; featured?: boolean; techs: str
   {
     category: 'Backend',
     featured: true,
-    techs: ['C#', '.NET', 'ASP.NET Core', 'APIs REST', 'Microsserviços', 'GraphQL', 'SOAP', 'WebSockets', 'Entity Framework Core', 'Dapper', 'JWT', 'Keycloak'],
+    techs: ['C#', '.NET', 'ASP.NET Core', 'APIs REST', 'Microsserviços', 'GraphQL', 'SOAP', 'WebSockets', 'Entity Framework Core', 'Dapper', 'JWT', 'Keycloak', 'Node.js'],
   },
   {
     category: 'Frontend',
@@ -11,7 +11,7 @@ export const TECH_CATEGORIES: { category: string; featured?: boolean; techs: str
   },
   {
     category: 'Dados & Infraestrutura',
-    techs: ['SQL Server', 'PostgreSQL', 'MySQL', 'SAP HANA', 'Redis', 'Docker', 'Kubernetes', 'CI/CD', 'Microsoft Azure'],
+    techs: ['SQL Server', 'PostgreSQL', 'MySQL', 'SAP HANA', 'Redis', 'Docker', 'Kubernetes', 'CI/CD', 'Microsoft Azure', 'OpenTelemetry', 'Seq'],
   },
   {
     category: 'Mensageria & Arquitetura',

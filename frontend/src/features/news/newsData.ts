@@ -49,6 +49,185 @@ export const LAST_REVIEWED_AT = '2026-12-08';
 
 export const NEWS_ITEMS: NewsItem[] = [
   {
+    id: 'seq-2026-2',
+    title: 'Seq 2026.2: span links nos traces, SCIM e novas formas de login com Entra ID',
+    category: 'Dados & Infraestrutura',
+    topics: ['Seq', 'OpenTelemetry', 'Microsoft Azure'],
+    publishedAt: '2026-12-01',
+    summary: [
+      'O Seq, servidor de logs e traces muito usado por quem programa em .NET, chegou à versão 2026.2. O destaque é o suporte a span links, que liga partes de um trace que não são “pai e filho”, como um pedido HTTP e o processamento em lote que ele disparou depois por mensageria.',
+      'A atualização é feita no lugar, a partir de qualquer versão 2022.1 ou mais nova.',
+    ],
+    highlights: [
+      'Span links aparecem num menu ao lado do nome do serviço, nos dois sentidos.',
+      'Arrastar para selecionar um período agora funciona em traces, dashboards, heatmaps e histogramas.',
+      'Login com Entra ID por workload identity, certificado ou token federado (comum no AKS).',
+      'SCIM para criar e remover usuários automaticamente (exige assinatura Datacenter).',
+    ],
+    article: [
+      {
+        heading: 'O que é o Seq',
+        paragraphs: [
+          'O Seq é um servidor onde a aplicação envia logs estruturados, traces e métricas para pesquisar e montar alertas. Ele é muito usado com Serilog no .NET e também recebe dados pelo OpenTelemetry. A versão 2026.2, publicada em 1º de dezembro de 2026, é a última do ano.',
+        ],
+      },
+      {
+        heading: 'Span links: traces que seguem a mensagem',
+        paragraphs: [
+          'Num trace, cada etapa (span) costuma ter um único pai: a chamada HTTP chama o serviço, que chama o banco. Em sistemas com mensageria isso não basta, porque quem publica a mensagem e quem a processa depois são execuções separadas. Os span links registram essa ligação.',
+          'No Seq 2026.2, um span com links ganha um menu ao lado do nome do serviço, e dá para navegar nos dois sentidos. No exemplo da Datalust, um pedido feito por HTTP numa loja de café leva ao processo em lote que torrou os grãos. O SDK do OpenTelemetry e o SerilogTracing já gravam links com AddLink(), então basta atualizar as dependências.',
+          'O Seq usa um novo tipo de índice para isso. Em instalações grandes, a indexação pode levar um tempo depois do upgrade.',
+        ],
+      },
+      {
+        heading: 'Segurança e gestão de usuários',
+        paragraphs: [
+          'Quem usa login com Microsoft Entra ID não precisa mais depender só de client secret: agora dá para autenticar com workload identity do Azure, certificado ou token federado, o caso comum no AKS.',
+          'Também chegou o SCIM, padrão para criar e remover usuários automaticamente a partir do provedor de identidade. Ele resolve um problema real: o login único sozinho não tira o acesso de quem saiu da empresa, porque sessões, chaves de API e alertas continuam ativos. O SCIM exige a assinatura Datacenter.',
+        ],
+      },
+      {
+        heading: 'Outras melhorias e como atualizar',
+        paragraphs: [
+          'Arrastar para selecionar um período agora funciona em traces, gráficos de dashboard, heatmaps e histogramas. Gráficos de métricas ganharam a agregação Mediana, e a linguagem de consulta ganhou a função FilterMap(). Também houve correções de estabilidade na ingestão e novas métricas internas para investigar lentidão HTTP.',
+          'Para atualizar, basta baixar a imagem datalust/seq:latest (Docker Hub ou AWS ECR) ou rodar o instalador MSI no Windows.',
+        ],
+      },
+    ],
+    source: { name: 'Blog do Seq (Datalust)', url: 'https://datalust.co/blog/announcing-seq-2026-2' },
+  },
+  {
+    id: 'keycloak-java4shell',
+    title: 'Java4Shell: falha no Java afeta o Keycloak e pede ação dos administradores',
+    category: 'Backend',
+    topics: ['Keycloak'],
+    publishedAt: '2026-11-18',
+    summary: [
+      'A equipe do Keycloak publicou orientações sobre a CVE-2026-114938, apelidada de Java4Shell. A falha está no decodificador Base64 acelerado do OpenJDK, que o Keycloak usa antes mesmo do login, e os pesquisadores conseguiram executar código remotamente sem autenticação.',
+      'O risco depende do Java e do processador do servidor, não da versão do Keycloak.',
+    ],
+    highlights: [
+      'Afeta OpenJDK sem correção a partir do 17.0.6 (inclusive 21 e 25) em x86-64 com o recurso avx512vbmi.',
+      'Versões corrigidas do OpenJDK: 17.0.21.1, 21.0.13.1 e 25.0.5.1.',
+      'Imagens do Keycloak 26.8 atualizadas: latest, 26.8, 26.8.2 e 26.8.2-3.',
+      'Mitigação temporária: iniciar a JVM com -XX:-UseBASE64Intrinsics e reiniciar todas as instâncias.',
+    ],
+    article: [
+      {
+        heading: 'O que aconteceu',
+        paragraphs: [
+          'A CVE-2026-114938, chamada de Java4Shell, é uma falha no decodificador Base64 acelerado do OpenJDK. O Keycloak decodifica alguns valores em Base64 antes de autenticar o usuário. Um valor malformado pode corromper a memória do processo Java, e os pesquisadores demonstraram execução remota de código sem precisar de login.',
+          'O alerta oficial do Keycloak foi publicado em 18 de novembro de 2026 e atualizado no dia seguinte.',
+        ],
+      },
+      {
+        heading: 'Quem está em risco',
+        paragraphs: [
+          'O problema não depende da versão do Keycloak, e sim do Java e do processador. Uma instalação está em risco quando as três condições se juntam: roda um OpenJDK sem correção a partir do 17.0.6 (incluindo builds do 21 e do 25), o servidor ou VM x86-64 expõe o recurso de CPU avx512vbmi, e a JVM usa as otimizações de Base64 sem estar limitada ao AVX2.',
+          'Segundo o alerta, as imagens de container 26.8.2-1 e 26.8.2-2 traziam um OpenJDK 21.0.13 afetado.',
+        ],
+      },
+      {
+        heading: 'O que fazer agora',
+        paragraphs: [
+          'A correção definitiva é usar um Java corrigido: OpenJDK 17.0.21.1, 21.0.13.1 ou 25.0.5.1. As imagens do Keycloak 26.8 já foram atualizadas nas tags latest, 26.8, 26.8.2 e 26.8.2-3. Quem monta imagem própria precisa reconstruí-la sobre uma base corrigida.',
+          'Enquanto isso, a mitigação é iniciar cada JVM do Keycloak com -XX:-UseBASE64Intrinsics e reiniciar todas as instâncias. A opção deve ser somada ao JAVA_OPTS_APPEND que já existir, sem substituí-lo. Isso desliga só o caminho vulnerável.',
+        ],
+      },
+      {
+        heading: 'Como conferir',
+        paragraphs: [
+          'Não basta olhar a variável de ambiente: é preciso conferir a JVM que está rodando, com jcmd VM.flags -all, e ver UseBASE64Intrinsics = false. O alerta pede para repetir a checagem em todos os processos e pods, inclusive nós de failover, e também na JVM do Keycloak Operator.',
+        ],
+      },
+    ],
+    source: { name: 'Keycloak.org', url: 'https://www.keycloak.org/2026/11/java4shell-vulnerability-cve-2026-114938' },
+  },
+  {
+    id: 'opentelemetry-js-sdk-3',
+    title: 'OpenTelemetry JavaScript SDK 3.0: logs estáveis e Node.js 22 como mínimo',
+    category: 'Dados & Infraestrutura',
+    topics: ['OpenTelemetry', 'Node.js', 'JavaScript'],
+    publishedAt: '2026-11-05',
+    summary: [
+      'O OpenTelemetry é o padrão aberto para coletar traces, métricas e logs de uma aplicação. Seu SDK para JavaScript chegou à versão 3.0, e com ela os logs ficaram estáveis: agora os três sinais (traces, métricas e logs) estão estáveis no JavaScript.',
+      'A versão mínima passa a ser o Node.js 22.15.0. Quem usa a instrumentação automática não precisa mudar nada.',
+    ],
+    highlights: [
+      'Node.js 18 e 20 deixam de ser suportados.',
+      'Pacotes com exportação ES Module e CommonJS de verdade, melhor para bundlers.',
+      'Atributos complexos em spans e logs.',
+      'O SDK 2.x continua com suporte por um ano.',
+    ],
+    article: [
+      {
+        heading: 'O que é o OpenTelemetry',
+        paragraphs: [
+          'Quando um sistema tem vários serviços, entender por que uma requisição ficou lenta exige ver o caminho completo: traces, métricas e logs. O OpenTelemetry é o padrão aberto, mantido na CNCF, para gerar e enviar esses dados para qualquer ferramenta de observabilidade, como o Seq, o Grafana ou o Azure Monitor.',
+        ],
+      },
+      {
+        heading: 'O que muda na versão 3.0',
+        paragraphs: [
+          'Lançado em 5 de novembro de 2026, o SDK 3.0 para JavaScript estabiliza os logs: o pacote @opentelemetry/api-logs foi incorporado ao @opentelemetry/api. Com isso, traces, métricas e logs estão estáveis no JavaScript.',
+          'Os pacotes agora exportam ES Module e CommonJS de forma correta, o que ajuda quem usa ESM e bundlers. Spans e registros de log passam a aceitar atributos complexos, e vários pacotes de tracing foram reunidos em @opentelemetry/sdk-trace.',
+        ],
+      },
+      {
+        heading: 'Node.js e quebras de compatibilidade',
+        paragraphs: [
+          'A versão mínima passa a ser o Node.js 22.15.0. O Node.js 18 e o 20 deixam de ser suportados; o projeto lembra que o Node.js 20 chegou ao fim de vida em abril de 2026.',
+          'Pacotes descontinuados foram removidos, como os de Jaeger e os shims de OpenTracing e OpenCensus, e alguns tipos e classes públicos mudaram de nome. Por outro lado, o pacote @opentelemetry/api não tem quebras, e quem usa a instrumentação automática (auto-instrumentations-node) não precisa mudar nada.',
+        ],
+      },
+      {
+        heading: 'Como migrar',
+        paragraphs: [
+          'O SDK 2.x continua com suporte por um ano após o 3.0. O projeto publicou um guia de migração no repositório opentelemetry-js com a lista completa de mudanças. Antes de atualizar, vale confirmar que a aplicação já roda em Node.js 22.15 ou mais novo.',
+        ],
+      },
+    ],
+    source: { name: 'Blog do OpenTelemetry', url: 'https://opentelemetry.io/blog/2026/otel-js-sdk-3-0/' },
+  },
+  {
+    id: 'nodejs-26-lts',
+    title: 'Node.js 26 "Lithium" entra em LTS, com suporte até abril de 2029',
+    category: 'Backend',
+    topics: ['Node.js', 'JavaScript'],
+    publishedAt: '2026-10-28',
+    summary: [
+      'O Node.js 26 passou a ser uma versão LTS (Long-Term Support), com o codinome Lithium. Na prática, é o sinal de que essa linha está pronta para produção e vai receber correções até o fim de abril de 2029.',
+      'A versão de transição, 26.13.0, não traz mudanças de código: só atualiza o status para LTS.',
+    ],
+    highlights: [
+      'Codinome Lithium; versão 26.13.0, de 28 de outubro de 2026.',
+      'Atualizações garantidas até o fim de abril de 2029.',
+      'Quem vem do Node.js 24 ou 22 pode precisar instalar a libatomic no Linux.',
+    ],
+    article: [
+      {
+        heading: 'O que significa LTS',
+        paragraphs: [
+          'O Node.js lança versões novas com frequência, mas nem todas são indicadas para produção. As versões LTS (Long-Term Support) recebem correções de bugs críticos e de segurança por um período longo, e são as que o projeto recomenda para aplicações em produção.',
+        ],
+      },
+      {
+        heading: 'Node.js 26 virou LTS',
+        paragraphs: [
+          'Com a versão 26.13.0, de 28 de outubro de 2026, a linha 26 do Node.js entrou em LTS com o codinome Lithium. Ela vai receber atualizações até o fim de abril de 2029.',
+          'Essa versão de transição não muda o comportamento: em relação à 26.12.1, só os metadados (como process.release) passam a indicar o status LTS.',
+        ],
+      },
+      {
+        heading: 'Antes de atualizar',
+        paragraphs: [
+          'Quem vem de uma LTS anterior, como o Node.js 24 ou o 22, deve saber que, desde o Node.js 25, os binários oficiais para Linux dependem da biblioteca libatomic. Dependendo da distribuição, ela precisa ser instalada à parte. Vale incluir isso nas imagens de container e no pipeline de CI antes da troca.',
+        ],
+      },
+    ],
+    source: { name: 'Blog do Node.js', url: 'https://nodejs.org/en/blog/release/v26.13.0' },
+  },
+  {
     id: 'docker-vmm-ga',
     title: 'Docker VMM está disponível: o Docker Desktop ganhou um motor de virtualização próprio',
     category: 'Dados & Infraestrutura',
