@@ -11,7 +11,7 @@ export interface Novidade {
   title: string;
   /** Category, as in the Tecnologias section (Backend, Frontend...). */
   category: Category;
-  /** Technologies from the Tecnologias list this item is about (used by the filters). */
+  /** Technologies this item is about, spelled exactly as in the Tecnologias section (used by the filters). */
   topics: string[];
   /** Publication date of the official source (YYYY-MM-DD). */
   publishedAt: string;
@@ -182,7 +182,7 @@ export const NOVIDADES: Novidade[] = [
     id: 'claude-fable-5-2',
     title: 'Claude Fable 5.2: modelo mais rápido para programação e agentes',
     category: 'Inteligência Artificial',
-    topics: ['Desenvolvimento com IA', 'Agentes de IA'],
+    topics: ['LLMs', 'Claude Code'],
     publishedAt: '2026-11-09',
     summary: [
       'A Anthropic lançou o Claude Fable 5.2, disponível para todos os usuários e pela API com o identificador claude-fable-5-2. Ele responde até 30% mais rápido que a versão 5.1.',
@@ -199,7 +199,7 @@ export const NOVIDADES: Novidade[] = [
     id: 'agent-skills-aaif',
     title: 'Agent Skills vira padrão aberto na Linux Foundation',
     category: 'Inteligência Artificial',
-    topics: ['Desenvolvimento em modo agente', 'Design Docs com IA'],
+    topics: ['Agentes de IA', 'Claude Code'],
     publishedAt: '2026-10-22',
     summary: [
       'Uma skill é uma pasta com um arquivo SKILL.md que ensina um agente de IA a fazer uma tarefa específica, podendo incluir scripts e material de referência. É uma forma de documentar um processo uma vez e deixar que o agente siga esse roteiro sempre que precisar.',
@@ -271,7 +271,7 @@ export const NOVIDADES: Novidade[] = [
     id: 'mcp-2026-07-28',
     title: 'MCP 2026-07-28: o protocolo de ferramentas para IA ficou stateless',
     category: 'Inteligência Artificial',
-    topics: ['Protocolos de Comunicação', 'Desenvolvimento de Agentes'],
+    topics: ['Model Context Protocol (MCP)', 'Agentes de IA'],
     publishedAt: '2026-07-28',
     summary: [
       'O MCP (Model Context Protocol) é o padrão que conecta modelos de IA a ferramentas e dados. A versão 2026-07-28 da especificação removeu o handshake inicial e o ID de sessão: cada requisição carrega tudo o que precisa. Assim, qualquer instância do servidor atende qualquer chamada, o que facilita rodar MCP em serverless e atrás de balanceador.',

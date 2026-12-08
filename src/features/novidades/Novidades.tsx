@@ -5,7 +5,7 @@ import { Card, Tag } from '../../shared/components/Card';
 import { SectionTitle } from '../../shared/components/SectionTitle';
 import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
-import { pageList } from '../radar/radarUtils';
+import { pageList } from '../../shared/utils/pageList';
 import { LAST_REVIEWED_AT, NOVIDADES, type Category, type Novidade } from './novidadesData';
 import { PAGE_SIZE, categoriesWithItems, filterNovidades, novidadesStats, topicsOf } from './novidadesUtils';
 
@@ -298,11 +298,13 @@ const NovidadeCard: React.FC<{ item: Novidade }> = ({ item }) => (
 export const Novidades: React.FC<{ items?: Novidade[] }> = ({ items: all = NOVIDADES }) => {
   const [category, setCategory] = useState<Category | null>(null);
   const [topic, setTopic] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
+  const [requestedPage, setPage] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
 
   const filtered = filterNovidades(all, { category, topic });
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  // Keeps the page valid if the list gets shorter (e.g. a different items prop).
+  const page = Math.min(requestedPage, Math.max(1, totalPages));
   const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const stats = novidadesStats(all);
   const filtering = Boolean(category || topic);

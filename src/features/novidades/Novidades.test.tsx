@@ -5,6 +5,7 @@ import { theme } from '../../theme/theme';
 import { Novidades } from './Novidades';
 import { CATEGORIES, NOVIDADES, type Novidade } from './novidadesData';
 import { filterNovidades, PAGE_SIZE } from './novidadesUtils';
+import { TECH_CATEGORIES } from '../about/technologiesData';
 
 // styled-components' test build expects a global React (see RadarReforma.test.tsx).
 await vi.hoisted(async () => {
@@ -43,6 +44,12 @@ const renderNovidades = (items?: Novidade[]) =>
   );
 
 describe('dados das Novidades', () => {
+  it('usa os nomes de tecnologia da seção Tecnologias', () => {
+    const known = new Set(TECH_CATEGORIES.flatMap((c) => c.techs));
+    const unknown = NOVIDADES.flatMap((n) => n.topics).filter((t) => !known.has(t));
+    expect(unknown).toEqual([]);
+  });
+
   it('cada item tem resumo, pontos, categoria conhecida e fonte https', () => {
     for (const n of NOVIDADES) {
       expect(n.summary.length).toBeGreaterThan(0);
@@ -100,6 +107,7 @@ describe('Novidades', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '.NET' }));
     expect(screen.getAllByRole('article')).toHaveLength(1);
+    expect(screen.getByText('Título c')).toBeInTheDocument();
     expect(screen.getByText('1 novidade encontrada')).toBeInTheDocument();
   });
 
