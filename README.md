@@ -1,4 +1,4 @@
-# Portfolio / Blog <span title="EmDesenvolvimento"><img height="32" src="https://img.shields.io/badge/-EM%20DESENVOLVIMENTO-brightgreen"/></span>
+# Portfólio <span title="EmDesenvolvimento"><img height="32" src="https://img.shields.io/badge/-EM%20DESENVOLVIMENTO-brightgreen"/></span>
 
 Portfólio profissional moderno e escalável, focado em engenharia de software, arquitetura e integrações corporativas. Frontend em React/TypeScript desacoplado de um backend em ASP.NET Core (.NET 10).
 
@@ -7,7 +7,7 @@ Portfólio profissional moderno e escalável, focado em engenharia de software, 
 **Frontend** (`/`)
 - React 19 + TypeScript (strict) + Vite
 - Styled-components (tematização) + Framer Motion (animações)
-- React Router — landing pública, post individual e área administrativa protegida
+- React Router (página única com navegação por âncoras)
 - Vitest + Testing Library
 
 **Backend** (`/backend`) — veja [backend/README.md](backend/README.md)
@@ -20,35 +20,21 @@ Portfólio profissional moderno e escalável, focado em engenharia de software, 
 ```
 src/
  ├── app/            # App.tsx: providers, roteamento
- ├── pages/          # Home, post individual, área admin (login/dashboard/editor)
- ├── features/       # UI por domínio (about, auth, blog, navigation)
+ ├── pages/          # Home (página única)
+ ├── features/       # UI por domínio (about, navigation, novidades, projects, radar)
  ├── services/       # Camada HTTP única — nenhum componente chama fetch diretamente
- ├── entities/       # Tipos de domínio compartilhados (Post, User)
- ├── shared/         # Componentes, animações e utilitários reaproveitáveis
+ ├── shared/         # Componentes, animações, hooks e utilitários reaproveitáveis
  ├── config/         # Acesso tipado a variáveis de ambiente
  └── theme/          # Design tokens
 ```
 
-Fluxo de dados: `Componente → Hook de feature → Service → HTTP client → API .NET`.
+Fluxo de dados: `Componente → Service → HTTP client → API .NET`.
 
-## 🔐 Autenticação & administração
+## 📰 Novidades e Radar da Reforma
 
-Um único usuário administrador. Login por e-mail/senha via ASP.NET Core
-Identity; sessão mantida por um access token JWT de curta duração (guardado
-em memória, nunca `localStorage`) renovado silenciosamente por um refresh
-token em cookie `HttpOnly`. Autorização (`/admin/*`) é decidida no
-**backend** — o guard de rota no frontend é só UX. Detalhes em
-[backend/README.md](backend/README.md#autenticação-e-autorização).
-
-## 📝 Blog: mock vs. API real
-
-O blog público funciona hoje sobre dados mockados (`src/services/blogService.ts`)
-e continua funcionando assim **até que `VITE_API_BASE_URL` seja configurada**
-(ver `.env.example`) — nesse momento `src/services/postsService.ts` passa a
-usar a API .NET automaticamente, sem tocar em nenhum componente. A área
-administrativa (criar/editar/publicar posts) sempre fala com a API real —
-não existe um "modo mock" para ela, já que não há nada para editar sem
-backend.
+- **Novidades** é estática: os resumos ficam em `src/features/novidades/novidadesData.ts`, cada um com a fonte oficial no fim.
+- **Radar da Reforma** lê a API (`/api/radar/search` e `/api/radar/stats`). Sem `VITE_API_BASE_URL` (ver `.env.example`) a seção não aparece.
+- A API ainda tem os endpoints de login e posts do antigo blog; o site não os usa mais.
 
 ## 📦 Instalação e desenvolvimento
 
@@ -69,11 +55,12 @@ dotnet test
 
 ## 🌐 Seções
 
-1. **Hero** — apresentação profissional
-2. **Tecnologias** — stack completo por categoria
-3. **Engenharia** — princípios de arquitetura e performance
-4. **Novidades** — listagem de posts + página de post individual (Markdown)
-5. **Admin** (`/admin`, protegido) — gerenciamento de posts
+1. **Sobre** — apresentação profissional
+2. **Radar da Reforma** — notícias sobre a reforma tributária e documentos fiscais
+3. **Novidades** — resumos das tecnologias, com fonte oficial
+4. **Tecnologias** — stack por categoria, Fiscal & ERP e Engenharia
+5. **Projetos**
+6. **Contato** (rodapé)
 
 ## ♿ Acessibilidade
 
@@ -81,14 +68,14 @@ dotnet test
 
 ## 🚀 Performance
 
-- Code splitting por rota (post individual e área admin são carregados sob demanda, mesmo padrão usado no elemento 3D do Hero)
+- Code splitting do elemento 3D do Hero (carregado sob demanda)
 - Suspense boundaries
 
 ## 🔒 Segurança
 
 - Headers básicos (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) tanto no frontend (`vercel.json`) quanto na API
 - Nenhum segredo no código-fonte — variáveis de ambiente/`.env.example` no frontend, `dotnet user-secrets`/variáveis de ambiente no backend
-- Detalhes de autenticação, CORS e rate limiting em [backend/README.md](backend/README.md)
+- Detalhes de CORS e rate limiting da API em [backend/README.md](backend/README.md)
 
 ## 📄 Licença
 

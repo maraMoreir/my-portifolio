@@ -51,7 +51,6 @@ const ErrorButton = styled.button`
   }
 `;
 
-// TODO: Implement i18n for multi-language support
 const ErrorStrings = {
   title: 'Algo deu errado',
   message: 'Desculpe, ocorreu um erro inesperado. Por favor, tente novamente.',

@@ -23,16 +23,11 @@ const getEnvVar = (key: string, fallback?: string): string => {
 const rawApiBaseUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
 
 export const env = {
-  /** Base URL of the backend API. Defaults to a same-origin "/api" until the .NET API is deployed. */
+  /** Base URL of the backend API. Defaults to a same-origin "/api". */
   apiBaseUrl: getEnvVar('VITE_API_BASE_URL', '/api'),
   /**
-   * Whether a real backend has been explicitly configured. Services that
-   * still have a mock fallback (e.g. the public blog listing) use this to
-   * decide which implementation to call — see services/postsService.ts.
-   * Deliberately independent of `apiBaseUrl`'s fallback value, so the app
-   * keeps working on mocks until a real API URL is actually provided.
+   * Whether a real backend has been explicitly configured. The Radar section
+   * stays hidden without it, since it has no static fallback.
    */
   hasApi: Boolean(rawApiBaseUrl && rawApiBaseUrl.length > 0),
-  isDev: import.meta.env.DEV,
-  isProd: import.meta.env.PROD,
 } as const;

@@ -33,16 +33,3 @@ export const Grid = styled.div<{ $columns?: number; $gap?: string }>`
     grid-template-columns: 1fr;
   }
 `;
-
-export const Flex = styled.div<{
-  $direction?: 'row' | 'column';
-  $align?: string;
-  $justify?: string;
-  $gap?: string;
-}>`
-  display: flex;
-  flex-direction: ${({ $direction }) => $direction || 'row'};
-  align-items: ${({ $align }) => $align || 'stretch'};
-  justify-content: ${({ $justify }) => $justify || 'flex-start'};
-  gap: ${({ $gap, theme }) => $gap || theme.spacing.md};
-`;
