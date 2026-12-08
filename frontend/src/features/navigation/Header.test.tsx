@@ -40,3 +40,27 @@ describe('Header — menu', () => {
     expect(labels).not.toContain('IA');
   });
 });
+
+describe('Header — endereço', () => {
+  it('mostra a seção na URL ao clicar no menu', async () => {
+    const { fireEvent } = await import('@testing-library/react');
+    const { useLocation } = await import('react-router-dom');
+    const Spy = () => {
+      const l = useLocation();
+      return <output data-testid="url">{l.pathname + l.hash}</output>;
+    };
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <ThemeProvider theme={theme}>
+          <Header />
+          <Spy />
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
+    fireEvent.click(Array.from(nav.querySelectorAll('a')).find((a) => a.textContent === 'Novidades')!);
+    expect(screen.getByTestId('url')).toHaveTextContent('/#novidades');
+    fireEvent.click(Array.from(nav.querySelectorAll('a')).find((a) => a.textContent === 'Sobre')!);
+    expect(screen.getByTestId('url')).toHaveTextContent('/#sobre');
+  });
+});
