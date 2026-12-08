@@ -13,6 +13,7 @@ interface NavLink {
 const NAV_LINKS: NavLink[] = [
   { label: "Sobre", href: "#hero" },
   { label: "Radar da Reforma", href: "#radar" },
+  { label: "Novidades", href: "#novidades" },
   { label: "Tecnologias", href: "#technologies" },
   { label: "Projetos", href: "#projects" },
   { label: "Blog", href: "#blog" },
@@ -24,6 +25,7 @@ const NAV_LINKS: NavLink[] = [
 const SECTION_IDS: Record<string, string> = {
   hero: "hero",
   radar: "radar",
+  novidades: "novidades",
   technologies: "technologies",
   fiscal: "technologies",
   engineering: "technologies",
