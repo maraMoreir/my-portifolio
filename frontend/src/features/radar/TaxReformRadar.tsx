@@ -286,7 +286,7 @@ const ResultCount = styled.p`
  * headline, source and date are shown, linking to the original article.
  * Hidden when no API is configured.
  */
-export const RadarReforma: React.FC = () => {
+export const TaxReformRadar: React.FC = () => {
   // Each response is tagged with the request it answers, so "loading" is simply
   // "the latest response isn't for the current request" (no setState in the effect body).
   const [response, setResponse] = useState<{ key: string; data: RadarPage | null; failed: boolean } | null>(null);

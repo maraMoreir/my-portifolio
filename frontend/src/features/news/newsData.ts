@@ -4,10 +4,10 @@
  * was opened and checked before being added here; the link to that page is
  * shown at the end of each card and of each article page. To add an item,
  * open the official source, write the card summary and the longer article in
- * Portuguese and add it at the top of NOVIDADES. The id is the page's URL slug.
+ * Portuguese and add it at the top of NEWS_ITEMS. The id is the page's URL slug.
  */
 
-export interface Novidade {
+export interface NewsItem {
   id: string;
   title: string;
   /** Category, as in the Tecnologias section (Backend, Frontend...). */
@@ -47,7 +47,7 @@ export type Category = (typeof CATEGORIES)[number];
 /** Date the list below was last reviewed against the official sources. */
 export const LAST_REVIEWED_AT = '2026-12-08';
 
-export const NOVIDADES: Novidade[] = [
+export const NEWS_ITEMS: NewsItem[] = [
   {
     id: 'docker-vmm-ga',
     title: 'Docker VMM está disponível: o Docker Desktop ganhou um motor de virtualização próprio',
