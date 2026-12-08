@@ -4,7 +4,6 @@ import { Technologies } from '../features/about/Technologies';
 import { Engineering } from '../features/about/Engineering';
 import { Fiscal } from '../features/about/Fiscal';
 import { Projects } from '../features/projects/Projects';
-import { Blog } from '../features/blog/Blog';
 import { RadarReforma } from '../features/radar/RadarReforma';
 import { Novidades } from '../features/novidades/Novidades';
 
@@ -18,6 +17,5 @@ export const Home: React.FC = () => (
     <Fiscal />
     <Engineering />
     <Projects />
-    <Blog />
   </>
 );
