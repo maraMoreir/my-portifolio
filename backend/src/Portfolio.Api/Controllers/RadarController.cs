@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Portfolio.Application.Radar;
 
@@ -7,7 +6,6 @@ namespace Portfolio.Api.Controllers;
 /// <summary>Public "Radar da Reforma": latest news about the tax reform (IBS, CBS, ISS...) and its fiscal documents.</summary>
 [ApiController]
 [Route("api/radar")]
-[AllowAnonymous]
 public class RadarController : ControllerBase
 {
     private readonly RadarService _radarService;

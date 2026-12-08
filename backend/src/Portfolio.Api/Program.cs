@@ -1,15 +1,10 @@
 using System.Text.Json.Serialization;
-using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Portfolio.Api.Middleware;
-using Portfolio.Application.Auth;
-using Portfolio.Application.Posts;
 using Portfolio.Application.Radar;
 using Portfolio.Infrastructure;
 using Portfolio.Infrastructure.Persistence;
-using Portfolio.Infrastructure.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,13 +13,10 @@ builder.Services
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddScoped<PostService>();
-builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<RadarService>();
 
-// CORS: only the configured frontend origin(s) may call this API, and only
-// they may receive credentials (the refresh-token cookie) — a wildcard
-// origin is never allowed together with AllowCredentials.
+// CORS: only the configured frontend origin(s) may call this API. The site
+// only reads public GET endpoints, so no credentials are allowed.
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
 {
@@ -32,29 +24,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(allowedOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials();
+            .WithMethods("GET");
     });
-});
-
-// Independent, coarse defense-in-depth against credential-stuffing on top
-// of Identity's own account lockout (see PasswordAuthenticator). Partitioned
-// per client IP — a single shared/global bucket would let one noisy client
-// exhaust the quota and lock out every other visitor trying to log in.
-var loginPermitLimit = builder.Configuration.GetValue("RateLimiting:LoginPermitLimit", 5);
-var loginWindowSeconds = builder.Configuration.GetValue("RateLimiting:LoginWindowSeconds", 60);
-
-builder.Services.AddRateLimiter(options =>
-{
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("login", context => RateLimitPartition.GetFixedWindowLimiter(
-        partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        factory: _ => new FixedWindowRateLimiterOptions
-        {
-            PermitLimit = loginPermitLimit,
-            Window = TimeSpan.FromSeconds(loginWindowSeconds),
-            QueueLimit = 0,
-        }));
 });
 
 builder.Services.AddOpenApi();
@@ -64,9 +35,8 @@ var app = builder.Build();
 // Deployed behind a reverse proxy (Render, Azure App Service, ...) that
 // terminates TLS and forwards plain HTTP internally. Without this, every
 // request looks like it came from the proxy's own IP over HTTP — which
-// would make UseHttpsRedirection redirect-loop, and silently turn the
-// per-IP login rate limit (above) into a single shared bucket for every
-// visitor. KnownNetworks/KnownProxies are cleared because the platform's
+// would make UseHttpsRedirection redirect-loop and hide the visitor's IP
+// from the logs. KnownNetworks/KnownProxies are cleared because the platform's
 // proxy IP isn't fixed/known in advance and the container has no other
 // public ingress path anyway.
 var forwardedHeadersOptions = new ForwardedHeadersOptions
@@ -102,9 +72,6 @@ app.Use(async (context, next) =>
 });
 
 app.UseCors("Frontend");
-app.UseRateLimiter();
-app.UseAuthentication();
-app.UseAuthorization();
 app.MapControllers();
 
 // Unauthenticated liveness probe for the hosting platform (Render, etc.) —
@@ -120,8 +87,6 @@ app.MapGet("/health", () => Results.Ok(new { status = "healthy" })).AllowAnonymo
 // via RunMigrationsOnStartup=true. Meant to be turned back off afterward.
 using (var scope = app.Services.CreateScope())
 {
-    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
-
     var shouldMigrate = app.Environment.IsDevelopment()
         || app.Configuration.GetValue("RunMigrationsOnStartup", false);
 
@@ -130,8 +95,6 @@ using (var scope = app.Services.CreateScope())
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.MigrateAsync();
     }
-
-    await AdminUserSeeder.SeedAsync(app.Services, app.Configuration, logger);
 }
 
 app.Run();

@@ -9,11 +9,10 @@ using Portfolio.Infrastructure.Persistence;
 namespace Portfolio.IntegrationTests;
 
 /// <summary>
-/// Boots the real Program.cs pipeline (controllers, auth, middleware, CORS,
-/// rate limiting) against an in-memory SQLite database instead of SQL
+/// Boots the real Program.cs pipeline (controllers, middleware, CORS) against an in-memory SQLite database instead of SQL
 /// Server, so integration tests exercise actual HTTP + EF Core behavior
 /// without needing a real database server. Config that Program.cs reads
-/// eagerly (connection string, JWT signing key) is supplied via environment
+/// eagerly (connection string) is supplied via environment
 /// variables set before the host builds, since WebApplicationFactory's own
 /// ConfigureAppConfiguration hook runs too late for that.
 /// </summary>
@@ -26,16 +25,7 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
         _connection.Open();
 
         Environment.SetEnvironmentVariable("ConnectionStrings__Default", "Data Source=unused-overridden-in-tests");
-        Environment.SetEnvironmentVariable("Jwt__Issuer", "PortfolioApi.Tests");
-        Environment.SetEnvironmentVariable("Jwt__Audience", "PortfolioApi.Tests");
-        Environment.SetEnvironmentVariable("Jwt__SigningKey", "integration-tests-signing-key-at-least-32-chars-long");
-        Environment.SetEnvironmentVariable("Jwt__AccessTokenMinutes", "15");
-        Environment.SetEnvironmentVariable("Jwt__RefreshTokenDays", "14");
         Environment.SetEnvironmentVariable("Cors__AllowedOrigins__0", "http://localhost:5173");
-        // The real login rate limit is deliberately strict (see Program.cs);
-        // tests log in many times against the same loopback IP partition,
-        // so it's relaxed here rather than testing around production limits.
-        Environment.SetEnvironmentVariable("RateLimiting__LoginPermitLimit", "1000");
         // No outbound calls to news feeds during tests.
         Environment.SetEnvironmentVariable("Radar__Enabled", "false");
     }

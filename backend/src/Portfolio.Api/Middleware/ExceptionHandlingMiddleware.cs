@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Portfolio.Application.Common.Exceptions;
 
 namespace Portfolio.Api.Middleware;
 
@@ -55,9 +54,6 @@ public class ExceptionHandlingMiddleware
 
     private static (int StatusCode, string Title) MapException(Exception ex) => ex switch
     {
-        NotFoundException => (StatusCodes.Status404NotFound, "Recurso não encontrado"),
-        ConflictException => (StatusCodes.Status409Conflict, "Conflito"),
-        UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Não autorizado"),
         ArgumentException or InvalidOperationException => (StatusCodes.Status400BadRequest, "Requisição inválida"),
         _ => (StatusCodes.Status500InternalServerError, "Erro interno"),
     };

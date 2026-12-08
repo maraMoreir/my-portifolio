@@ -34,7 +34,7 @@ Fluxo de dados: `Componente → Service → HTTP client → API .NET`.
 
 - **Novidades** é estática: os resumos ficam em `src/features/novidades/novidadesData.ts`, cada um com a fonte oficial no fim.
 - **Radar da Reforma** lê a API (`/api/radar/search` e `/api/radar/stats`). Sem `VITE_API_BASE_URL` (ver `.env.example`) a seção não aparece.
-- A API ainda tem os endpoints de login e posts do antigo blog; o site não os usa mais.
+- A API só tem os endpoints públicos do Radar e o `/health`.
 
 ## 📦 Instalação e desenvolvimento
 
