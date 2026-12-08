@@ -2,8 +2,9 @@
  * "Novidades": what changed recently in the technologies Silmara works with.
  * Every item is a short, didactic summary written from an official page that
  * was opened and checked before being added here; the link to that page is
- * shown at the end of each card. To add an item, open the official source,
- * write the summary in Portuguese and add it at the top of NOVIDADES.
+ * shown at the end of each card and of each article page. To add an item,
+ * open the official source, write the card summary and the longer article in
+ * Portuguese and add it at the top of NOVIDADES. The id is the page's URL slug.
  */
 
 export interface Novidade {
@@ -19,7 +20,17 @@ export interface Novidade {
   summary: string[];
   /** The main points, one line each. */
   highlights: string[];
+  /**
+   * Longer didactic article shown on the item's own page (/novidades/:id),
+   * rewritten from the official source in a few short sections.
+   */
+  article: ArticleSection[];
   source: { name: string; url: string };
+}
+
+export interface ArticleSection {
+  heading: string;
+  paragraphs: string[];
 }
 
 export const CATEGORIES = [
@@ -53,6 +64,36 @@ export const NOVIDADES: Novidade[] = [
       'A memória volta para o sistema quando os containers terminam.',
       'Vai virar o padrão das novas instalações aos poucos; quem já usa WSL 2 ou Hyper-V continua onde está até trocar.',
     ],
+    article: [
+      {
+        heading: 'Por que existe uma máquina virtual no Docker Desktop',
+        paragraphs: [
+          'Containers usam recursos do kernel Linux. No Mac e no Windows não existe esse kernel, então o Docker Desktop cria uma máquina virtual Linux leve e roda os containers lá dentro. O programa que liga essa máquina virtual ao seu computador se chama VMM (virtual machine monitor).',
+          'Até agora o Docker dependia de VMMs de outras empresas: o Apple Virtualization no Mac, o WSL 2 ou o Hyper-V no Windows e o QEMU no Linux. Com o Docker VMM, a própria Docker passa a controlar essa camada e pode ajustá-la só para o que importa a quem usa containers.',
+        ],
+      },
+      {
+        heading: 'O que muda na prática',
+        paragraphs: [
+          'O ganho mais visível está no acesso a arquivos compartilhados entre o seu computador e o container, que é o que pesa quando você edita o código, compila e roda os testes várias vezes ao dia.',
+          'Nos testes da Docker, feitos com um monorepo grande, uma busca no código ficou 2,6 vezes mais rápida no Mac em relação ao Apple Virtualization. No Windows, a mesma busca foi 19,5 vezes mais rápida que no WSL 2 e 7 vezes mais rápida que no Hyper-V. Em alguns cenários, como o build de imagem comparado ao Hyper-V, a diferença foi pequena ou nenhuma.',
+          'Outro ponto é a memória: quando os containers terminam, a memória que eles usavam volta para o sistema. A Docker resume a ideia como o comportamento de memória do WSL 2 com o isolamento do Hyper-V.',
+        ],
+      },
+      {
+        heading: 'Como usar',
+        paragraphs: [
+          'O Docker VMM está disponível a partir do Docker Desktop 4.101, no macOS, no Windows (x86) e no Linux. Quem já usa o Docker Desktop continua no motor atual até decidir trocar: basta ir em Settings > General > Virtual Machine Options e escolher Docker VMM. O mesmo caminho serve para voltar.',
+          'A Docker vai tornar o VMM o padrão das novas instalações aos poucos, e empresas podem definir o motor para todos pelo Settings Management.',
+        ],
+      },
+      {
+        heading: 'O que levar em conta',
+        paragraphs: [
+          'Os números são da própria Docker, medidos em máquinas específicas. No Windows, os testes usaram o projeto numa pasta do Windows; a recomendação da Docker para quem usa WSL 2 é manter o código dentro do sistema de arquivos do WSL, cenário que não foi comparado. Vale testar no seu projeto antes de trocar em toda a equipe.',
+        ],
+      },
+    ],
     source: { name: 'Docker Blog', url: 'https://docker.com/blog/announcing-docker-vmm-ga' },
   },
   {
@@ -72,6 +113,41 @@ export const NOVIDADES: Novidade[] = [
       'Verificação de chave estrangeira mais rápida: quase o dobro de velocidade em inserts em massa, nos testes do projeto.',
       'JIT desligado por padrão e aviso ao autenticar com md5, que está sendo descontinuado.',
     ],
+    article: [
+      {
+        heading: 'Manutenção sem parar a aplicação',
+        paragraphs: [
+          'Tabelas que recebem muitos UPDATE e DELETE acumulam espaço morto, o chamado bloat. Até aqui, recuperar esse espaço com VACUUM FULL ou CLUSTER exigia travar a tabela. O PostgreSQL 19 traz o comando REPACK, que faz o mesmo trabalho e ainda pode reorganizar a tabela na ordem de um índice. Com REPACK (CONCURRENTLY), leituras e escritas continuam funcionando durante a operação.',
+          'O autovacuum também ficou mais esperto: pode limpar índices com workers em paralelo e passa a usar uma pontuação para decidir quais tabelas atender primeiro, visível na nova view pg_stat_autovacuum_scores.',
+        ],
+      },
+      {
+        heading: 'SQL que simplifica o código da aplicação',
+        paragraphs: [
+          'O padrão “busca ou cria” costuma exigir duas idas ao banco. Com INSERT ... ON CONFLICT DO SELECT, se a linha já existe, o próprio INSERT a devolve pelo RETURNING, em um comando só.',
+          'Outras novidades: o COPY exporta em JSON (inclusive como um único array), funções de janela como lag(), lead() e first_value() aceitam IGNORE NULLS, o SQL/JSON path ganhou funções de texto como lower() e replace(), e random() passa a gerar datas e timestamps dentro de um intervalo.',
+        ],
+      },
+      {
+        heading: 'Desempenho e planos de execução',
+        paragraphs: [
+          'A checagem de chave estrangeira ficou mais rápida, com inserts em massa quase duas vezes mais velozes nos testes do projeto. O planejador transforma NOT IN em anti-join quando não há NULL e pode agregar antes de fazer o join.',
+          'Para quem sofre com um plano que muda de repente, as extensões pg_plan_advice e pg_stash_advice permitem fixar a escolha do plano de uma consulta sem mexer no código da aplicação.',
+        ],
+      },
+      {
+        heading: 'Replicação',
+        paragraphs: [
+          'A replicação lógica não exige mais reiniciar o servidor: o nível de WAL sobe sozinho quando o primeiro slot lógico é criado. Publicações podem incluir sequências (FOR ALL SEQUENCES) e excluir tabelas com EXCEPT. Numa réplica, WAIT FOR LSN faz a sessão esperar até ver o que acabou de ser gravado no primário, garantindo que você leia o que escreveu.',
+        ],
+      },
+      {
+        heading: 'Mudanças que pedem atenção no upgrade',
+        paragraphs: [
+          'O JIT vem desligado por padrão, porque as estimativas de custo dele se mostraram pouco confiáveis; quem roda muitas consultas analíticas grandes pode querer religar. A autenticação md5 agora gera um aviso e será removida numa versão futura, então é hora de migrar para SCRAM. O suporte a RADIUS saiu, e a compressão padrão do TOAST passa a ser lz4.',
+        ],
+      },
+    ],
     source: { name: 'PostgreSQL.org', url: 'https://postgresql.org/about/news/postgresql-19-released-3449' },
   },
   {
@@ -90,6 +166,41 @@ export const NOVIDADES: Novidade[] = [
       'GA: agente de deploy do Azure Copilot, que transforma requisitos em linguagem natural em workloads publicados.',
       'GA: health models do Azure Monitor, uma visão em tempo real da arquitetura da aplicação.',
       'Preview: controles corporativos para o Azure SRE Agent.',
+    ],
+    article: [
+      {
+        heading: 'A mensagem do evento',
+        paragraphs: [
+          'No Ignite 2026 a Microsoft apresentou o Azure como a plataforma para levar IA e agentes à produção. O argumento é que os modelos de ponta estão ao alcance de todos, e a vantagem de cada empresa passa a ser o seu próprio contexto de negócio: dados, processos e regras.',
+        ],
+      },
+      {
+        heading: 'Infraestrutura',
+        paragraphs: [
+          'As máquinas virtuais Azure Cobalt 200 chegaram à disponibilidade geral (GA). São as VMs de uso geral mais rápidas da Microsoft, com até 50% mais desempenho de CPU que a geração Cobalt 100.',
+          'Para rodar IA, a Microsoft combina o Microsoft Foundry, totalmente gerenciado, com o Azure Kubernetes Service (AKS), para quem quer mais controle sobre desempenho, segurança e custo. Como a base é open source, as cargas continuam portáveis.',
+        ],
+      },
+      {
+        heading: 'Banco de dados',
+        paragraphs: [
+          'O Azure HorizonDB, banco gerenciado compatível com PostgreSQL, está em GA. Ele promete latência de milissegundos, índice vetorial embutido para busca semântica e integração com o GitHub Copilot e o VS Code. Uma versão serverless dentro do Microsoft Fabric, o Fabric HorizonDB, está em preview pública.',
+          'Também em GA, o Database Hub no Fabric reúne em um só lugar o monitoramento de bancos no Azure, on-premises e no Fabric.',
+        ],
+      },
+      {
+        heading: 'Agentes e operação',
+        paragraphs: [
+          'O agente de deploy do Azure Copilot (GA) recebe requisitos em linguagem natural e publica a carga na nuvem. Os health models do Azure Monitor (GA) dão aos agentes uma visão em tempo real da arquitetura da aplicação e das prioridades do negócio. O Azure SRE Agent ganhou controles corporativos, ainda em preview.',
+          'Para quem trabalha com ERP, o Azure Workload Center for Oracle and SAP leva essa operação com agentes para essas plataformas, por enquanto em preview limitada.',
+        ],
+      },
+      {
+        heading: 'Como ler os anúncios',
+        paragraphs: [
+          'Em eventos como o Ignite muita coisa é anunciada ao mesmo tempo. O que está em GA pode ir para produção; o que está em preview ainda pode mudar e nem sempre tem suporte completo. Por isso esta página separa sempre os dois.',
+        ],
+      },
     ],
     source: {
       name: 'Blog do Azure',
@@ -112,6 +223,35 @@ export const NOVIDADES: Novidade[] = [
       'Validação assíncrona em DataAnnotations e Options.',
       'SDK: dotnet run -e para variáveis de ambiente e build de containers multiarquitetura com Podman.',
     ],
+    article: [
+      {
+        heading: 'O que é o .NET 11',
+        paragraphs: [
+          'O .NET 11 é a nova versão da plataforma da Microsoft para aplicações em C#, e já está em disponibilidade geral (GA). Projetos que usam net11.0 passam a ter o C# 15 como versão padrão da linguagem.',
+        ],
+      },
+      {
+        heading: 'Runtime: async mais barato',
+        paragraphs: [
+          'Até aqui, cada método async era transformado pelo compilador em uma máquina de estados. Com o Runtime Async, o próprio runtime passa a cuidar disso. O resultado é menos custo por chamada e stack traces mais limpos na hora de depurar. A opção deixou de ser preview para quem usa net11.0, e as bibliotecas do .NET já vêm compiladas assim.',
+          'O JIT também ficou melhor em eliminar checagens de limite de array e em desvirtualizar chamadas. Vale saber que os requisitos mínimos de hardware subiram, exigindo instruções de processador mais modernas em x64 e Arm64.',
+        ],
+      },
+      {
+        heading: 'Bibliotecas',
+        paragraphs: [
+          'Chegou a compressão Zstandard em System.IO.Compression, muito usada para comprimir bem e rápido. O LINQ ganhou FullJoin, que traz os itens dos dois lados mesmo sem correspondência, e novas sobrecargas de Join e GroupJoin que devolvem tuplas.',
+          'Há também os tipos decimais do padrão IEEE 754 (Decimal32, Decimal64 e Decimal128), saída em JSON Lines no System.Text.Json e validação assíncrona: AsyncValidationAttribute, IAsyncValidatableObject e validação assíncrona de Options na inicialização.',
+        ],
+      },
+      {
+        heading: 'SDK e ferramentas',
+        paragraphs: [
+          'O dotnet run -e passa variáveis de ambiente direto na linha de comando, o dotnet test ganhou --timeout e --maximum-failed-tests, e o dotnet watch se recupera sozinho de falhas e integra com o Aspire.',
+          'Na publicação de containers, o SDK passa a suportar Podman e gera digests reproduzíveis. Os instaladores para Linux e macOS ficaram menores.',
+        ],
+      },
+    ],
     source: {
       name: 'Microsoft Learn',
       url: 'https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/overview',
@@ -133,6 +273,35 @@ export const NOVIDADES: Novidade[] = [
       'break e continue com rótulo, para sair de laços aninhados sem variável de controle.',
       'Regras novas de segurança de memória, ainda em preview.',
     ],
+    article: [
+      {
+        heading: 'Union types: um valor que é “um entre vários”',
+        paragraphs: [
+          'Muitas vezes um valor pode ser de tipos diferentes: um pagamento aprovado, recusado ou pendente, por exemplo. No C# 15 isso tem sintaxe própria: public union Pet(Cat, Dog, Bird); declara um tipo que é sempre um desses três.',
+          'Um Dog pode ser atribuído direto a uma variável Pet, e o compilador confere se o switch trata todos os casos. Se você esquecer um, o erro aparece na compilação, não em produção.',
+        ],
+      },
+      {
+        heading: 'Hierarquias fechadas com closed',
+        paragraphs: [
+          'Uma classe marcada como closed só pode ser herdada dentro do mesmo assembly. Assim o compilador conhece todas as subclasses diretas, e um switch que trata cada uma é considerado completo, sem precisar de um caso default.',
+          'É uma forma direta de modelar estados de domínio, como o estado de um portão aberto ou fechado. Uma classe closed é implicitamente abstrata e não pode ser sealed nem static.',
+        ],
+      },
+      {
+        heading: 'Pequenas melhorias do dia a dia',
+        paragraphs: [
+          'Collection expressions aceitam argumentos para o construtor da coleção com with(...): dá para informar a capacidade de uma List ou o comparador de um HashSet na mesma linha em que a coleção é montada.',
+          'Indexadores agora podem ser declarados em blocos extension, e break e continue aceitam um rótulo, como continue outer;, para controlar laços aninhados sem variável de controle nem goto.',
+        ],
+      },
+      {
+        heading: 'Segurança de memória, em preview',
+        paragraphs: [
+          'Começa um trabalho de várias versões para ligar o contexto unsafe às operações que realmente acessam memória não gerenciada, e não aos tipos ponteiro. Em preview, declarar um ponteiro ou usar fixed deixa de exigir unsafe, mas ler o conteúdo apontado continua exigindo. Por ser preview, a regra ainda pode mudar.',
+        ],
+      },
+    ],
     source: { name: 'Microsoft Learn', url: 'https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15' },
   },
   {
@@ -151,6 +320,36 @@ export const NOVIDADES: Novidade[] = [
       'SignalR mantém a conexão aberta quando o token (bearer) expira, renovando a autenticação.',
       'OpenTelemetry nativo na fonte Microsoft.AspNetCore, sem pacote extra de instrumentação.',
       'Validação assíncrona com AsyncValidationAttribute e IAsyncValidatableObject.',
+    ],
+    article: [
+      {
+        heading: 'OpenAPI 3.2 como padrão',
+        paragraphs: [
+          'O documento OpenAPI que o ASP.NET Core gera para a sua API passa a usar a versão 3.2 da especificação. Quem tem ferramentas que só entendem a 3.1 pode manter a versão anterior configurando OpenApiVersion no AddOpenApi.',
+          'A atualização vem de uma nova versão da biblioteca Microsoft.OpenApi, que tem mudanças incompatíveis; vale conferir o guia de upgrade dela. O documento também ficou mais fiel: respostas de arquivo aparecem como binário, endpoints [Obsolete] saem como deprecated e Server-Sent Events ganham esquema próprio.',
+        ],
+      },
+      {
+        heading: 'Minimal APIs',
+        paragraphs: [
+          'O novo atributo [ShortCircuit] faz o endpoint responder logo depois do roteamento, sem passar pelo resto do pipeline. É ideal para health checks, que precisam ser rápidos e baratos.',
+          'Uma mudança de comportamento merece teste antes do upgrade: os filtros de endpoint agora rodam mesmo quando o binding dos parâmetros falha. Assim um filtro pode ver o erro 400 e devolver uma resposta própria.',
+        ],
+      },
+      {
+        heading: 'SignalR e autenticação',
+        paragraphs: [
+          'Conexões SignalR podem renovar a autenticação sem cair. O servidor habilita isso por hub com EnableAuthenticationRefresh, e os clientes .NET e TypeScript chamam a renovação quando o token está para expirar. Cancelar uma chamada no cliente agora também cancela a execução no servidor.',
+          'Requisitos de autorização declarados como atributos passam a funcionar também em hubs SignalR, controllers MVC e componentes Blazor, e não só em endpoints.',
+        ],
+      },
+      {
+        heading: 'Observabilidade e validação',
+        paragraphs: [
+          'O ASP.NET Core passa a gravar os atributos do OpenTelemetry (método, caminho, status da resposta) direto na atividade HTTP. Basta assinar a fonte Microsoft.AspNetCore, sem pacote de instrumentação extra.',
+          'A validação de minimal APIs pode ser assíncrona, com AsyncValidationAttribute ou IAsyncValidatableObject, útil para conferir algo no banco. As mensagens podem ser traduzidas com AddLocalization.',
+        ],
+      },
     ],
     source: {
       name: 'Microsoft Learn',
@@ -173,6 +372,35 @@ export const NOVIDADES: Novidade[] = [
       'Opções padrão do CLI em .config/dotnet-ef.json.',
       'UseSqlServer passa a assumir o nível de compatibilidade 160 (SQL Server 2022).',
     ],
+    article: [
+      {
+        heading: 'Uma versão ainda em desenvolvimento',
+        paragraphs: [
+          'O EF Core 11 é a próxima versão do ORM da Microsoft e roda só no .NET 11. A documentação oficial ainda o descreve como em desenvolvimento, então os recursos abaixo podem mudar até o lançamento.',
+        ],
+      },
+      {
+        heading: 'SQL mais enxuto',
+        paragraphs: [
+          'Ao carregar relações com Include, o EF às vezes gerava joins que não eram necessários. Agora eles saem da consulta, e chaves redundantes deixam o ORDER BY. Nos testes publicados, isso rendeu 29% de ganho num cenário com split query e 22% numa consulta única.',
+          'Casts desnecessários também foram removidos do SQL, o que permite ao banco usar os índices da coluna. FullJoin vira FULL JOIN, e MaxBy e MinBy passam a ser traduzidos para SQL.',
+        ],
+      },
+      {
+        heading: 'Busca vetorial no SQL Server',
+        paragraphs: [
+          'Para busca semântica com IA, o EF Core 11 cria índices vetoriais nas migrations e faz buscas aproximadas por similaridade. No SQL Server esse recurso ainda é experimental, e a API do EF pode mudar.',
+          'Uma melhoria imediata: colunas de vetor não são mais carregadas por padrão ao ler entidades. Nos benchmarks, isso deixou a leitura cerca de 9 vezes mais rápida localmente e 22 vezes num Azure SQL remoto.',
+        ],
+      },
+      {
+        heading: 'Migrations e linha de comando',
+        paragraphs: [
+          'Com dotnet ef database update NomeDaMigration --add, a migration é criada, compilada e aplicada em um só passo, e os arquivos continuam salvos no projeto. As opções padrão do CLI podem ficar em .config/dotnet-ef.json, para não repetir --project e --startup-project.',
+          'O UseSqlServer passa a assumir o nível de compatibilidade 160 (SQL Server 2022), o que libera traduções como LEAST e GREATEST. Quem usa uma versão mais antiga do SQL Server deve informar o nível certo.',
+        ],
+      },
+    ],
     source: {
       name: 'Microsoft Learn',
       url: 'https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/whatsnew',
@@ -193,6 +421,41 @@ export const NOVIDADES: Novidade[] = [
       'Modo rápido opcional, até 2,5x mais veloz, no Claude Code e na API.',
       'Disponível também na AWS, no Google Cloud e no Microsoft Azure.',
     ],
+    article: [
+      {
+        heading: 'O que foi lançado',
+        paragraphs: [
+          'A Anthropic lançou o Claude Fable 5.2 e o Claude Mythos 5.2, voltados a trabalho técnico difícil: programação, raciocínio e visão. Os dois são o mesmo modelo por baixo. O Fable tem proteções mais fortes em cibersegurança e biologia e está disponível para todos; o Mythos é restrito a organizações verificadas.',
+          'Na API, o identificador é claude-fable-5-2. Segundo quem testou, as respostas saem até 30% mais rápido que na versão 5.1.',
+        ],
+      },
+      {
+        heading: 'Quando usar',
+        paragraphs: [
+          'A própria Anthropic recomenda começar a maior parte do trabalho de código e conhecimento pelo Claude Opus 5.5 e subir para o Fable nas tarefas mais ambiciosas e abertas. Para tarefas simples, os modelos menores (Sonnet 5.5 e Haiku 5.5) bastam.',
+          'O Fable também pode trabalhar em equipe com modelos menores: como orientador, ou como orquestrador que divide o trabalho e delega as partes simples.',
+        ],
+      },
+      {
+        heading: 'Preço e modo rápido',
+        paragraphs: [
+          'O preço padrão é de US$ 8 por milhão de tokens de entrada e US$ 40 por milhão de saída. Há um modo rápido opcional, até 2,5 vezes mais veloz na geração, que custa o dobro (US$ 16 e US$ 80). Ele está disponível no Claude Code, na API e em parceiros de nuvem.',
+        ],
+      },
+      {
+        heading: 'Desempenho e segurança',
+        paragraphs: [
+          'Nos benchmarks divulgados pela Anthropic, o Fable 5.2 supera o Opus 5.5 em programação, como 69,9% contra 62,3% no FrontierSWE v2. São números da própria empresa.',
+          'Do lado da segurança, a Anthropic avalia como baixo o risco de desalinhamento grave, e o Fable 5.2 aciona cerca de 55% menos bloqueios de segurança que a versão 5.1. Instituições externas, como o UK AI Security Institute, participaram dos testes.',
+        ],
+      },
+      {
+        heading: 'Onde está disponível',
+        paragraphs: [
+          'O Fable 5.2 está em todas as plataformas da Anthropic e também na AWS, no Google Cloud e no Microsoft Azure. Nos planos pagos elegíveis, os assinantes recebem uso extra do Fable.',
+        ],
+      },
+    ],
     source: { name: 'Anthropic', url: 'https://www.anthropic.com/claude-fable-and-mythos-5-2' },
   },
   {
@@ -209,6 +472,35 @@ export const NOVIDADES: Novidade[] = [
       'A especificação fica em agentskills.io e pode ser usada sem fazer parte da fundação.',
       'Mantida por engenheiros de Anthropic, Google, OpenAI e outras empresas.',
       'O roteiro inclui versões numeradas e orientações de segurança para quem escreve e instala skills.',
+    ],
+    article: [
+      {
+        heading: 'O que é uma skill',
+        paragraphs: [
+          'Modelos de IA sabem muita coisa em geral, mas não conhecem o jeito específico de cada empresa fazer as coisas. Uma skill resolve isso: é uma pasta com um arquivo SKILL.md que explica, passo a passo, como fazer uma tarefa, e pode trazer scripts e material de referência junto.',
+          'O agente carrega a skill quando a tarefa pede. É como escrever o procedimento uma vez e ter um colega que o segue sempre igual.',
+        ],
+      },
+      {
+        heading: 'De recurso do Claude Code a padrão do mercado',
+        paragraphs: [
+          'As skills nasceram no Claude Code. Depois do lançamento, em outubro de 2025, desenvolvedores publicaram milhares delas e criaram adaptadores para outras ferramentas. Em dezembro de 2025, a Anthropic publicou o formato como padrão aberto.',
+          'Hoje mais de 70 plataformas de agentes o suportam, entre elas ChatGPT, Cursor, GitHub Copilot e VS Code. Segundo a Anthropic, já são 1 milhão de skills publicadas e quase 280 milhões de instalações.',
+        ],
+      },
+      {
+        heading: 'A doação para a Linux Foundation',
+        paragraphs: [
+          'A Anthropic doou o padrão para a Agentic AI Foundation (AAIF), que fica dentro da Linux Foundation e é a mesma casa do Model Context Protocol (MCP). Vão junto o nome, o logo, a organização no GitHub e o domínio agentskills.io.',
+          'A manutenção fica com engenheiros de várias empresas, como Anthropic, Google e OpenAI, atuando como indivíduos. Qualquer pessoa pode usar o padrão ou contribuir sem fazer parte da fundação.',
+        ],
+      },
+      {
+        heading: 'Próximos passos',
+        paragraphs: [
+          'O roteiro inicial prevê versões numeradas da especificação, um processo formal para propor mudanças e orientações de segurança para quem escreve e instala skills. Ainda não há datas para esses itens.',
+        ],
+      },
     ],
     source: {
       name: 'Anthropic',
@@ -230,6 +522,35 @@ export const NOVIDADES: Novidade[] = [
       'Suporte a Erlang/OTP 29, com troca de chaves pós-quântica preferida no TLS 1.3.',
       'STOMP nativo, com menos processos e menos memória por conexão.',
     ],
+    article: [
+      {
+        heading: 'Mensagens agendadas sem plugin',
+        paragraphs: [
+          'Às vezes uma mensagem só deve ser processada mais tarde: um lembrete para amanhã às 9h ou uma cobrança no vencimento. Na versão 4.4, as quorum queues do RabbitMQ open source fazem isso de forma nativa.',
+          'O produtor informa a hora de entrega na anotação x-opt-delivery-time, com um timestamp em milissegundos. A mensagem é gravada e replicada na hora, e o produtor recebe a confirmação, mas os consumidores só a recebem no horário marcado. Não precisa de plugin, tipo de exchange ou argumento de fila, e o painel de gestão mostra quantas mensagens estão aguardando.',
+        ],
+      },
+      {
+        heading: 'Adiar para processar depois',
+        paragraphs: [
+          'Um consumidor que ainda não pode tratar uma mensagem, por exemplo porque depende de outra que não chegou, pode adiá-la com um token próprio e um prazo. Depois, qualquer consumidor busca a mensagem informando o token, e ela chega na frente das demais.',
+          'Isso ajuda a montar o padrão Resequencer, que recoloca mensagens na ordem certa. O prazo garante que nenhuma mensagem fique esquecida.',
+        ],
+      },
+      {
+        heading: 'Resiliência e segurança',
+        paragraphs: [
+          'As réplicas de uma quorum queue podem ser distribuídas por zona de disponibilidade. Cada nó informa sua zona por uma tag, e o RabbitMQ espalha as réplicas para que a fila continue funcionando se uma zona inteira cair.',
+          'Com Erlang/OTP 29, o TLS 1.3 passa a preferir uma troca de chaves híbrida pós-quântica (x25519mlkem768), que protege o tráfego contra ataques futuros de computadores quânticos. Para isso, o Erlang precisa usar o OpenSSL 3.5 ou mais novo.',
+        ],
+      },
+      {
+        heading: 'Outras melhorias',
+        paragraphs: [
+          'O plugin de STOMP agora conversa direto com filas e exchanges, com menos processos e menos memória por conexão. No AMQP 1.0, um mesmo container ID só pode ter uma conexão por virtual host no cluster.',
+        ],
+      },
+    ],
     source: { name: 'Blog do RabbitMQ', url: 'https://www.rabbitmq.com/blog/2026/10/20/rabbitmq-4.4-release' },
   },
   {
@@ -246,6 +567,40 @@ export const NOVIDADES: Novidade[] = [
       'Multi-cluster v2 suportado: o modo stateless guarda a sessão no banco, sem Infinispan externo.',
       'Emissão de credenciais verificáveis (OID4VCI) em preview; login com credenciais de carteira (OID4VP) experimental.',
       'Índices de banco que faltam passam a ser criados automaticamente em segundo plano.',
+    ],
+    article: [
+      {
+        heading: 'SCIM: cadastros sincronizados sem script',
+        paragraphs: [
+          'Empresas costumam ter usuários em vários sistemas. O SCIM é o padrão para criar, atualizar e remover usuários e grupos automaticamente entre eles. No Keycloak 26.8, a API SCIM passou a ser suportada oficialmente, com melhor desempenho em bases grandes e respeito às permissões de administração.',
+        ],
+      },
+      {
+        heading: 'Delegação para agentes de IA',
+        paragraphs: [
+          'Quando um agente de IA ou uma automação precisa agir em nome de alguém, o ideal é que receba só as permissões necessárias e que fique registrado quem delegou. A nova delegação por token exchange, em preview, faz isso: o usuário delega acesso a um cliente, e o token gerado traz uma claim act que identifica quem está agindo.',
+          'A delegação não dá acesso à API de administração, e quem pode delegar é controlado pelas permissões detalhadas (FGAP V2).',
+        ],
+      },
+      {
+        heading: 'Multi-cluster sem Infinispan externo',
+        paragraphs: [
+          'Para rodar o Keycloak em mais de um data center, antes era preciso um cluster Infinispan separado. O modo stateless, agora suportado, guarda as sessões no próprio banco de dados. Ele vem desligado e é ativado com --features=stateless, e o modo multi-site antigo foi descontinuado.',
+        ],
+      },
+      {
+        heading: 'Credenciais verificáveis e banco de dados',
+        paragraphs: [
+          'A emissão de credenciais verificáveis (OID4VCI), usada em carteiras digitais, passou de experimental para preview. O Keycloak também pode verificar credenciais apresentadas por uma carteira (OID4VP), ainda em fase experimental.',
+          'Índices de banco que ficaram para trás no upgrade passam a ser criados em segundo plano depois da inicialização, no PostgreSQL, Oracle, MySQL/MariaDB e SQL Server.',
+        ],
+      },
+      {
+        heading: 'Antes de atualizar',
+        paragraphs: [
+          'As falhas de login passam a ser gravadas no banco por padrão, e o token exchange padrão recusa tokens que já trazem claims de delegação. Quem tem tema de login customizado deve conferir as mudanças nos botões de provedores de identidade. O guia oficial de upgrade traz a lista completa.',
+        ],
+      },
     ],
     source: { name: 'Keycloak.org', url: 'https://www.keycloak.org/2026/10/keycloak-2680-released.html' },
   },
@@ -265,6 +620,40 @@ export const NOVIDADES: Novidade[] = [
       'Suporte a Trusted Types, que reforça a proteção contra XSS.',
       'Transições lentas deixam de travar outras transições independentes.',
     ],
+    article: [
+      {
+        heading: 'Animações de tela com ViewTransition',
+        paragraphs: [
+          'O componente <ViewTransition> saiu do experimental. Ele usa a View Transition API do navegador para animar elementos que entram, saem, mudam de tamanho ou trocam de lugar na tela. O padrão é um cross-fade, que pode ser trocado por classes CSS ou pelos eventos onEnter, onExit, onShare e onUpdate.',
+          'Só atualizações marcadas como transição animam: as feitas dentro de startTransition, a troca de um fallback de Suspense pelo conteúdo e as atualizações de useDeferredValue. Atualizações urgentes, como digitar num campo, aparecem na hora.',
+        ],
+      },
+      {
+        heading: 'Uma animação para cada motivo',
+        paragraphs: [
+          'Com addTransitionType você diz por que a transição aconteceu. Num carrossel, por exemplo, “próximo” pode deslizar da direita e “anterior” da esquerda, usando a mesma atualização de estado. O React também repassa esse tipo ao navegador, então dá para escrever o CSS com :active-view-transition-type(...).',
+        ],
+      },
+      {
+        heading: 'Ref em Fragment',
+        paragraphs: [
+          'Um <Fragment> agora aceita ref. Com ela você trata um grupo de elementos irmãos como um bloco, para adicionar eventos, focar o primeiro ou o último, observar a visibilidade ou rolar até ele, sem precisar de uma <div> extra que só serviria para isso.',
+        ],
+      },
+      {
+        heading: 'Componentes só do navegador',
+        paragraphs: [
+          'Componentes que dependem de APIs do navegador podem chamar use(browser()). No servidor, o componente suspende e o HTML sai com o fallback do Suspense mais próximo; no navegador, ele renderiza normalmente. Isso substitui o truque de guardar um estado “montado” num useEffect ou testar typeof window.',
+        ],
+      },
+      {
+        heading: 'Segurança e correções',
+        paragraphs: [
+          'O React parou de converter valores em texto antes de passá-los ao DOM. Assim, políticas de Trusted Types, que reforçam a proteção contra XSS, funcionam como esperado.',
+          'Transições agora rodam de forma independente, então uma transição lenta não segura as outras, e o useDeferredValue não fica mais preso num valor antigo.',
+        ],
+      },
+    ],
     source: { name: 'Blog do React', url: 'https://react.dev/blog/2026/09/09/react-19-3' },
   },
   {
@@ -283,6 +672,35 @@ export const NOVIDADES: Novidade[] = [
       'Tasks e MCP Apps viraram extensões oficiais.',
       'Roots, Sampling, Logging e o transporte HTTP+SSE antigo foram descontinuados, com suporte por mais 12 meses.',
     ],
+    article: [
+      {
+        heading: 'O que é o MCP',
+        paragraphs: [
+          'O Model Context Protocol (MCP) é o padrão aberto que conecta modelos de IA a ferramentas e dados: um servidor MCP expõe funções, como consultar um banco ou abrir um chamado, e o cliente de IA pode chamá-las. A versão 2026-07-28 da especificação muda o protocolo por dentro.',
+        ],
+      },
+      {
+        heading: 'Sem sessão: cada chamada se basta',
+        paragraphs: [
+          'Antes, cliente e servidor começavam com um aperto de mão (initialize) e mantinham um ID de sessão. Isso saiu. Cada requisição traz a versão do protocolo, a identidade do cliente e suas capacidades.',
+          'Na prática, qualquer instância do servidor pode atender qualquer chamada, então dá para rodar MCP em serverless ou atrás de um balanceador de carga sem armazenamento compartilhado. Quem precisa guardar estado deve devolver um identificador pela ferramenta e recebê-lo de volta como argumento.',
+          'As requisições HTTP também passam a trazer os cabeçalhos Mcp-Method e Mcp-Name, para que gateways e firewalls roteiem e meçam o tráfego sem abrir o corpo da mensagem.',
+        ],
+      },
+      {
+        heading: 'Autorização mais segura',
+        paragraphs: [
+          'O cliente agora precisa validar o parâmetro iss devolvido pelo servidor de autorização antes de trocar o código pelo token, o que fecha uma brecha de confusão entre emissores. O registro dinâmico de clientes foi descontinuado em favor dos Client ID Metadata Documents (CIMD).',
+        ],
+      },
+      {
+        heading: 'Cache, extensões e o que foi descontinuado',
+        paragraphs: [
+          'As listagens de ferramentas, prompts e recursos informam por quanto tempo podem ficar em cache (ttlMs e cacheScope) e vêm sempre na mesma ordem. Tasks e MCP Apps viraram extensões oficiais, fora do núcleo do protocolo.',
+          'Roots, Sampling e Logging foram descontinuados, assim como o transporte HTTP+SSE antigo. Eles continuam funcionando por pelo menos 12 meses, mas não devem ser usados em projetos novos.',
+        ],
+      },
+    ],
     source: { name: 'Blog do MCP', url: 'https://blog.modelcontextprotocol.io/posts/2026-07-28/' },
   },
   {
@@ -300,6 +718,35 @@ export const NOVIDADES: Novidade[] = [
       'Ainda não há API programática; ela está prevista para a 7.1.',
       'Ferramentas que embutem o TypeScript, como os templates do Angular, continuam no 6.0 por enquanto.',
       'Dá para manter as duas versões lado a lado com o pacote @typescript/typescript6.',
+    ],
+    article: [
+      {
+        heading: 'Um compilador nativo',
+        paragraphs: [
+          'O compilador do TypeScript sempre foi escrito no próprio TypeScript e rodava sobre JavaScript. Na versão 7.0 ele foi portado para Go, uma linguagem compilada. A equipe manteve a mesma estrutura e lógica do código original para que os dois compiladores deem os mesmos resultados.',
+        ],
+      },
+      {
+        heading: 'Quanto ficou mais rápido',
+        paragraphs: [
+          'A Microsoft relata builds completos de 8 a 12 vezes mais rápidos. No código do VS Code, o build caiu de 125,7 segundos para 10,6 segundos, e a memória usada nos projetos testados caiu entre 6% e 26%. No editor, o primeiro erro de um arquivo do VS Code aparece em menos de 1,3 segundo, contra cerca de 17,5 antes.',
+          'Parte do ganho vem do paralelismo: leitura, checagem de tipos e geração de código rodam ao mesmo tempo, com 4 workers de checagem por padrão, ajustáveis com a opção experimental --checkers.',
+        ],
+      },
+      {
+        heading: 'O que muda no seu projeto',
+        paragraphs: [
+          'A instalação é a mesma de sempre: npm install -D typescript. Mas alguns padrões mudaram: strict passa a vir ligado e module passa a ser esnext. Opções que já estavam descontinuadas no 6.0 agora geram erro, como target es5, baseUrl e moduleResolution node.',
+          'A boa notícia: código que compila sem avisos no TypeScript 6.0 deve compilar do mesmo jeito no 7.0.',
+        ],
+      },
+      {
+        heading: 'O que ainda falta',
+        paragraphs: [
+          'O 7.0 ainda não tem API programática; ela está prevista para a 7.1, sem data. Por isso, ferramentas que embutem o TypeScript, como a checagem de templates do Angular e plugins de Vue, Svelte e Astro, continuam no 6.0 por enquanto.',
+          'Para usar as duas versões lado a lado, existe o pacote @typescript/typescript6, que traz o comando tsc6 e a API do 6.0.',
+        ],
+      },
     ],
     source: {
       name: 'Blog do TypeScript',
@@ -320,6 +767,39 @@ export const NOVIDADES: Novidade[] = [
       'NavigationListItem ganha a agregação tag, para contadores e indicadores de status.',
       'MultiComboBox e MultiInput limpam a entrada inválida ao perder o foco.',
       'sap.m.ActionSheet foi descontinuado; use sap.m.Menu e sap.m.MenuItem.',
+    ],
+    article: [
+      {
+        heading: 'OpenUI5 e SAPUI5',
+        paragraphs: [
+          'O OpenUI5 é a base open source do SAPUI5, o framework que a SAP usa para construir os apps Fiori. Por isso, o que muda no OpenUI5 costuma aparecer também nas telas que usuários de SAP usam no dia a dia. A versão 1.149, liberada em 11 de junho de 2026, traz melhorias pontuais em controles.',
+        ],
+      },
+      {
+        heading: 'Calendário com compromissos recorrentes',
+        paragraphs: [
+          'O sap.m.SinglePlanningCalendar já aceitava recorrência para horários fora do expediente. Agora os próprios compromissos podem se repetir: diariamente, semanalmente, mensalmente ou num padrão personalizado. Uma reunião semanal às segundas, às 11h, ou uma daily às 10h em todo dia útil passam a ser um único compromisso recorrente.',
+        ],
+      },
+      {
+        heading: 'Depuração pelo console',
+        paragraphs: [
+          'O console do navegador ganha um objeto global ui5 para inspecionar módulos, controles e detalhes internos do framework enquanto o app roda. A SAP avisa que essas ferramentas são experimentais e podem mudar ou sair em versões futuras, então servem para investigar, não para usar no código do app.',
+        ],
+      },
+      {
+        heading: 'Ajustes em controles',
+        paragraphs: [
+          'O NavigationListItem, usado no menu lateral, ganha tags como Beta, Novo, um contador de pendências ou Crítico. Elas aparecem com o menu aberto e somem quando ele está recolhido.',
+          'O MultiComboBox limpa o texto inválido ou incompleto quando o campo perde o foco, sem mexer nos itens já selecionados. No Tokenizer, a tecla Esc desmarca todos os tokens, como já acontecia no MultiInput.',
+        ],
+      },
+      {
+        heading: 'Descontinuado',
+        paragraphs: [
+          'O sap.m.ActionSheet foi descontinuado. A orientação é usar sap.m.Menu com sap.m.MenuItem em telas novas e planejar a troca nas existentes.',
+        ],
+      },
     ],
     source: {
       name: 'Documentação do OpenUI5',
@@ -342,6 +822,28 @@ export const NOVIDADES: Novidade[] = [
       'Métricas do applier de replicação e estatísticas de controle de fluxo do Group Replication.',
       'Telemetria na edição Community.',
     ],
+    article: [
+      {
+        heading: 'O que é uma versão LTS',
+        paragraphs: [
+          'O MySQL tem dois tipos de versão. As de inovação trazem recursos novos com frequência e têm suporte curto. As LTS (Long-Term Support) mantêm um conjunto estável de recursos por mais tempo, o que combina com sistemas de produção que não querem atualizar a cada poucos meses.',
+          'O MySQL 9.7.0 LTS foi anunciado em 21 de abril de 2026 e abre a linha 9.7.x. Pela política da Oracle citada no anúncio, uma série LTS tem cinco anos de suporte Premier e mais três de suporte estendido.',
+        ],
+      },
+      {
+        heading: 'Recursos que chegaram à edição Community',
+        paragraphs: [
+          'A Oracle levou para a edição gratuita vários recursos que antes eram só da Enterprise: métricas do applier de replicação, estatísticas de controle de fluxo do Group Replication, o gerenciador de recursos e a eleição de primário do Group Replication, e telemetria.',
+          'A edição Community também ganha o Hypergraph Optimizer, um otimizador de consultas mais moderno, e passa a aceitar INSERT, UPDATE e DELETE em JSON Duality Views, que mostram dados relacionais como documentos JSON. O mascaramento dinâmico de dados continua exclusivo da Enterprise.',
+        ],
+      },
+      {
+        heading: 'Como planejar o upgrade',
+        paragraphs: [
+          'A recomendação do anúncio é começar pelo inventário: saber quais versões do MySQL estão rodando, escolher poucos sistemas para migrar primeiro, validar a compatibilidade, testar a aplicação e montar um plano que possa ser repetido. O MySQL Shell Upgrade Checker ajuda a encontrar o que precisa de ajuste antes da troca.',
+        ],
+      },
+    ],
     source: {
       name: 'Blog do MySQL (Oracle)',
       url: 'https://blogs.oracle.com/mysql/mysql-9-7-lts-is-here-upgrade-and-modernize-on-a-stronger-community-edition',
@@ -363,6 +865,28 @@ export const NOVIDADES: Novidade[] = [
       'Ajustes de desempenho, sintaxe e tipagem nas APIs do core.',
       'Suporte atualizado para fluxos de desenvolvimento com IA.',
     ],
+    article: [
+      {
+        heading: 'O que são signals',
+        paragraphs: [
+          'Signals são a forma moderna de o Angular saber o que mudou na tela. Um signal guarda um valor e avisa quem depende dele quando esse valor muda, para que só aquela parte da interface seja atualizada. Nas últimas versões, o Angular vem reconstruindo suas APIs em cima desse modelo.',
+        ],
+      },
+      {
+        heading: 'O que ficou estável na v22',
+        paragraphs: [
+          'Na v22, três peças dessa abordagem saem do experimental e passam a ser estáveis: Signal Forms, formulários construídos sobre signals; Asynchronous Signals, para lidar com dados que chegam de forma assíncrona; e Angular Aria, voltado à acessibilidade.',
+          'Estável quer dizer que essas APIs podem ir para produção sem o risco de mudanças incompatíveis a cada versão.',
+        ],
+      },
+      {
+        heading: 'Outras melhorias',
+        paragraphs: [
+          'O anúncio cita melhorias nos templates para deixar o código mais claro, ajustes de desempenho, sintaxe e tipagem nas APIs do core e suporte atualizado para quem desenvolve com ferramentas de IA, como o servidor MCP do Angular CLI e Agent Skills.',
+          'A página oficial do evento é um resumo. Os detalhes de cada mudança, as quebras de compatibilidade e o passo a passo para atualizar da v21 para a v22 ficam no guia de atualização e no changelog do Angular.',
+        ],
+      },
+    ],
     source: { name: 'Angular.dev', url: 'https://angular.dev/events/v22' },
   },
   {
@@ -381,6 +905,35 @@ export const NOVIDADES: Novidade[] = [
       'Claude, da Anthropic, entre os modelos que movem os agentes Joule.',
       'O anúncio não traz datas de disponibilidade geral da plataforma.',
     ],
+    article: [
+      {
+        heading: 'A “empresa autônoma”',
+        paragraphs: [
+          'No SAP Sapphire 2026, em Orlando, a SAP apresentou a ideia de Autonomous Enterprise: pessoas e agentes de IA trabalhando juntos nos processos centrais do negócio. Para o CEO Christian Klein, em processos críticos “quase certo” não basta, e por isso os agentes precisam estar ancorados nos dados, processos e regras de governança da empresa.',
+        ],
+      },
+      {
+        heading: 'SAP Business AI Platform',
+        paragraphs: [
+          'A nova plataforma junta a SAP BTP, o SAP Business Data Cloud e o SAP Business AI num ambiente governado. No centro está o SAP Knowledge Graph, um mapa das entidades, processos e relações do ambiente SAP de cada cliente, que dá contexto aos agentes.',
+          'O Joule Studio é a ferramenta para criar agentes, aplicações e fluxos com agentes, tanto sem código quanto com código, inclusive usando frameworks de IA de terceiros.',
+        ],
+      },
+      {
+        heading: 'Assistentes e agentes Joule',
+        paragraphs: [
+          'A SAP vai colocar mais de 50 assistentes Joule em finanças, supply chain, compras, RH e atendimento. Cada assistente coordena parte de mais de 200 agentes especializados. O exemplo dado é o assistente de fechamento contábil, que segundo a SAP pode reduzir o fechamento de semanas para dias, automatizando lançamentos, conciliações e correções.',
+          'Entre os modelos que vão mover os agentes Joule de RH, compras e supply chain está o Claude, da Anthropic.',
+        ],
+      },
+      {
+        heading: 'Para clientes e para migrações',
+        paragraphs: [
+          'Clientes RISE with SAP terão três assistentes Joule ativados no primeiro ano. A SAP também anunciou ferramentas de migração com agentes, que segundo ela reduzem em mais de 35% o esforço de migrar o ERP, automatizando análise do sistema, ajuste de código, configuração e testes. Esse número é da própria SAP.',
+          'O comunicado não traz datas de disponibilidade geral nem preços da plataforma, então vale acompanhar os próximos anúncios antes de planejar o uso.',
+        ],
+      },
+    ],
     source: { name: 'SAP News Center', url: 'https://news.sap.com/2026/05/sap-sapphire-sap-unveils-autonomous-enterprise/' },
   },
   {
@@ -397,6 +950,34 @@ export const NOVIDADES: Novidade[] = [
       '32 níveis de prioridade estrita nas quorum queues (antes eram dois).',
       'Recomendação oficial: habilitar a feature flag khepri_db antes de atualizar.',
       'As estratégias de partição pause_minority, pause_if_all_down e autoheal saíram junto com o Mnesia.',
+    ],
+    article: [
+      {
+        heading: 'Retry com atraso, direto na fila',
+        paragraphs: [
+          'Quando o processamento de uma mensagem falha, o comum é tentar de novo depois de um tempo, já que o erro pode ser passageiro. Até aqui, isso exigia montar filas auxiliares com TTL e dead-letter. Na 4.3, a quorum queue faz isso sozinha.',
+          'Você define o tipo de retry (todas as devoluções, só as devolvidas ou só as falhas) e um atraso mínimo e máximo em milissegundos. O atraso cresce a cada tentativa até o máximo: com mínimo de 30 segundos e máximo de 120, as novas entregas esperam 30, 60, 90 e depois 120 segundos.',
+        ],
+      },
+      {
+        heading: 'Prioridades de verdade',
+        paragraphs: [
+          'Da versão 4.0 à 4.2, as quorum queues tinham só dois níveis de prioridade, entregues numa proporção aproximada de 2 para 1. Agora são 32 níveis estritos: uma mensagem de prioridade maior sempre sai antes de uma menor. O painel de gestão mostra quantas mensagens há em cada prioridade.',
+        ],
+      },
+      {
+        heading: 'Adeus Mnesia, o upgrade pede atenção',
+        paragraphs: [
+          'O RabbitMQ guarda os metadados do cluster (filas, exchanges, usuários) num banco interno. O antigo Mnesia foi removido, e o Khepri, baseado no algoritmo Raft, passa a ser o único. Junto saíram as estratégias de partição pause_minority, pause_if_all_down e autoheal.',
+          'A recomendação oficial é habilitar a feature flag khepri_db antes de atualizar para a 4.3. Se isso não for feito, o nó migra os metadados do Mnesia para o Khepri durante a inicialização.',
+        ],
+      },
+      {
+        heading: 'Outras melhorias',
+        paragraphs: [
+          'Devoluções que não são falha não contam mais para o limite de mensagens problemáticas, o timeout de consumidor passou a ser tratado pela própria fila (30 minutos por padrão) e o custo de memória por mensagem caiu pela metade para mensagens de até 32 KiB.',
+        ],
+      },
     ],
     source: { name: 'Blog do RabbitMQ', url: 'https://www.rabbitmq.com/blog/2026/04/23/rabbitmq-4.3-release' },
   },
@@ -415,6 +996,34 @@ export const NOVIDADES: Novidade[] = [
       'Beta: ajuste de CPU e memória no nível do pod sem reiniciar.',
       'Service ExternalIPs foi descontinuado; vale revisar quem usa.',
     ],
+    article: [
+      {
+        heading: 'A versão “Haru”',
+        paragraphs: [
+          'O Kubernetes v1.36 foi batizado de Haru, palavra japonesa ligada à primavera, ao céu limpo e a algo distante. A versão trouxe 70 melhorias: 18 se tornaram estáveis, 25 entraram em beta e 25 em alpha.',
+        ],
+      },
+      {
+        heading: 'User namespaces: root no container sem ser root no servidor',
+        paragraphs: [
+          'Um processo que roda como root dentro de um container é, por padrão, o mesmo root do servidor. Se alguém conseguir escapar do container, chega ao nó com poder total. Com user namespaces, os IDs de usuário do pod são mapeados para outros IDs no servidor, e o root do container vira um usuário sem privilégios fora dele.',
+          'O recurso chegou ao estável (GA) na v1.36. Ele é ativado por pod, com hostUsers: false na especificação. É uma camada extra de defesa que limita o estrago de uma falha de segurança.',
+        ],
+      },
+      {
+        heading: 'Outros destaques',
+        paragraphs: [
+          'Também ficaram estáveis as métricas de PSI, que mostram quanto tempo os processos esperam por CPU, memória ou disco, os snapshots em grupo de volumes, a validação declarativa da API e a autorização mais granular na API do kubelet.',
+          'Em beta, o ajuste de recursos no nível do pod sem reiniciar e a mudança de recursos em Jobs suspensos.',
+        ],
+      },
+      {
+        heading: 'Service ExternalIPs descontinuado',
+        paragraphs: [
+          'O campo ExternalIPs de Services foi descontinuado e terá remoção futura. Se algum serviço do seu cluster usa esse campo, vale levantar onde está e planejar a troca seguindo o post oficial do Kubernetes sobre a descontinuação.',
+        ],
+      },
+    ],
     source: { name: 'Blog do Kubernetes', url: 'https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/' },
   },
   {
@@ -432,6 +1041,34 @@ export const NOVIDADES: Novidade[] = [
       'Comando HOTKEYS para achar chaves que consomem CPU ou rede demais.',
       'Autenticação mTLS automática: o certificado do cliente vira o usuário da ACL.',
       'Segundo o Redis, mais de 5x de throughput em relação ao Redis 7.2 num cenário de cache.',
+    ],
+    article: [
+      {
+        heading: 'Streams sem mensagem duplicada',
+        paragraphs: [
+          'Imagine que um produtor grava uma mensagem num stream do Redis com XADD, mas a conexão cai antes de a resposta chegar. Sem saber se deu certo, ele envia de novo, e a mesma mensagem entra duas vezes.',
+          'O Redis 8.6 resolve isso com produção idempotente. Com IDMP, o produtor manda um identificador próprio e um ID por mensagem (um contador ou UUID, por exemplo). Se o Redis já viu esse par há pouco tempo, ignora a repetição e devolve o ID da entrada original. Com IDMPAUTO, o Redis calcula o ID a partir do conteúdo, o que não serve quando mensagens iguais podem ser legítimas. O tempo e a quantidade de IDs guardados são configuráveis.',
+        ],
+      },
+      {
+        heading: 'Eviction por modificação (LRM)',
+        paragraphs: [
+          'Quando a memória enche, o Redis descarta chaves segundo uma política. No LRU, qualquer leitura conta como uso. As novas políticas volatile-lrm e allkeys-lrm só contam as escritas. Assim, dados muito lidos mas que não mudam há tempo, como respostas antigas em cache, podem ser descartados.',
+        ],
+      },
+      {
+        heading: 'Achar chaves quentes e autenticar por certificado',
+        paragraphs: [
+          'O comando HOTKEYS mostra as chaves que mais consomem CPU ou rede, um problema que mover slots entre nós não resolve. Os resultados são aproximados, por amostragem.',
+          'Com mTLS, o certificado do cliente pode virar a credencial: com tls-auth-clients-user CN, o nome do certificado é associado a um usuário da ACL e o cliente não precisa mais enviar AUTH.',
+        ],
+      },
+      {
+        heading: 'Desempenho',
+        paragraphs: [
+          'Segundo o Redis, o throughput num cenário de cache é mais de 5 vezes o do Redis 7.2. Em relação ao 8.4, a latência caiu até 35% em sorted sets, e a memória usada caiu até 16,7% em hashes e 30,5% em sorted sets. São números divulgados pela empresa.',
+        ],
+      },
     ],
     source: {
       name: 'Blog do Redis',

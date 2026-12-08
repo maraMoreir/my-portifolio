@@ -28,3 +28,10 @@ export const novidadesStats = (all: Novidade[]) => ({
   technologies: new Set(all.flatMap((n) => n.topics)).size,
   sources: new Set(all.map((n) => new URL(n.source.url).hostname.replace(/^www\./, ''))).size,
 });
+
+/** URL of an item's article page. */
+export const novidadePath = (id: string): string => `/novidades/${id}`;
+
+/** The item with this id (the article page's slug), if any. */
+export const findNovidade = (all: Novidade[], id: string | undefined): Novidade | undefined =>
+  all.find((n) => n.id === id);

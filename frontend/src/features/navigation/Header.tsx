@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLocation } from "react-router-dom";
 import { useSectionNav } from "../../shared/hooks/useSectionNav";
 
 interface NavLink {
@@ -244,6 +245,9 @@ export const Header: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const handleNavClick = useSectionNav();
+  const { pathname } = useLocation();
+  // On an article page (/novidades/:id) the menu marks Novidades.
+  const currentSection = pathname.startsWith("/novidades/") ? "novidades" : activeSection;
 
   useEffect(() => {
     const sectionMap = new Map<Element, string>();
@@ -269,7 +273,8 @@ export const Header: React.FC = () => {
     sectionMap.forEach((_, el) => observerRef.current?.observe(el));
 
     return () => observerRef.current?.disconnect();
-  }, []);
+    // Re-observes when the route changes, since the sections mount again.
+  }, [pathname]);
 
   // Close mobile menu on resize to desktop
   useEffect(() => {
@@ -304,8 +309,8 @@ export const Header: React.FC = () => {
                 <NavItem
                   key={link.href}
                   href={link.href}
-                  $active={activeSection === id}
-                  aria-current={activeSection === id ? "page" : undefined}
+                  $active={currentSection === id}
+                  aria-current={currentSection === id ? "page" : undefined}
                   onClick={(e) => handleNavClick(e, link.href)}
                 >
                   {link.label}
@@ -344,8 +349,8 @@ export const Header: React.FC = () => {
                 <MobileNavItem
                   key={link.href}
                   href={link.href}
-                  $active={activeSection === id}
-                  aria-current={activeSection === id ? "page" : undefined}
+                  $active={currentSection === id}
+                  aria-current={currentSection === id ? "page" : undefined}
                   onClick={(e) =>
                     handleNavClick(e, link.href, () => setMenuOpen(false))
                   }

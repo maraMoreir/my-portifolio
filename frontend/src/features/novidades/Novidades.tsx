@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { Container, Section, Grid } from '../../shared/components/Layout';
 import { Card, Tag } from '../../shared/components/Card';
@@ -7,7 +8,7 @@ import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
 import { pageList } from '../../shared/utils/pageList';
 import { LAST_REVIEWED_AT, NOVIDADES, type Category, type Novidade } from './novidadesData';
-import { PAGE_SIZE, categoriesWithItems, filterNovidades, novidadesStats, topicsOf } from './novidadesUtils';
+import { PAGE_SIZE, categoriesWithItems, filterNovidades, novidadePath, novidadesStats, topicsOf } from './novidadesUtils';
 
 const NovidadesSection = styled(Section)`
   min-height: auto;
@@ -85,9 +86,39 @@ const ResultCount = styled.p`
 `;
 
 const NewsCard = styled(Card)`
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
+  cursor: pointer;
+  transition: border-color ${({ theme }) => theme.transition.fast}, transform ${({ theme }) => theme.transition.fast};
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.primary};
+    transform: translateY(-2px);
+  }
+`;
+
+const CardLink = styled(Link)`
+  color: inherit;
+  text-decoration: none;
+
+  /* Stretches the link over the whole card, so clicking anywhere opens the article. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: 2px;
+  }
 `;
 
 const CardHeader = styled.div`
@@ -139,32 +170,6 @@ const Summary = styled.div`
   }
 `;
 
-const Highlights = styled.div`
-  margin-top: ${({ theme }) => theme.spacing.md};
-  padding: ${({ theme }) => theme.spacing.sm};
-  border-left: 3px solid ${({ theme }) => theme.colors.primary};
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: ${({ theme }) => theme.radius.sm};
-  font-size: ${({ theme }) => theme.fontSizes.sm};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  line-height: 1.5;
-
-  strong {
-    display: block;
-    color: ${({ theme }) => theme.colors.text};
-    margin-bottom: ${({ theme }) => theme.spacing.xs};
-  }
-
-  ul {
-    margin: 0;
-    padding-left: ${({ theme }) => theme.spacing.md};
-  }
-
-  li + li {
-    margin-top: 2px;
-  }
-`;
-
 const Topics = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -180,6 +185,9 @@ const SourceLine = styled.p`
   color: ${({ theme }) => theme.colors.textSecondary};
 
   a {
+    /* Above the card's stretched link, so it still opens the official page. */
+    position: relative;
+    z-index: 1;
     font-weight: 600;
     color: ${({ theme }) => theme.colors.glow};
   }
@@ -221,63 +229,46 @@ const Ellipsis = styled.span`
   padding: 0 ${({ theme }) => theme.spacing.xs};
 `;
 
-const MoreButton = styled.button`
+const ReadMore = styled.span`
   align-self: flex-start;
   margin-top: ${({ theme }) => theme.spacing.sm};
-  padding: 0;
-  border: none;
-  background: none;
-  font-family: inherit;
   font-size: ${({ theme }) => theme.fontSizes.sm};
   font-weight: 600;
   color: ${({ theme }) => theme.colors.glow};
-  cursor: pointer;
 `;
 
-/** Shows the first paragraph; the rest and the main points open with "Ver mais". */
-const NovidadeCard: React.FC<{ item: Novidade }> = ({ item }) => {
-  const [open, setOpen] = useState(false);
-  const paragraphs = open ? item.summary : item.summary.slice(0, 1);
-  return (
-    <NewsCard as="article" $glass>
-      <CardHeader>
-        <CategoryBadge>{item.category}</CategoryBadge>
-        <OfficialBadge>Fonte oficial</OfficialBadge>
-      </CardHeader>
-      <NewsTitle>{item.title}</NewsTitle>
-      <NewsMeta>Publicado em {formatDate(item.publishedAt)}</NewsMeta>
-      <Summary>
-        {paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </Summary>
-      {open && (
-        <Highlights>
-          <strong>Principais pontos</strong>
-          <ul>
-            {item.highlights.map((h) => (
-              <li key={h}>{h}</li>
-            ))}
-          </ul>
-        </Highlights>
-      )}
-      <MoreButton onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-        {open ? 'Ver menos' : 'Ver mais'}
-      </MoreButton>
-      <Topics>
-        {item.topics.map((t) => (
-          <Tag key={t}>{t}</Tag>
-        ))}
-      </Topics>
-      <SourceLine>
-        Fonte:{' '}
-        <a href={item.source.url} target="_blank" rel="noopener noreferrer">
-          {item.source.name} ↗
-        </a>
-      </SourceLine>
-    </NewsCard>
-  );
-};
+/**
+ * Short card: title, date and the first paragraph. The whole card is a link to
+ * the item's page (/novidades/:id), which has the longer article: the title's
+ * link is stretched over the card, and the source link stays clickable on top.
+ */
+const NovidadeCard: React.FC<{ item: Novidade }> = ({ item }) => (
+  <NewsCard as="article" $glass>
+    <CardHeader>
+      <CategoryBadge>{item.category}</CategoryBadge>
+      <OfficialBadge>Fonte oficial</OfficialBadge>
+    </CardHeader>
+    <NewsTitle>
+      <CardLink to={novidadePath(item.id)}>{item.title}</CardLink>
+    </NewsTitle>
+    <NewsMeta>Publicado em {formatDate(item.publishedAt)}</NewsMeta>
+    <Summary>
+      <p>{item.summary[0]}</p>
+    </Summary>
+    <ReadMore aria-hidden="true">Ler artigo completo →</ReadMore>
+    <Topics>
+      {item.topics.map((t) => (
+        <Tag key={t}>{t}</Tag>
+      ))}
+    </Topics>
+    <SourceLine>
+      Fonte:{' '}
+      <a href={item.source.url} target="_blank" rel="noopener noreferrer">
+        {item.source.name} ↗
+      </a>
+    </SourceLine>
+  </NewsCard>
+);
 
 /**
  * "Novidades": recent changes in the technologies of the Tecnologias section,
