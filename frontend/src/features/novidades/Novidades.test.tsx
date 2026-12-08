@@ -1,7 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { theme } from '../../theme/theme';
+import { NovidadePage } from '../../pages/NovidadePage';
 import { Novidades } from './Novidades';
 import { CATEGORIES, NOVIDADES, type Novidade } from './novidadesData';
 import { filterNovidades, PAGE_SIZE } from './novidadesUtils';
@@ -21,6 +23,7 @@ class NoopIntersectionObserver {
   }
 }
 vi.stubGlobal('IntersectionObserver', NoopIntersectionObserver);
+window.scrollTo = vi.fn() as typeof window.scrollTo;
 vi.mock('../../shared/animations/FadeInWhenVisible', () => ({
   FadeInWhenVisible: ({ children }: { children: unknown }) => children,
 }));
@@ -33,14 +36,28 @@ const item = (id: string, category: Novidade['category'], topics: string[], publ
   publishedAt,
   summary: [`Resumo ${id}`],
   highlights: [`Ponto ${id}`],
+  article: [{ heading: `Seção ${id}`, paragraphs: [`Artigo ${id}`] }],
   source: { name: `Fonte ${id}`, url: `https://exemplo.dev/${id}` },
 });
 
 const renderNovidades = (items?: Novidade[]) =>
   render(
-    <ThemeProvider theme={theme}>
-      <Novidades items={items} />
-    </ThemeProvider>,
+    <MemoryRouter>
+      <ThemeProvider theme={theme}>
+        <Novidades items={items} />
+      </ThemeProvider>
+    </MemoryRouter>,
+  );
+
+const renderPage = (path: string, items: Novidade[]) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <ThemeProvider theme={theme}>
+        <Routes>
+          <Route path="/novidades/:id" element={<NovidadePage items={items} />} />
+        </Routes>
+      </ThemeProvider>
+    </MemoryRouter>,
   );
 
 describe('dados das Novidades', () => {
@@ -54,6 +71,12 @@ describe('dados das Novidades', () => {
     for (const n of NOVIDADES) {
       expect(n.summary.length).toBeGreaterThan(0);
       expect(n.highlights.length).toBeGreaterThan(0);
+      expect(n.article.length).toBeGreaterThan(1);
+      for (const section of n.article) {
+        expect(section.heading.trim()).not.toBe('');
+        expect(section.paragraphs.length).toBeGreaterThan(0);
+      }
+      expect(n.id).toMatch(/^[a-z0-9-]+$/);
       expect(CATEGORIES).toContain(n.category);
       expect(n.topics.length).toBeGreaterThan(0);
       expect(new URL(n.source.url).protocol).toBe('https:');
@@ -93,13 +116,11 @@ describe('Novidades', () => {
     expect(link).toHaveAttribute('target', '_blank');
   });
 
-  it('abre os principais pontos em Ver mais', () => {
+  it('o card leva para a página do artigo', () => {
     renderNovidades([{ ...item('a', 'Backend', ['C#'], '2026-01-01'), summary: ['Primeiro', 'Segundo'] }]);
+    expect(screen.getByText('Primeiro')).toBeInTheDocument();
     expect(screen.queryByText('Segundo')).not.toBeInTheDocument();
-    expect(screen.queryByText('Ponto a')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Ver mais' }));
-    expect(screen.getByText('Segundo')).toBeInTheDocument();
-    expect(screen.getByText('Ponto a')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Título a' })).toHaveAttribute('href', '/novidades/a');
   });
 
   it('filtra por categoria e depois por tecnologia', () => {
@@ -134,5 +155,25 @@ describe('Novidades', () => {
   it('usa os itens reais por padrão', () => {
     renderNovidades();
     expect(screen.getByText(String(NOVIDADES.length))).toBeInTheDocument();
+  });
+});
+
+describe('NovidadePage', () => {
+  it('mostra o artigo completo e termina com a fonte oficial', () => {
+    renderPage('/novidades/a', [{ ...item('a', 'Backend', ['C#'], '2026-01-01'), summary: ['Primeiro', 'Segundo'] }]);
+    expect(screen.getByRole('heading', { level: 1, name: 'Título a' })).toBeInTheDocument();
+    expect(screen.getByText('Segundo')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Seção a' })).toBeInTheDocument();
+    expect(screen.getByText('Artigo a')).toBeInTheDocument();
+    expect(screen.getByText('Ponto a')).toBeInTheDocument();
+    const links = screen.getAllByRole('link');
+    const source = links[links.length - 1];
+    expect(source).toHaveAttribute('href', 'https://exemplo.dev/a');
+    expect(screen.getByRole('link', { name: /Voltar para Novidades/ })).toHaveAttribute('href', '/#novidades');
+  });
+
+  it('avisa quando a novidade não existe', () => {
+    renderPage('/novidades/nao-existe', [item('a', 'Backend', ['C#'], '2026-01-01')]);
+    expect(screen.getByText('Esta novidade não foi encontrada.')).toBeInTheDocument();
   });
 });

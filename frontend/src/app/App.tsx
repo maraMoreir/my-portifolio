@@ -8,6 +8,7 @@ import { SkipLink } from "../shared/components/SkipLink";
 import { Header } from "../features/navigation/Header";
 import { Footer } from "../features/navigation/Footer";
 import { Home } from "../pages/Home";
+import { NovidadePage } from "../pages/NovidadePage";
 import { scrollToSection, sectionForHash } from "../shared/hooks/useSectionNav";
 
 // Needs to be inside <BrowserRouter> to read the current location.
@@ -32,6 +33,7 @@ const AppRoutes: React.FC = () => {
       <main role="main" id="main-content" style={{ paddingTop: "64px" }}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/novidades/:id" element={<NovidadePage />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>
