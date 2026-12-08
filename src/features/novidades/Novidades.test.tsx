@@ -93,6 +93,15 @@ describe('Novidades', () => {
     expect(link).toHaveAttribute('target', '_blank');
   });
 
+  it('abre os principais pontos em Ver mais', () => {
+    renderNovidades([{ ...item('a', 'Backend', ['C#'], '2026-01-01'), summary: ['Primeiro', 'Segundo'] }]);
+    expect(screen.queryByText('Segundo')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ponto a')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ver mais' }));
+    expect(screen.getByText('Segundo')).toBeInTheDocument();
+    expect(screen.getByText('Ponto a')).toBeInTheDocument();
+  });
+
   it('filtra por categoria e depois por tecnologia', () => {
     renderNovidades([
       item('a', 'Backend', ['C#'], '2026-01-01'),
