@@ -254,40 +254,63 @@ const Ellipsis = styled.span`
   padding: 0 ${({ theme }) => theme.spacing.xs};
 `;
 
-const NovidadeCard: React.FC<{ item: Novidade }> = ({ item }) => (
-  <NewsCard as="article" $glass>
-    <CardHeader>
-      <CategoryBadge>{item.category}</CategoryBadge>
-      <OfficialBadge>Fonte oficial</OfficialBadge>
-    </CardHeader>
-    <NewsTitle>{item.title}</NewsTitle>
-    <NewsMeta>Publicado em {formatDate(item.publishedAt)}</NewsMeta>
-    <Summary>
-      {item.summary.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
-      ))}
-    </Summary>
-    <Highlights>
-      <strong>Principais pontos</strong>
-      <ul>
-        {item.highlights.map((h) => (
-          <li key={h}>{h}</li>
+const MoreButton = styled.button`
+  align-self: flex-start;
+  margin-top: ${({ theme }) => theme.spacing.sm};
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  font-weight: 600;
+  color: ${({ theme }) => theme.colors.glow};
+  cursor: pointer;
+`;
+
+/** Shows the first paragraph; the rest and the main points open with "Ver mais". */
+const NovidadeCard: React.FC<{ item: Novidade }> = ({ item }) => {
+  const [open, setOpen] = useState(false);
+  const paragraphs = open ? item.summary : item.summary.slice(0, 1);
+  return (
+    <NewsCard as="article" $glass>
+      <CardHeader>
+        <CategoryBadge>{item.category}</CategoryBadge>
+        <OfficialBadge>Fonte oficial</OfficialBadge>
+      </CardHeader>
+      <NewsTitle>{item.title}</NewsTitle>
+      <NewsMeta>Publicado em {formatDate(item.publishedAt)}</NewsMeta>
+      <Summary>
+        {paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
         ))}
-      </ul>
-    </Highlights>
-    <Topics>
-      {item.topics.map((t) => (
-        <Tag key={t}>{t}</Tag>
-      ))}
-    </Topics>
-    <SourceLine>
-      Fonte:{' '}
-      <a href={item.source.url} target="_blank" rel="noopener noreferrer">
-        {item.source.name} ↗
-      </a>
-    </SourceLine>
-  </NewsCard>
-);
+      </Summary>
+      {open && (
+        <Highlights>
+          <strong>Principais pontos</strong>
+          <ul>
+            {item.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+        </Highlights>
+      )}
+      <MoreButton onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        {open ? 'Ver menos' : 'Ver mais'}
+      </MoreButton>
+      <Topics>
+        {item.topics.map((t) => (
+          <Tag key={t}>{t}</Tag>
+        ))}
+      </Topics>
+      <SourceLine>
+        Fonte:{' '}
+        <a href={item.source.url} target="_blank" rel="noopener noreferrer">
+          {item.source.name} ↗
+        </a>
+      </SourceLine>
+    </NewsCard>
+  );
+};
 
 /**
  * "Novidades": recent changes in the technologies of the Tecnologias section,
@@ -389,7 +412,7 @@ export const Novidades: React.FC<{ items?: Novidade[] }> = ({ items: all = NOVID
         </Toolbar>
 
         <FadeInWhenVisible delay={0.1}>
-          <Grid $columns={2}>
+          <Grid $columns={3}>
             {visible.map((item) => (
               <NovidadeCard key={item.id} item={item} />
             ))}

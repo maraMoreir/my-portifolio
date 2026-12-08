@@ -1,6 +1,6 @@
 import { CATEGORIES, type Category, type Novidade } from './novidadesData';
 
-export const PAGE_SIZE = 6;
+export const PAGE_SIZE = 9;
 
 export interface NovidadesFilter {
   category: Category | null;
