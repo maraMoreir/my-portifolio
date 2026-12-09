@@ -205,7 +205,7 @@ export const Hero: React.FC = () => {
         <AboutLayout>
           <HeroContent {...fadeUp(0.1)}>
             <Description>
-              Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Minha atuação une arquitetura resiliente, modernização de sistemas legados e profundo domínio do ecossistema SAP e de documentos fiscais eletrônicos.
+              Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Minha atuação une arquitetura resiliente, modernização de sistemas legados, o ecossistema SAP e documentos fiscais eletrônicos.
             </Description>
             <Description>
               Formada em Análise e Desenvolvimento de Sistemas e pós-graduanda (MBA) em Engenharia de Software com IA, construo soluções escaláveis e orientadas a regras de negócio complexas.
