@@ -14,7 +14,7 @@ export const Card = styled.div<{ $glass?: boolean }>`
   &:hover {
     transform: translateY(-5px);
     border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: ${({ theme }) => theme.shadows.glow};
+    box-shadow: ${({ theme }) => theme.shadows.glowStrong};
   }
 `;
 

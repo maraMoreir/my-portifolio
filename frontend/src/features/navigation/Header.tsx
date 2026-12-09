@@ -31,16 +31,24 @@ const SECTION_IDS: Record<string, string> = {
   footer: "footer",
 };
 
-const HeaderWrapper = styled(motion.header)`
+// Transparent over the black hole at the top of the page; gets the dark
+// glass background as soon as the visitor scrolls.
+const HeaderWrapper = styled(motion.header)<{ $scrolled: boolean }>`
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1000;
-  background: rgba(5, 1, 15, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(123, 44, 255, 0.15);
+  background: ${({ $scrolled }) => ($scrolled ? 'rgba(5, 1, 15, 0.75)' : 'transparent')};
+  backdrop-filter: ${({ $scrolled }) => ($scrolled ? 'blur(16px)' : 'none')};
+  -webkit-backdrop-filter: ${({ $scrolled }) => ($scrolled ? 'blur(16px)' : 'none')};
+  border-bottom: 1px solid
+    ${({ $scrolled }) => ($scrolled ? 'rgba(123, 44, 255, 0.15)' : 'transparent')};
+  box-shadow: ${({ $scrolled }) => ($scrolled ? '0 8px 30px rgba(0, 0, 0, 0.35)' : 'none')};
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 `;
 
 const HeaderInner = styled.div`
@@ -121,7 +129,12 @@ const NavItem = styled.a<{ $active?: boolean }>`
     transform: translateX(-50%);
     width: ${({ $active }) => ($active ? "100%" : "0")};
     height: 2px;
-    background: ${({ theme }) => theme.colors.primary};
+    background: linear-gradient(
+      90deg,
+      ${({ theme }) => theme.colors.primary},
+      ${({ theme }) => theme.colors.secondary}
+    );
+    box-shadow: 0 0 10px rgba(123, 44, 255, 0.8);
     border-radius: 1px;
     transition: width ${({ theme }) => theme.transition.fast};
   }
@@ -243,6 +256,7 @@ const MobileNavItem = styled.a<{ $active?: boolean }>`
 export const Header: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>("hero");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const handleNavClick = useSectionNav();
   const { pathname } = useLocation();
@@ -276,6 +290,13 @@ export const Header: React.FC = () => {
     // Re-observes when the route changes, since the sections mount again.
   }, [pathname]);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   // Close mobile menu on resize to desktop
   useEffect(() => {
     const handleResize = () => {
@@ -292,6 +313,7 @@ export const Header: React.FC = () => {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
         role="banner"
+        $scrolled={scrolled || menuOpen || pathname !== "/"}
       >
         <HeaderInner>
           <Logo

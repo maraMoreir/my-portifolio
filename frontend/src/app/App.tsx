@@ -6,6 +6,7 @@ import { GlobalStyles } from "../shared/styles/GlobalStyles";
 import { ErrorBoundary } from "../shared/components/ErrorBoundary";
 import { SkipLink } from "../shared/components/SkipLink";
 import { StarField } from "../shared/components/StarField";
+import { BackToTop } from "../shared/components/BackToTop";
 import { Header } from "../features/navigation/Header";
 import { Footer } from "../features/navigation/Footer";
 import { HomePage } from "../pages/HomePage";
@@ -40,6 +41,7 @@ const AppRoutes: React.FC = () => {
         </Routes>
       </main>
       <Footer />
+      <BackToTop />
     </>
   );
 };
