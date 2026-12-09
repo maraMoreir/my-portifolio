@@ -13,6 +13,8 @@ const Video = styled.video`
   object-fit: cover;
   pointer-events: none;
   z-index: 0;
+  /* Its dark background melts into the page, so the stars show through. */
+  mix-blend-mode: screen;
   /* Fade the bottom edge so the video has no visible border on the page. */
   mask-image: linear-gradient(to bottom, #000 60%, transparent 92%);
   -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 92%);

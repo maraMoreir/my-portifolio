@@ -1,12 +1,11 @@
 import styled from 'styled-components';
 
 export const Card = styled.div<{ $glass?: boolean }>`
-  background: ${({ $glass }) =>
-    $glass
-      ? 'rgba(255, 255, 255, 0.05)'
-      : `linear-gradient(135deg, rgba(123, 44, 255, 0.1), rgba(77, 163, 255, 0.05))`};
-  backdrop-filter: ${({ $glass }) => ($glass ? 'blur(10px)' : 'none')};
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  /* Same surface as the menu, so the cards stand out from the starry background. */
+  background: rgba(5, 1, 15, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(123, 44, 255, 0.2);
   border-radius: ${({ theme }) => theme.radius.md};
   padding: ${({ theme }) => theme.spacing.lg};
   transition: all ${({ theme }) => theme.transition.normal};

@@ -8,9 +8,8 @@ const Canvas = styled.canvas`
   inset: 0;
   width: 100%;
   height: 100%;
-  /* Above the page content (like the 2023 site) so the stars also shine over
-     the black hole; clicks go straight through. Below the fixed header. */
-  z-index: 2;
+  /* Behind all page content; the cards cover it like the menu does. */
+  z-index: -1;
   pointer-events: none;
 `;
 

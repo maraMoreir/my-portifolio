@@ -32,11 +32,7 @@ const AppRoutes: React.FC = () => {
     <>
       <StarField />
       <Header />
-      <main
-        role="main"
-        id="main-content"
-        style={{ paddingTop: "64px", position: "relative", zIndex: 1 }}
-      >
+      <main role="main" id="main-content" style={{ paddingTop: "64px" }}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/novidades/:id" element={<NewsArticlePage />} />

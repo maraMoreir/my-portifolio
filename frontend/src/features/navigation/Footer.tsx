@@ -3,8 +3,6 @@ import styled from "styled-components";
 import { motion } from "framer-motion";
 
 const FooterWrapper = styled.footer`
-  position: relative;
-  z-index: 1;
   background: rgba(5, 1, 15, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
