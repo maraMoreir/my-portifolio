@@ -35,7 +35,7 @@ const AboutLayout = styled.div`
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: ${({ theme }) => theme.spacing.xl};
   align-items: center;
 
@@ -85,12 +85,8 @@ const InterestsGrid = styled.ul`
   z-index: 1;
   list-style: none;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, 1fr);
   gap: ${({ theme }) => theme.spacing.sm};
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
-    grid-template-columns: repeat(2, 1fr);
-  }
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     gap: ${({ theme }) => theme.spacing.sm};
@@ -175,9 +171,6 @@ export const Hero: React.FC = () => {
             </Description>
             <Description {...fadeUp(0.2)}>
               Tenho experiência em APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Também trabalho com o ecossistema SAP e soluções voltadas ao processamento de documentos fiscais eletrônicos.
-            </Description>
-            <Description {...fadeUp(0.3)}>
-              Busco desenvolver sistemas bem estruturados, confiáveis e manuteníveis, aplicando princípios de arquitetura de software para construir soluções que acompanhem a evolução e as necessidades do negócio.
             </Description>
           </HeroContent>
 
