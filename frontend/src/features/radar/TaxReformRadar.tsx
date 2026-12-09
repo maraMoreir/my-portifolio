@@ -6,103 +6,13 @@ import { SectionTitle } from '../../shared/components/SectionTitle';
 import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
 import { env } from '../../config/env';
-import { getRadarStats, searchRadarNews, type RadarPage, type RadarStats } from '../../services/radarService';
-import { PAGE_SIZE, TOPIC_GROUPS, formatDateTime, pageList, type TopicFilter } from './radarUtils';
+import { searchRadarNews, type RadarPage } from '../../services/radarService';
+import { Intro, LiveBadge, Lead } from '../../shared/components/SectionIntro';
+import { PAGE_SIZE, TOPIC_GROUPS, pageList, type TopicFilter } from './radarUtils';
 import { impactLevel, isNewTechnicalNote, isOfficialSource, newsAgency, newsImpacts, newsType } from './radarInsights';
 
 const RadarSection = styled(Section)`
   min-height: auto;
-`;
-
-const Intro = styled.div`
-  text-align: center;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  max-width: 760px;
-  margin: -${({ theme }) => theme.spacing.md} auto ${({ theme }) => theme.spacing.xl};
-  line-height: 1.6;
-
-  p + p {
-    margin-top: ${({ theme }) => theme.spacing.sm};
-  }
-`;
-
-const LiveBadge = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xs};
-  margin-bottom: ${({ theme }) => theme.spacing.md};
-  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
-  border-radius: 999px;
-  border: 1px solid rgba(46, 204, 113, 0.5);
-  color: #2ecc71;
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: 600;
-
-  &::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #2ecc71;
-  }
-`;
-
-const Lead = styled.p`
-  color: ${({ theme }) => theme.colors.text};
-  font-weight: 600;
-`;
-
-const Indicators = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: ${({ theme }) => theme.spacing.md};
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
-
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-`;
-
-const Indicator = styled(Card)`
-  text-align: center;
-  padding: ${({ theme }) => theme.spacing.md};
-`;
-
-const IndicatorLabel = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
-
-const IndicatorValue = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xl};
-  font-weight: 700;
-  color: ${({ theme }) => theme.colors.text};
-  margin: ${({ theme }) => theme.spacing.xs} 0;
-`;
-
-const IndicatorValueSmall = styled(IndicatorValue)`
-  font-size: ${({ theme }) => theme.fontSizes.md};
-`;
-
-const IndicatorHint = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
-
-const FilterGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xs};
-`;
-
-const FilterGroupTitle = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
 const CardHeader = styled.div`
@@ -215,8 +125,8 @@ const Status = styled.div`
 const Toolbar = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.md};
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
+  gap: ${({ theme }) => theme.spacing.sm};
+  margin-bottom: ${({ theme }) => theme.spacing.lg};
 `;
 
 const TopicBar = styled.div`
@@ -234,6 +144,25 @@ const TopicButton = styled(Tag).attrs({ as: 'button', type: 'button' })<{ $activ
 
   &:hover {
     background: ${({ theme }) => theme.colors.primary};
+  }
+`;
+
+const RetryButton = styled.button`
+  margin-top: ${({ theme }) => theme.spacing.md};
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
+  border-radius: ${({ theme }) => theme.radius.sm};
+  border: 1px solid rgba(179, 136, 255, 0.4);
+  background: rgba(123, 44, 255, 0.15);
+  color: ${({ theme }) => theme.colors.text};
+  font-weight: 600;
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.primary};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: 3px;
   }
 `;
 
@@ -286,7 +215,11 @@ const ResultCount = styled.p`
  * headline, source and date are shown, linking to the original article.
  * Hidden when no API is configured.
  */
-export const TaxReformRadar: React.FC = () => {
+// The free API server sleeps when idle and takes up to a minute to wake up:
+// a failed load is retried a few times before giving up.
+const RETRY_DELAYS_MS = [5000, 10000, 20000];
+
+export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDelaysMs = RETRY_DELAYS_MS }) => {
   // Each response is tagged with the request it answers, so "loading" is simply
   // "the latest response isn't for the current request" (no setState in the effect body).
   const [response, setResponse] = useState<{ key: string; data: RadarPage | null; failed: boolean } | null>(null);
@@ -295,39 +228,43 @@ export const TaxReformRadar: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const isFirstLoad = useRef(true);
 
-  const [stats, setStats] = useState<RadarStats | null>(null);
-  const requestKey = JSON.stringify([topic, page]);
+  // "Tentar de novo" bumps this to run the request again.
+  const [reloads, setReloads] = useState(0);
+  // True while a failed request is waiting to be retried (server waking up).
+  const [waking, setWaking] = useState(false);
+  const requestKey = JSON.stringify([topic, page, reloads]);
 
   useEffect(() => {
     if (!env.hasApi) return;
     let cancelled = false;
-    getRadarStats()
-      .then((data) => {
-        if (!cancelled) setStats(data);
-      })
-      .catch((err) => console.error('Failed to load radar stats:', err));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    const load = (attempt: number) => {
+      searchRadarNews({ topic: topic ?? undefined, page, pageSize: PAGE_SIZE })
+        .then((data) => {
+          if (cancelled) return;
+          setWaking(false);
+          setResponse({ key: requestKey, data, failed: false });
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          if (attempt < retryDelaysMs.length) {
+            setWaking(true);
+            timer = setTimeout(() => load(attempt + 1), retryDelaysMs[attempt]);
+            return;
+          }
+          console.error('Failed to load radar news:', err);
+          setWaking(false);
+          setResponse((prev) => ({ key: requestKey, data: prev?.data ?? null, failed: true }));
+        });
+    };
+    load(0);
+
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, []);
-
-  useEffect(() => {
-    if (!env.hasApi) return;
-    let cancelled = false;
-
-    searchRadarNews({ topic: topic ?? undefined, page, pageSize: PAGE_SIZE })
-      .then((data) => {
-        if (!cancelled) setResponse({ key: requestKey, data, failed: false });
-      })
-      .catch((err) => {
-        console.error('Failed to load radar news:', err);
-        if (!cancelled) setResponse((prev) => ({ key: requestKey, data: prev?.data ?? null, failed: true }));
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [topic, page, requestKey]);
+  }, [topic, page, requestKey, retryDelaysMs]);
 
   const result = response?.data ?? null;
   const isLoading = response?.key !== requestKey;
@@ -370,60 +307,25 @@ export const TaxReformRadar: React.FC = () => {
         <Intro>
           <LiveBadge>Atualizado automaticamente</LiveBadge>
           <Lead>Acompanhe as principais atualizações da Reforma Tributária e do ecossistema fiscal brasileiro.</Lead>
-          <p>
-            Monitore mudanças na legislação, atualizações técnicas, Notas Técnicas e impactos relacionados ao
-            IBS, CBS, Imposto Seletivo e documentos fiscais eletrônicos.
-          </p>
         </Intro>
 
-        {stats && (
-          <Indicators aria-label="Indicadores do Radar">
-            <Indicator $glass>
-              <IndicatorLabel>Atualizações</IndicatorLabel>
-              <IndicatorValue>{stats.totalItems}</IndicatorValue>
-              <IndicatorHint>Publicações monitoradas</IndicatorHint>
-            </Indicator>
-            <Indicator $glass>
-              <IndicatorLabel>Categorias</IndicatorLabel>
-              <IndicatorValue>{stats.topicsTracked}</IndicatorValue>
-              <IndicatorHint>Temas acompanhados</IndicatorHint>
-            </Indicator>
-            <Indicator $glass>
-              <IndicatorLabel>Última atualização</IndicatorLabel>
-              <IndicatorValueSmall>{stats.lastCollectedAt ? formatDateTime(stats.lastCollectedAt) : '—'}</IndicatorValueSmall>
-              <IndicatorHint>Sincronização do radar</IndicatorHint>
-            </Indicator>
-            <Indicator $glass>
-              <IndicatorLabel>Fontes</IndicatorLabel>
-              <IndicatorValue>{stats.sources}</IndicatorValue>
-              <IndicatorHint>Portais e sites monitorados</IndicatorHint>
-            </Indicator>
-          </Indicators>
-        )}
-
         <Toolbar>
-          <TopicBar>
+          {/* All topics side by side in one row, like the Blog filters. */}
+          <TopicBar role="group" aria-label="Filtrar por tema">
             <TopicButton $active={topic === null} onClick={() => { setTopic(null); setPage(1); }} aria-pressed={topic === null}>
               Todos os temas
             </TopicButton>
+            {TOPIC_GROUPS.flatMap((group) => group.filters).map((filter) => (
+              <TopicButton
+                key={filter.label}
+                $active={isActive(filter)}
+                onClick={() => (filter.refinements && isActive(filter) && topic !== filter.value ? selectTopic(filter.value) : toggleTopic(filter.value))}
+                aria-pressed={isActive(filter)}
+              >
+                {filter.label}
+              </TopicButton>
+            ))}
           </TopicBar>
-          {TOPIC_GROUPS.map((group) => (
-            <FilterGroup key={group.title}>
-              <FilterGroupTitle id={`radar-group-${group.title}`}>{group.title}</FilterGroupTitle>
-              <TopicBar role="group" aria-labelledby={`radar-group-${group.title}`}>
-                {group.filters.map((filter) => (
-                  <TopicButton
-                    key={filter.label}
-                    $active={isActive(filter)}
-                    onClick={() => (filter.refinements && isActive(filter) && topic !== filter.value ? selectTopic(filter.value) : toggleTopic(filter.value))}
-                    aria-pressed={isActive(filter)}
-                  >
-                    {filter.label}
-                  </TopicButton>
-                ))}
-              </TopicBar>
-            </FilterGroup>
-          ))}
           {openFilter?.refinements && (
             <TopicBar role="group" aria-label={`Refinar ${openFilter.label}`}>
               <TopicButton $active={topic === openFilter.value} onClick={() => selectTopic(openFilter.value)} aria-pressed={topic === openFilter.value}>
@@ -446,9 +348,16 @@ export const TaxReformRadar: React.FC = () => {
         </Toolbar>
 
         {isLoading && !result ? (
-          <Status>Carregando notícias...</Status>
+          <Status aria-live="polite">
+            {waking
+              ? 'O servidor do Radar está acordando, isso pode levar até um minuto...'
+              : 'Carregando notícias...'}
+          </Status>
         ) : failed ? (
-          <Status role="alert">Não foi possível carregar as notícias agora. Tente novamente mais tarde.</Status>
+          <Status role="alert">
+            <p>As notícias não carregaram agora. O servidor pode estar fora do ar por alguns minutos.</p>
+            <RetryButton onClick={() => setReloads((n) => n + 1)}>Tentar de novo</RetryButton>
+          </Status>
         ) : items.length === 0 ? (
           <Status>{filtering ? 'Nenhuma notícia encontrada para esse filtro.' : 'Nenhuma notícia encontrada ainda.'}</Status>
         ) : (

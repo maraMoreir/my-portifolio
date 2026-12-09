@@ -150,7 +150,7 @@ export const NewsArticle: React.FC<{ id: string | undefined; items?: NewsItem[] 
     window.scrollTo({ top: 0 });
     if (!item) return;
     const previous = document.title;
-    document.title = `${item.title} | Novidades`;
+    document.title = `${item.title} | Blog`;
     return () => {
       document.title = previous;
     };
@@ -160,7 +160,7 @@ export const NewsArticle: React.FC<{ id: string | undefined; items?: NewsItem[] 
     <PageSection>
       <Container>
         <Article as="article" $glass>
-          <BackLink to={BACK}>← Voltar para Novidades</BackLink>
+          <BackLink to={BACK}>← Voltar para o Blog</BackLink>
           {item ? (
             <>
               <CategoryBadge>{item.category}</CategoryBadge>
@@ -202,7 +202,7 @@ export const NewsArticle: React.FC<{ id: string | undefined; items?: NewsItem[] 
               </Source>
             </>
           ) : (
-            <NotFound>Esta novidade não foi encontrada.</NotFound>
+            <NotFound>Este artigo não foi encontrado.</NotFound>
           )}
         </Article>
       </Container>

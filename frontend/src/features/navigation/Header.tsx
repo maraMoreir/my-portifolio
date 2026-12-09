@@ -12,7 +12,7 @@ interface NavLink {
 const NAV_LINKS: NavLink[] = [
   { label: "Sobre", href: "#hero" },
   { label: "Radar da Reforma", href: "#radar" },
-  { label: "Novidades", href: "#news" },
+  { label: "Blog", href: "#news" },
   { label: "Tecnologias", href: "#technologies" },
   { label: "Projetos", href: "#projects" },
   { label: "Contato", href: "#footer" },
@@ -31,16 +31,24 @@ const SECTION_IDS: Record<string, string> = {
   footer: "footer",
 };
 
-const HeaderWrapper = styled(motion.header)`
+// Transparent over the black hole at the top of the page; gets the dark
+// glass background as soon as the visitor scrolls.
+const HeaderWrapper = styled(motion.header)<{ $scrolled: boolean }>`
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1000;
-  background: rgba(5, 1, 15, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(123, 44, 255, 0.15);
+  background: ${({ $scrolled }) => ($scrolled ? 'rgba(5, 1, 15, 0.75)' : 'transparent')};
+  backdrop-filter: ${({ $scrolled }) => ($scrolled ? 'blur(16px)' : 'none')};
+  -webkit-backdrop-filter: ${({ $scrolled }) => ($scrolled ? 'blur(16px)' : 'none')};
+  border-bottom: 1px solid
+    ${({ $scrolled }) => ($scrolled ? 'rgba(123, 44, 255, 0.15)' : 'transparent')};
+  box-shadow: ${({ $scrolled }) => ($scrolled ? '0 8px 30px rgba(0, 0, 0, 0.35)' : 'none')};
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 `;
 
 const HeaderInner = styled.div`
@@ -50,40 +58,15 @@ const HeaderInner = styled.div`
   height: 64px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* No name on the left: the menu sits in the middle (hamburger on the right on small screens). */
+  justify-content: center;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    justify-content: flex-end;
+  }
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     padding: 0 ${({ theme }) => theme.spacing.md};
-  }
-`;
-
-const Logo = styled.a`
-  font-size: ${({ theme }) => theme.fontSizes.lg};
-  font-weight: 700;
-  background: linear-gradient(
-    135deg,
-    ${({ theme }) => theme.colors.text},
-    ${({ theme }) => theme.colors.glow}
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-decoration: none;
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary};
-    outline-offset: 4px;
-    border-radius: ${({ theme }) => theme.radius.sm};
-  }
-
-  @media (max-width: 480px) {
-    font-size: ${({ theme }) => theme.fontSizes.md};
-  }
-
-  @media (max-width: 360px) {
-    font-size: ${({ theme }) => theme.fontSizes.sm};
   }
 `;
 
@@ -121,7 +104,12 @@ const NavItem = styled.a<{ $active?: boolean }>`
     transform: translateX(-50%);
     width: ${({ $active }) => ($active ? "100%" : "0")};
     height: 2px;
-    background: ${({ theme }) => theme.colors.primary};
+    background: linear-gradient(
+      90deg,
+      ${({ theme }) => theme.colors.primary},
+      ${({ theme }) => theme.colors.secondary}
+    );
+    box-shadow: 0 0 10px rgba(123, 44, 255, 0.8);
     border-radius: 1px;
     transition: width ${({ theme }) => theme.transition.fast};
   }
@@ -221,6 +209,10 @@ const MobileNavItem = styled.a<{ $active?: boolean }>`
   color: ${({ $active, theme }) =>
     $active ? theme.colors.glow : theme.colors.textSecondary};
   text-decoration: none;
+  /* At least 48px tall: easy to hit with a thumb. */
+  display: flex;
+  align-items: center;
+  min-height: 48px;
   padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
   border-radius: ${({ theme }) => theme.radius.sm};
   transition:
@@ -243,21 +235,17 @@ const MobileNavItem = styled.a<{ $active?: boolean }>`
 export const Header: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>("hero");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const handleNavClick = useSectionNav();
   const { pathname } = useLocation();
-  // On an article page (/novidades/:id) the menu marks Novidades.
+  // On an article page (/novidades/:id) the menu marks Blog.
   const currentSection = pathname.startsWith("/novidades/") ? "news" : activeSection;
 
   useEffect(() => {
     const sectionMap = new Map<Element, string>();
 
-    Object.entries(SECTION_IDS).forEach(([sectionId, navId]) => {
-      const el = document.getElementById(sectionId);
-      if (el) sectionMap.set(el, navId);
-    });
-
-    observerRef.current = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((e) => e.isIntersecting)
@@ -269,12 +257,59 @@ export const Header: React.FC = () => {
       },
       { threshold: 0.3, rootMargin: "-64px 0px 0px 0px" },
     );
+    observerRef.current = observer;
 
-    sectionMap.forEach((_, el) => observerRef.current?.observe(el));
+    // Observes every section on the page, including ones that load later
+    // (the Radar is loaded on demand), and ones that replace a placeholder.
+    const observeSections = () => {
+      Object.entries(SECTION_IDS).forEach(([sectionId, navId]) => {
+        const el = document.getElementById(sectionId);
+        if (el && !sectionMap.has(el)) {
+          sectionMap.set(el, navId);
+          observer.observe(el);
+        }
+      });
+    };
+    observeSections();
 
-    return () => observerRef.current?.disconnect();
+    const main = document.getElementById("main-content");
+    const mutations = main ? new MutationObserver(observeSections) : null;
+    if (main) mutations?.observe(main, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      mutations?.disconnect();
+    };
     // Re-observes when the route changes, since the sections mount again.
   }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Closes the mobile menu on a tap/click outside it or on Escape.
+  const headerRef = useRef<HTMLElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (headerRef.current?.contains(target) || mobileMenuRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   // Close mobile menu on resize to desktop
   useEffect(() => {
@@ -288,19 +323,14 @@ export const Header: React.FC = () => {
   return (
     <>
       <HeaderWrapper
+        ref={headerRef}
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
         role="banner"
+        $scrolled={scrolled || menuOpen || pathname !== "/"}
       >
         <HeaderInner>
-          <Logo
-            href="#hero"
-            aria-label="Ir para o início"
-            onClick={(e) => handleNavClick(e, "#hero")}
-          >
-            Silmara M.
-          </Logo>
 
           <Nav aria-label="Navegação principal">
             {NAV_LINKS.map((link) => {
@@ -335,6 +365,7 @@ export const Header: React.FC = () => {
       <AnimatePresence>
         {menuOpen && (
           <MobileMenu
+            ref={mobileMenuRef}
             id="mobile-menu"
             role="navigation"
             aria-label="Menu mobile"

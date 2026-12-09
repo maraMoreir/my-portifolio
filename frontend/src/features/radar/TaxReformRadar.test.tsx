@@ -50,10 +50,13 @@ const pageOf = (items: RadarNews[], page = 1, totalPages = 1, totalItems = items
   totalPages,
 });
 
+const NO_RETRIES: number[] = [];
+
+// No retry waits in tests.
 const renderRadar = () =>
   render(
     <ThemeProvider theme={theme}>
-      <TaxReformRadar />
+      <TaxReformRadar retryDelaysMs={NO_RETRIES} />
     </ThemeProvider>,
   );
 
@@ -87,7 +90,8 @@ describe('TaxReformRadar', () => {
 
     renderRadar();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar as notícias');
+    expect(await screen.findByRole('alert')).toHaveTextContent('As notícias não carregaram agora');
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
   });
 
   it('pages through the history', async () => {
@@ -127,13 +131,10 @@ describe('TaxReformRadar — header and filters', () => {
     mockedSearch.mockResolvedValue(pageOf([news('1', 'BP-e muda')]));
   });
 
-  it('shows the real indicators from the API', async () => {
+  it('shows no indicator strip (Silmara removed it)', async () => {
     renderRadar();
-    const indicators = await screen.findByLabelText('Indicadores do Radar');
-    expect(indicators).toHaveTextContent('120');
-    expect(indicators).toHaveTextContent('Publicações monitoradas');
-    expect(indicators).toHaveTextContent('18');
-    expect(indicators).toHaveTextContent('25');
+    await screen.findByText('BP-e muda');
+    expect(screen.queryByLabelText('Indicadores do Radar')).not.toBeInTheDocument();
   });
 
   it('BP-e filters all its modalities and can be refined', async () => {

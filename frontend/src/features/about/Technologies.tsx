@@ -9,24 +9,11 @@ import { TECH_CATEGORIES } from './technologiesData';
 const TechContainer = styled(Section)``;
 
 const CategoryCard = styled(Card)<{ $featured?: boolean }>`
-  ${({ $featured, theme }) =>
+  ${({ $featured }) =>
     $featured &&
     `
     grid-column: 1 / -1;
-    border: 1px solid ${theme.colors.primary};
-    box-shadow: 0 0 24px rgba(123, 44, 255, 0.25);
   `}
-`;
-
-const FocusBadge = styled.span`
-  margin-left: ${({ theme }) => theme.spacing.sm};
-  padding: 2px ${({ theme }) => theme.spacing.sm};
-  border-radius: 999px;
-  background: ${({ theme }) => theme.colors.primary};
-  color: #fff;
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: 600;
-  vertical-align: middle;
 `;
 
 const CategoryTitle = styled.h3`
@@ -59,7 +46,6 @@ export const Technologies: React.FC = () => {
               >
                 <CategoryTitle>
                   {tech.category}
-                  {tech.featured && <FocusBadge>Foco principal · .NET</FocusBadge>}
                 </CategoryTitle>
                 <TechList>
                   {tech.techs.map((item, i) => (
