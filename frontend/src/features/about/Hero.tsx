@@ -89,6 +89,11 @@ const Description = styled(motion.p)`
   margin-bottom: ${({ theme }) => theme.spacing.lg};
   text-shadow: 0 1px 12px rgba(5, 1, 15, 0.9);
 
+  /* No trailing space under the last paragraph, so the areas center on the text itself. */
+  &:last-child {
+    margin-bottom: 0;
+  }
+
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     font-size: ${({ theme }) => theme.fontSizes.md};
   }
@@ -183,13 +188,14 @@ export const Hero: React.FC = () => {
     <HeroContainer id="hero" aria-label="Sobre">
       <BlackHole />
       <Container>
-        {/* Name and role span the full width, so the role fits on one line. */}
-        <HeroHeading>
-          <Name {...fadeUp(0)}>Silmara Moreira</Name>
-          <Role {...fadeUp(0.05)}>.NET - Integrações SAP &amp; Soluções Fiscais</Role>
-        </HeroHeading>
+        {/* The areas sit beside the whole left block (name, role and text),
+            centered on it. */}
         <AboutLayout>
           <HeroContent>
+            <HeroHeading>
+              <Name {...fadeUp(0)}>Silmara Moreira</Name>
+              <Role {...fadeUp(0.05)}>.NET - Integrações SAP &amp; Soluções Fiscais</Role>
+            </HeroHeading>
             <Description {...fadeUp(0.1)}>
               Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Minha atuação une arquitetura resiliente, modernização de sistemas legados e profundo domínio do ecossistema SAP e de documentos fiscais eletrônicos.
             </Description>
