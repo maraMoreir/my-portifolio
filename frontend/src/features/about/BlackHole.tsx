@@ -1,6 +1,5 @@
 import React from 'react';
 import styled from 'styled-components';
-import { usePrefersReducedMotion } from '../../shared/hooks/usePrefersReducedMotion';
 
 // Black hole video from the 2023 portfolio. The files are already turned
 // upside down (disk on top) and scaled down from the original 4K.
@@ -27,10 +26,8 @@ const Video = styled.video`
 const POSTER = '/media/black-hole-poster.jpg';
 
 export const BlackHole: React.FC = () => {
-  const reducedMotion = usePrefersReducedMotion();
-
-  if (reducedMotion) return <Video as="img" src={POSTER} alt="" aria-hidden="true" />;
-
+  // Plays even with "reduce motion" on: it's a slow ambient loop with no
+  // flashes, and many Windows PCs have that setting on by default.
   return (
     <Video autoPlay muted loop playsInline preload="auto" poster={POSTER} aria-hidden="true">
       <source src="/media/black-hole.webm" type="video/webm" />

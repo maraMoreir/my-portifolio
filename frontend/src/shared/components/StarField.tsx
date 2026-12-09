@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import styled from 'styled-components';
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 // Starry background from the 2023 portfolio (a slowly turning sphere of
 // points), redrawn with a plain 2D canvas so the site doesn't ship three.js.
@@ -33,7 +32,6 @@ const randomPointInSphere = (radius: number): Star => {
 
 export const StarField: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -105,7 +103,7 @@ export const StarField: React.FC = () => {
     };
 
     const start = () => {
-      if (reducedMotion || frame) return;
+      if (frame) return;
       lastTime = 0;
       frame = requestAnimationFrame(tick);
     };
@@ -132,7 +130,7 @@ export const StarField: React.FC = () => {
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [reducedMotion]);
+  }, []);
 
   return <Canvas ref={canvasRef} aria-hidden="true" />;
 };
