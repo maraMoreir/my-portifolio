@@ -74,7 +74,7 @@ const projects: Project[] = [
     icon: "🤖",
     name: "Inteligência Artificial e MCP",
     description:
-      "Agentes de IA integrados a ferramentas e APIs via Model Context Protocol (MCP), como o Career Agent: três servidores MCP em Python que buscam vagas, calculam a compatibilidade com o perfil e preparam a candidatura, sempre com aprovação humana.",
+      "Agentes de IA integrados a ferramentas e APIs via Model Context Protocol (MCP). Career Agent: agente de carreira integrado ao Claude Desktop via MCP, que busca vagas, calcula a compatibilidade com o perfil e prepara a candidatura, sempre com aprovação humana.",
     link: { href: "https://github.com/maraMoreir/career-agent", label: "Ver o Career Agent no GitHub", external: true },
   },
 ];
