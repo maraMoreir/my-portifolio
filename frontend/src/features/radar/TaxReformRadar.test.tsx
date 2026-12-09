@@ -127,13 +127,10 @@ describe('TaxReformRadar — header and filters', () => {
     mockedSearch.mockResolvedValue(pageOf([news('1', 'BP-e muda')]));
   });
 
-  it('shows the real indicators from the API', async () => {
+  it('shows no indicator strip (Silmara removed it)', async () => {
     renderRadar();
-    const indicators = await screen.findByLabelText('Indicadores do Radar');
-    expect(indicators).toHaveTextContent('120');
-    expect(indicators).toHaveTextContent('Publicações monitoradas');
-    expect(indicators).toHaveTextContent('18');
-    expect(indicators).toHaveTextContent('25');
+    await screen.findByText('BP-e muda');
+    expect(screen.queryByLabelText('Indicadores do Radar')).not.toBeInTheDocument();
   });
 
   it('BP-e filters all its modalities and can be refined', async () => {

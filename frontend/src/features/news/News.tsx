@@ -8,52 +8,14 @@ import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
 import { pageList } from '../../shared/utils/pageList';
 import { useMediaQuery } from '../../shared/hooks/useMediaQuery';
-import { LAST_REVIEWED_AT, NEWS_ITEMS, type Category, type NewsItem } from './newsData';
-import { MOBILE_PAGE_SIZE, PAGE_SIZE, categoriesWithItems, filterNews, newsArticlePath, newsStats, topicsOf } from './newsUtils';
+import { Intro, LiveBadge, Lead } from '../../shared/components/SectionIntro';
+import { NEWS_ITEMS, type Category, type NewsItem } from './newsData';
+import { MOBILE_PAGE_SIZE, PAGE_SIZE, categoriesWithItems, filterNews, newsArticlePath, topicsOf } from './newsUtils';
 
 const NewsSection = styled(Section)`
   min-height: auto;
 `;
 
-
-const Indicators = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: ${({ theme }) => theme.spacing.md};
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
-
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-`;
-
-const Indicator = styled(Card)`
-  text-align: center;
-  padding: ${({ theme }) => theme.spacing.md};
-`;
-
-const IndicatorLabel = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
-
-const IndicatorValue = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xl};
-  font-weight: 700;
-  color: ${({ theme }) => theme.colors.text};
-  margin: ${({ theme }) => theme.spacing.xs} 0;
-`;
-
-const IndicatorValueSmall = styled(IndicatorValue)`
-  font-size: ${({ theme }) => theme.fontSizes.md};
-`;
-
-const IndicatorHint = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
 
 const Toolbar = styled.div`
   display: flex;
@@ -165,6 +127,14 @@ const Summary = styled.div`
   font-size: ${({ theme }) => theme.fontSizes.sm};
   color: ${({ theme }) => theme.colors.text};
   line-height: 1.6;
+
+  /* Short summary on the card (3 lines); the full text is on the article page. */
+  p {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 
   p + p {
     margin-top: ${({ theme }) => theme.spacing.sm};
@@ -292,7 +262,6 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
   // Keeps the page valid if the list gets shorter (e.g. a different items prop).
   const page = Math.min(requestedPage, Math.max(1, totalPages));
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
-  const stats = newsStats(all);
   const filtering = Boolean(category || topic);
 
   const selectCategory = (value: Category | null) => {
@@ -315,29 +284,11 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
     <NewsSection id="news" ref={sectionRef}>
       <Container>
         <SectionTitle>Blog</SectionTitle>
-
-        <Indicators aria-label="Indicadores do Blog">
-          <Indicator $glass>
-            <IndicatorLabel>Artigos</IndicatorLabel>
-            <IndicatorValue>{stats.total}</IndicatorValue>
-            <IndicatorHint>Resumos publicados</IndicatorHint>
-          </Indicator>
-          <Indicator $glass>
-            <IndicatorLabel>Tecnologias</IndicatorLabel>
-            <IndicatorValue>{stats.technologies}</IndicatorValue>
-            <IndicatorHint>Temas acompanhados</IndicatorHint>
-          </Indicator>
-          <Indicator $glass>
-            <IndicatorLabel>Última revisão</IndicatorLabel>
-            <IndicatorValueSmall>{formatDate(LAST_REVIEWED_AT)}</IndicatorValueSmall>
-            <IndicatorHint>Fontes conferidas</IndicatorHint>
-          </Indicator>
-          <Indicator $glass>
-            <IndicatorLabel>Fontes</IndicatorLabel>
-            <IndicatorValue>{stats.sources}</IndicatorValue>
-            <IndicatorHint>Sites oficiais</IndicatorHint>
-          </Indicator>
-        </Indicators>
+        <Intro>
+          <LiveBadge>Atualizado automaticamente</LiveBadge>
+          <Lead>Acompanhe as novidades sobre as tecnologias.</Lead>
+          <p>Os textos são gerados por IA a partir das fontes oficiais, indicadas em cada artigo.</p>
+        </Intro>
 
         <Toolbar>
           <FilterBar role="group" aria-label="Filtrar por categoria">

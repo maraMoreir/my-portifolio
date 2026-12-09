@@ -209,6 +209,10 @@ const MobileNavItem = styled.a<{ $active?: boolean }>`
   color: ${({ $active, theme }) =>
     $active ? theme.colors.glow : theme.colors.textSecondary};
   text-decoration: none;
+  /* At least 48px tall: easy to hit with a thumb. */
+  display: flex;
+  align-items: center;
+  min-height: 48px;
   padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
   border-radius: ${({ theme }) => theme.radius.sm};
   transition:
@@ -241,12 +245,7 @@ export const Header: React.FC = () => {
   useEffect(() => {
     const sectionMap = new Map<Element, string>();
 
-    Object.entries(SECTION_IDS).forEach(([sectionId, navId]) => {
-      const el = document.getElementById(sectionId);
-      if (el) sectionMap.set(el, navId);
-    });
-
-    observerRef.current = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((e) => e.isIntersecting)
@@ -258,10 +257,29 @@ export const Header: React.FC = () => {
       },
       { threshold: 0.3, rootMargin: "-64px 0px 0px 0px" },
     );
+    observerRef.current = observer;
 
-    sectionMap.forEach((_, el) => observerRef.current?.observe(el));
+    // Observes every section on the page, including ones that load later
+    // (the Radar is loaded on demand), and ones that replace a placeholder.
+    const observeSections = () => {
+      Object.entries(SECTION_IDS).forEach(([sectionId, navId]) => {
+        const el = document.getElementById(sectionId);
+        if (el && !sectionMap.has(el)) {
+          sectionMap.set(el, navId);
+          observer.observe(el);
+        }
+      });
+    };
+    observeSections();
 
-    return () => observerRef.current?.disconnect();
+    const main = document.getElementById("main-content");
+    const mutations = main ? new MutationObserver(observeSections) : null;
+    if (main) mutations?.observe(main, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      mutations?.disconnect();
+    };
     // Re-observes when the route changes, since the sections mount again.
   }, [pathname]);
 
@@ -271,6 +289,27 @@ export const Header: React.FC = () => {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Closes the mobile menu on a tap/click outside it or on Escape.
+  const headerRef = useRef<HTMLElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (headerRef.current?.contains(target) || mobileMenuRef.current?.contains(target)) return;
+      setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   // Close mobile menu on resize to desktop
   useEffect(() => {
@@ -284,6 +323,7 @@ export const Header: React.FC = () => {
   return (
     <>
       <HeaderWrapper
+        ref={headerRef}
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
@@ -325,6 +365,7 @@ export const Header: React.FC = () => {
       <AnimatePresence>
         {menuOpen && (
           <MobileMenu
+            ref={mobileMenuRef}
             id="mobile-menu"
             role="navigation"
             aria-label="Menu mobile"

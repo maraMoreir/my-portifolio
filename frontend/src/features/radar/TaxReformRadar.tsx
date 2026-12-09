@@ -6,89 +6,13 @@ import { SectionTitle } from '../../shared/components/SectionTitle';
 import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
 import { env } from '../../config/env';
-import { getRadarStats, searchRadarNews, type RadarPage, type RadarStats } from '../../services/radarService';
-import { PAGE_SIZE, TOPIC_GROUPS, formatDateTime, pageList, type TopicFilter } from './radarUtils';
+import { searchRadarNews, type RadarPage } from '../../services/radarService';
+import { Intro, LiveBadge, Lead } from '../../shared/components/SectionIntro';
+import { PAGE_SIZE, TOPIC_GROUPS, pageList, type TopicFilter } from './radarUtils';
 import { impactLevel, isNewTechnicalNote, isOfficialSource, newsAgency, newsImpacts, newsType } from './radarInsights';
 
 const RadarSection = styled(Section)`
   min-height: auto;
-`;
-
-const Intro = styled.div`
-  text-align: center;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  max-width: 760px;
-  margin: -${({ theme }) => theme.spacing.md} auto ${({ theme }) => theme.spacing.xl};
-  line-height: 1.6;
-
-  p + p {
-    margin-top: ${({ theme }) => theme.spacing.sm};
-  }
-`;
-
-const LiveBadge = styled.span`
-  display: inline-flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xs};
-  margin-bottom: ${({ theme }) => theme.spacing.md};
-  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
-  border-radius: 999px;
-  border: 1px solid rgba(46, 204, 113, 0.5);
-  color: #2ecc71;
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  font-weight: 600;
-
-  &::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #2ecc71;
-  }
-`;
-
-const Lead = styled.p`
-  color: ${({ theme }) => theme.colors.text};
-  font-weight: 600;
-`;
-
-const Indicators = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: ${({ theme }) => theme.spacing.md};
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
-
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-`;
-
-const Indicator = styled(Card)`
-  text-align: center;
-  padding: ${({ theme }) => theme.spacing.md};
-`;
-
-const IndicatorLabel = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
-
-const IndicatorValue = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xl};
-  font-weight: 700;
-  color: ${({ theme }) => theme.colors.text};
-  margin: ${({ theme }) => theme.spacing.xs} 0;
-`;
-
-const IndicatorValueSmall = styled(IndicatorValue)`
-  font-size: ${({ theme }) => theme.fontSizes.md};
-`;
-
-const IndicatorHint = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
 const CardHeader = styled.div`
@@ -281,21 +205,7 @@ export const TaxReformRadar: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const isFirstLoad = useRef(true);
 
-  const [stats, setStats] = useState<RadarStats | null>(null);
   const requestKey = JSON.stringify([topic, page]);
-
-  useEffect(() => {
-    if (!env.hasApi) return;
-    let cancelled = false;
-    getRadarStats()
-      .then((data) => {
-        if (!cancelled) setStats(data);
-      })
-      .catch((err) => console.error('Failed to load radar stats:', err));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     if (!env.hasApi) return;
@@ -357,31 +267,6 @@ export const TaxReformRadar: React.FC = () => {
           <LiveBadge>Atualizado automaticamente</LiveBadge>
           <Lead>Acompanhe as principais atualizações da Reforma Tributária e do ecossistema fiscal brasileiro.</Lead>
         </Intro>
-
-        {stats && (
-          <Indicators aria-label="Indicadores do Radar">
-            <Indicator $glass>
-              <IndicatorLabel>Atualizações</IndicatorLabel>
-              <IndicatorValue>{stats.totalItems}</IndicatorValue>
-              <IndicatorHint>Publicações monitoradas</IndicatorHint>
-            </Indicator>
-            <Indicator $glass>
-              <IndicatorLabel>Categorias</IndicatorLabel>
-              <IndicatorValue>{stats.topicsTracked}</IndicatorValue>
-              <IndicatorHint>Temas acompanhados</IndicatorHint>
-            </Indicator>
-            <Indicator $glass>
-              <IndicatorLabel>Última atualização</IndicatorLabel>
-              <IndicatorValueSmall>{stats.lastCollectedAt ? formatDateTime(stats.lastCollectedAt) : '—'}</IndicatorValueSmall>
-              <IndicatorHint>Sincronização do radar</IndicatorHint>
-            </Indicator>
-            <Indicator $glass>
-              <IndicatorLabel>Fontes</IndicatorLabel>
-              <IndicatorValue>{stats.sources}</IndicatorValue>
-              <IndicatorHint>Portais e sites monitorados</IndicatorHint>
-            </Indicator>
-          </Indicators>
-        )}
 
         <Toolbar>
           {/* All topics side by side in one row, like the Blog filters. */}

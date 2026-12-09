@@ -152,7 +152,7 @@ describe('News', () => {
 
   it('uses the real items by default', () => {
     renderNews();
-    expect(screen.getByText(String(NEWS_ITEMS.length))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp(`^${NEWS_ITEMS.length} artigos`))).toBeInTheDocument();
   });
 });
 
