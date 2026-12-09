@@ -119,6 +119,11 @@ const InterestCard = styled(motion.li)`
     box-shadow: ${({ theme }) => theme.shadows.glowStrong};
   }
 
+  /* An odd last card spans both columns instead of sitting alone. */
+  &:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   /* On phones: two per row, planet above the title. */
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     flex-direction: column;
@@ -144,12 +149,12 @@ const interests = [
   { icon: Network, title: "Integração de Sistemas" },
   { icon: MessagesSquare, title: "Mensageria" },
   { icon: Layers, title: "Arquitetura Backend" },
-  { icon: FileText, title: "Sistemas Fiscais Eletrônicos" },
+  { icon: CloudUpload, title: "Cloud e Deploy Contínuo" },
   { icon: Activity, title: "Observabilidade" },
   { icon: Gauge, title: "Performance e Segurança" },
   { icon: FlaskConical, title: "Testes Automatizados" },
   { icon: KeyRound, title: "Autenticação e Autorização" },
-  { icon: CloudUpload, title: "Cloud e Deploy Contínuo" },
+  { icon: FileText, title: "Sistemas Fiscais Eletrônicos" },
 ];
 
 const fadeUp = (delay: number) => ({
