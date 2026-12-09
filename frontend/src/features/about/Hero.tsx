@@ -199,7 +199,7 @@ export const Hero: React.FC = () => {
       <Container>
         <HeroHeading>
           <Name {...fadeUp(0)}>Silmara Moreira</Name>
-          <Role {...fadeUp(0.05)}>.NET - Integrações SAP &amp; Soluções Fiscais</Role>
+          <Role {...fadeUp(0.05)}>.NET | ASP.NET Core - Integrações SAP &amp; Soluções Fiscais</Role>
         </HeroHeading>
         {/* The bio card and the areas grid share one row, so both get the same height. */}
         <AboutLayout>
