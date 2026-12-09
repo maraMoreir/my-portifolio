@@ -29,11 +29,28 @@ const HeroContainer = styled(Section)`
   overflow: hidden;
 `;
 
-const HeroContent = styled.div`
+// Two columns on desktop: her text on the left, the areas on the right.
+// Stacked (text first) on tablets and phones.
+const AboutLayout = styled.div`
   position: relative;
   z-index: 1;
-  margin: 0 auto;
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: ${({ theme }) => theme.spacing.xl};
+  align-items: center;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    grid-template-columns: 1fr;
+    gap: ${({ theme }) => theme.spacing.lg};
+  }
+`;
+
+const HeroContent = styled.div`
+  text-align: left;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    text-align: center;
+  }
 `;
 
 // No visible title on the hero (Silmara asked for only the paragraphs); the
@@ -63,24 +80,13 @@ const Description = styled(motion.p)`
   }
 `;
 
-// A thin, soft line between the text and the interest areas.
-const Horizon = styled(motion.div)`
-  position: relative;
-  z-index: 1;
-  height: 1px;
-  max-width: 900px;
-  margin: ${({ theme }) => theme.spacing.xl} auto;
-  background: linear-gradient(90deg, transparent, rgba(179, 136, 255, 0.5), transparent);
-  transform-origin: center;
-`;
-
 const InterestsGrid = styled.ul`
   position: relative;
   z-index: 1;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: ${({ theme }) => theme.spacing.md};
+  grid-template-columns: 1fr;
+  gap: ${({ theme }) => theme.spacing.sm};
 
   @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     grid-template-columns: repeat(2, 1fr);
@@ -95,7 +101,7 @@ const InterestCard = styled(motion.li)`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.md};
-  padding: ${({ theme }) => theme.spacing.md};
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
   /* Glass: the menu's dark tone, translucent, with a light sheen on top so
      the stars and nebulas show softly through. */
   background:
@@ -161,41 +167,36 @@ export const Hero: React.FC = () => {
     <HeroContainer id="hero" aria-label="Sobre">
       <BlackHole />
       <Container>
-        <HeroContent>
-          <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
-          <Description {...fadeUp(0.1)}>
-            Olá me chamo Silmara. Sou formada em Análise e Desenvolvimento de Sistemas e atualmente curso MBA em Engenharia de Software com IA. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, unindo qualidade de código, boas práticas de engenharia e visão de negócio.
-          </Description>
-          <Description {...fadeUp(0.2)}>
-            Tenho experiência em APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Também trabalho com o ecossistema SAP e soluções voltadas ao processamento de documentos fiscais eletrônicos.
-          </Description>
-          <Description {...fadeUp(0.3)}>
-            Busco desenvolver sistemas bem estruturados, confiáveis e manuteníveis, aplicando princípios de arquitetura de software para construir soluções que acompanhem a evolução e as necessidades do negócio.
-          </Description>
-        </HeroContent>
+        <AboutLayout>
+          <HeroContent>
+            <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
+            <Description {...fadeUp(0.1)}>
+              Olá me chamo Silmara. Sou formada em Análise e Desenvolvimento de Sistemas e atualmente curso MBA em Engenharia de Software com IA. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, unindo qualidade de código, boas práticas de engenharia e visão de negócio.
+            </Description>
+            <Description {...fadeUp(0.2)}>
+              Tenho experiência em APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Também trabalho com o ecossistema SAP e soluções voltadas ao processamento de documentos fiscais eletrônicos.
+            </Description>
+            <Description {...fadeUp(0.3)}>
+              Busco desenvolver sistemas bem estruturados, confiáveis e manuteníveis, aplicando princípios de arquitetura de software para construir soluções que acompanhem a evolução e as necessidades do negócio.
+            </Description>
+          </HeroContent>
 
-        <Horizon
-          initial={{ scaleX: 0, opacity: 0 }}
-          whileInView={{ scaleX: 1, opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, delay: 0.4 }}
-        />
-
-        <InterestsGrid>
-          {interests.map((interest, index) => (
-            <InterestCard
-              key={interest.title}
-              initial={{ opacity: 0, y: 24, scale: 0.96 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              whileHover={{ y: -4 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.05 * index }}
-            >
-              <IconTile icon={interest.icon} size={44} />
-              <InterestTitle>{interest.title}</InterestTitle>
-            </InterestCard>
-          ))}
-        </InterestsGrid>
+          <InterestsGrid>
+            {interests.map((interest, index) => (
+              <InterestCard
+                key={interest.title}
+                initial={{ opacity: 0, x: 24 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                whileHover={{ x: -4 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.05 * index }}
+              >
+                <IconTile icon={interest.icon} size={36} />
+                <InterestTitle>{interest.title}</InterestTitle>
+              </InterestCard>
+            ))}
+          </InterestsGrid>
+        </AboutLayout>
       </Container>
     </HeroContainer>
   );
