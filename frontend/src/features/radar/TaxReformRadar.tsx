@@ -91,20 +91,6 @@ const IndicatorHint = styled.p`
   color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
-const FilterGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing.xs};
-`;
-
-const FilterGroupTitle = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
-
 const CardHeader = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -370,10 +356,6 @@ export const TaxReformRadar: React.FC = () => {
         <Intro>
           <LiveBadge>Atualizado automaticamente</LiveBadge>
           <Lead>Acompanhe as principais atualizações da Reforma Tributária e do ecossistema fiscal brasileiro.</Lead>
-          <p>
-            Monitore mudanças na legislação, atualizações técnicas, Notas Técnicas e impactos relacionados ao
-            IBS, CBS, Imposto Seletivo e documentos fiscais eletrônicos.
-          </p>
         </Intro>
 
         {stats && (
@@ -402,28 +384,22 @@ export const TaxReformRadar: React.FC = () => {
         )}
 
         <Toolbar>
-          <TopicBar>
+          {/* All topics side by side in one row, like the Blog filters. */}
+          <TopicBar role="group" aria-label="Filtrar por tema">
             <TopicButton $active={topic === null} onClick={() => { setTopic(null); setPage(1); }} aria-pressed={topic === null}>
               Todos os temas
             </TopicButton>
+            {TOPIC_GROUPS.flatMap((group) => group.filters).map((filter) => (
+              <TopicButton
+                key={filter.label}
+                $active={isActive(filter)}
+                onClick={() => (filter.refinements && isActive(filter) && topic !== filter.value ? selectTopic(filter.value) : toggleTopic(filter.value))}
+                aria-pressed={isActive(filter)}
+              >
+                {filter.label}
+              </TopicButton>
+            ))}
           </TopicBar>
-          {TOPIC_GROUPS.map((group) => (
-            <FilterGroup key={group.title}>
-              <FilterGroupTitle id={`radar-group-${group.title}`}>{group.title}</FilterGroupTitle>
-              <TopicBar role="group" aria-labelledby={`radar-group-${group.title}`}>
-                {group.filters.map((filter) => (
-                  <TopicButton
-                    key={filter.label}
-                    $active={isActive(filter)}
-                    onClick={() => (filter.refinements && isActive(filter) && topic !== filter.value ? selectTopic(filter.value) : toggleTopic(filter.value))}
-                    aria-pressed={isActive(filter)}
-                  >
-                    {filter.label}
-                  </TopicButton>
-                ))}
-              </TopicBar>
-            </FilterGroup>
-          ))}
           {openFilter?.refinements && (
             <TopicBar role="group" aria-label={`Refinar ${openFilter.label}`}>
               <TopicButton $active={topic === openFilter.value} onClick={() => selectTopic(openFilter.value)} aria-pressed={topic === openFilter.value}>
