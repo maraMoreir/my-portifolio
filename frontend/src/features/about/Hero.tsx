@@ -172,10 +172,10 @@ export const Hero: React.FC = () => {
           <HeroContent>
             <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
             <Description {...fadeUp(0.1)}>
-              Olá me chamo Silmara. Sou formada em Análise e Desenvolvimento de Sistemas e atualmente curso MBA em Engenharia de Software com IA. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, unindo qualidade de código, boas práticas de engenharia e visão de negócio.
+              Olá, me chamo Silmara! Trabalho com desenvolvimento de software focado em resolver problemas complexos de negócio - especialmente na construção de APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados.
             </Description>
             <Description {...fadeUp(0.2)}>
-              Tenho experiência em APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Também trabalho com o ecossistema SAP e soluções fiscais.
+              Grande parte da minha experiência envolve o ecossistema SAP e soluções fiscais, áreas onde confiabilidade, arquitetura bem desenhada e atenção às regras de negócio fazem toda a diferença. Sou formada em Análise e Desenvolvimento de Sistemas e atualmente estou cursando MBA em Engenharia de Software com IA.
             </Description>
           </HeroContent>
 
