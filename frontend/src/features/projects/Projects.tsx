@@ -58,7 +58,7 @@ const projects: Project[] = [
   },
   {
     icon: Network,
-    name: "RetailFlow — PDV Offline-First Multi-ERP Multi-tenant",
+    name: "PDV Offline-First Multi-ERP Multi-tenant",
     description:
       "PDV para varejo multi-ERP em .NET que continua vendendo sem internet, com mensageria RabbitMQ e Outbox/Inbox, NFC-e emitida na loja, NF-e na nuvem e integração com diferentes ERPs.",
     link: { href: "https://github.com/maraMoreir/retail-flow", label: "Ver o RetailFlow no GitHub", external: true },
