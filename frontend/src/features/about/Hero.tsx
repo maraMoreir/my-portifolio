@@ -35,7 +35,7 @@ const AboutLayout = styled.div`
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: ${({ theme }) => theme.spacing.xl};
   align-items: stretch;
 
@@ -52,7 +52,7 @@ const HeroContent = styled(motion.div)`
   justify-content: center;
   gap: ${({ theme }) => theme.spacing.sm};
   text-align: left;
-  padding: ${({ theme }) => theme.spacing.lg};
+  padding: ${({ theme }) => theme.spacing.md} ${({ theme }) => theme.spacing.lg};
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01) 40%),
     rgba(5, 1, 15, 0.45);
@@ -99,9 +99,9 @@ const HeroHeading = styled.div`
 
 // Bio text inside the glass card, a bit smaller than before.
 const Description = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.md};
+  font-size: ${({ theme }) => theme.fontSizes.sm};
   color: rgba(236, 232, 245, 0.88);
-  line-height: 1.65;
+  line-height: 1.55;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     font-size: ${({ theme }) => theme.fontSizes.sm};
