@@ -102,10 +102,17 @@ const InterestCard = styled(motion.li)`
   align-items: center;
   gap: ${({ theme }) => theme.spacing.md};
   padding: ${({ theme }) => theme.spacing.md};
-  background: rgba(5, 1, 15, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(123, 44, 255, 0.2);
+  /* Glass: the menu's dark tone, translucent, with a light sheen on top so
+     the stars and nebulas show softly through. */
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01) 40%),
+    rgba(5, 1, 15, 0.45);
+  backdrop-filter: blur(3px) saturate(140%);
+  -webkit-backdrop-filter: blur(3px) saturate(140%);
+  border: 1px solid rgba(179, 136, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.35);
   border-radius: ${({ theme }) => theme.radius.md};
   transition:
     border-color 0.3s ease,
