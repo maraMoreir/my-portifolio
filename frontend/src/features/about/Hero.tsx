@@ -122,6 +122,7 @@ const InterestCard = styled(motion.li)`
   /* An odd last card spans both columns instead of sitting alone. */
   &:last-child:nth-child(odd) {
     grid-column: 1 / -1;
+    justify-content: center;
   }
 
   /* On phones: two per row, planet above the title. */
