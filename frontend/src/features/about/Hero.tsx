@@ -21,7 +21,7 @@ import {
 const HeroContainer = styled(Section)`
   min-height: auto;
   /* Room for the black hole that hangs from the top of the page. */
-  padding-top: clamp(150px, 15vw, 220px);
+  padding-top: clamp(110px, 11vw, 160px);
   scroll-margin-top: 64px;
   display: flex;
   align-items: flex-start;
@@ -64,7 +64,21 @@ const Role = styled(motion.p)`
   font-size: ${({ theme }) => theme.fontSizes.lg};
   font-weight: 600;
   color: ${({ theme }) => theme.colors.glow};
+
+  /* One line on desktop; it may wrap only on narrow screens. */
+  @media (min-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    white-space: nowrap;
+  }
+`;
+
+const HeroHeading = styled.div`
+  position: relative;
+  z-index: 1;
   margin-bottom: ${({ theme }) => theme.spacing.lg};
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    text-align: center;
+  }
 `;
 
 // Plain, light text with a soft shadow so it reads well over the stars.
@@ -169,10 +183,13 @@ export const Hero: React.FC = () => {
     <HeroContainer id="hero" aria-label="Sobre">
       <BlackHole />
       <Container>
+        {/* Name and role span the full width, so the role fits on one line. */}
+        <HeroHeading>
+          <Name {...fadeUp(0)}>Silmara Moreira</Name>
+          <Role {...fadeUp(0.05)}>Engenheira de Software Back-End .NET | Integrações SAP &amp; Soluções Fiscais</Role>
+        </HeroHeading>
         <AboutLayout>
           <HeroContent>
-            <Name {...fadeUp(0)}>Silmara Moreira</Name>
-            <Role {...fadeUp(0.05)}>Engenheira de Software Back-End .NET | Integrações SAP &amp; Soluções Fiscais</Role>
             <Description {...fadeUp(0.1)}>
               Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Minha atuação une arquitetura resiliente, modernização de sistemas legados e profundo domínio do ecossistema SAP e de documentos fiscais eletrônicos.
             </Description>
