@@ -68,14 +68,15 @@ const projects: Project[] = [
     icon: Network,
     name: "Sistemas Distribuídos e Integrações",
     description:
-      "Projetos demonstrativos envolvendo APIs REST, mensageria, processamento assíncrono e comunicação entre serviços.",
+      "RetailFlow: PDV para varejo multi-ERP em .NET que continua vendendo sem internet, com mensageria RabbitMQ e Outbox/Inbox, NFC-e emitida na loja, NF-e na nuvem e integração com diferentes ERPs.",
     link: { href: "https://github.com/maraMoreir/retail-flow", label: "Ver o RetailFlow no GitHub", external: true },
   },
   {
     icon: Bot,
     name: "Inteligência Artificial e MCP",
     description:
-      "Experimentos com agentes de IA, integração de ferramentas e APIs utilizando Model Context Protocol (MCP).",
+      "Agentes de IA integrados a ferramentas e APIs via Model Context Protocol (MCP). Career Agent: agente de carreira integrado ao Claude Desktop via MCP, que busca vagas, calcula a compatibilidade com o perfil e prepara a candidatura, sempre com aprovação humana.",
+    link: { href: "https://github.com/maraMoreir/career-agent", label: "Ver o Career Agent no GitHub", external: true },
   },
 ];
 
