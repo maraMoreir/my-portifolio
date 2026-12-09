@@ -11,7 +11,7 @@ import { BlackHole } from "./BlackHole";
 const HeroContainer = styled(Section)`
   min-height: auto;
   /* Room for the black hole that hangs from the top of the page. */
-  padding-top: clamp(200px, 22vw, 320px);
+  padding-top: clamp(150px, 15vw, 220px);
   scroll-margin-top: 64px;
   display: flex;
   align-items: flex-start;
@@ -22,7 +22,7 @@ const HeroContainer = styled(Section)`
 const HeroContent = styled.div`
   position: relative;
   z-index: 1;
-  max-width: 860px;
+  max-width: 1200px;
   margin: 0 auto;
   text-align: center;
 `;
@@ -49,14 +49,6 @@ const VisuallyHiddenHeading = styled.h1`
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
-`;
-
-const Subtitle = styled(motion.p)`
-  font-size: ${({ theme }) => theme.fontSizes.xl};
-  font-weight: 700;
-  color: ${({ theme }) => theme.colors.glow};
-  letter-spacing: 0.02em;
-  margin-bottom: ${({ theme }) => theme.spacing.md};
 `;
 
 const Description = styled(motion.p)`
@@ -104,14 +96,6 @@ export const Hero: React.FC = () => {
       <Container $maxWidth="1400px">
         <HeroContent>
           <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
-          <Subtitle
-            aria-hidden="true"
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            Desenvolvedora Back-End .NET
-          </Subtitle>
           <Description
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}

@@ -299,7 +299,7 @@ export const Header: React.FC = () => {
             aria-label="Ir para o início"
             onClick={(e) => handleNavClick(e, "#hero")}
           >
-            Silmara M.
+            Silmara M. | Back-End .NET
           </Logo>
 
           <Nav aria-label="Navegação principal">
