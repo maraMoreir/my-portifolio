@@ -186,7 +186,7 @@ export const Hero: React.FC = () => {
         {/* Name and role span the full width, so the role fits on one line. */}
         <HeroHeading>
           <Name {...fadeUp(0)}>Silmara Moreira</Name>
-          <Role {...fadeUp(0.05)}>Engenheira de Software Back-End .NET | Integrações SAP &amp; Soluções Fiscais</Role>
+          <Role {...fadeUp(0.05)}>Back-End .NET - Integrações SAP &amp; Soluções Fiscais</Role>
         </HeroHeading>
         <AboutLayout>
           <HeroContent>
