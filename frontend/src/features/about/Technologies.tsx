@@ -9,12 +9,10 @@ import { TECH_CATEGORIES } from './technologiesData';
 const TechContainer = styled(Section)``;
 
 const CategoryCard = styled(Card)<{ $featured?: boolean }>`
-  ${({ $featured, theme }) =>
+  ${({ $featured }) =>
     $featured &&
     `
     grid-column: 1 / -1;
-    border: 1px solid ${theme.colors.primary};
-    box-shadow: 0 0 24px rgba(123, 44, 255, 0.25);
   `}
 `;
 
