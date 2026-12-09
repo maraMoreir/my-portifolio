@@ -12,15 +12,14 @@ export const Container = styled.div<{ $maxWidth?: string }>`
 `;
 
 export const Section = styled.section<{ $background?: string }>`
-  padding: ${({ theme }) => theme.spacing.xxl} 0;
+  /* Same, moderate gap around every section. */
+  padding: ${({ theme }) => theme.spacing.xl} 0;
   background: ${({ $background }) => $background || 'transparent'};
-  min-height: 100vh;
   display: flex;
   align-items: center;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
-    padding: ${({ theme }) => theme.spacing.xl} 0;
-    min-height: auto;
+    padding: ${({ theme }) => theme.spacing.lg} 0;
   }
 `;
 

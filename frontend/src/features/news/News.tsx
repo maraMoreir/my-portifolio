@@ -7,58 +7,21 @@ import { SectionTitle } from '../../shared/components/SectionTitle';
 import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
 import { pageList } from '../../shared/utils/pageList';
-import { LAST_REVIEWED_AT, NEWS_ITEMS, type Category, type NewsItem } from './newsData';
-import { PAGE_SIZE, categoriesWithItems, filterNews, newsArticlePath, newsStats, topicsOf } from './newsUtils';
+import { useMediaQuery } from '../../shared/hooks/useMediaQuery';
+import { Intro, LiveBadge, Lead } from '../../shared/components/SectionIntro';
+import { NEWS_ITEMS, type Category, type NewsItem } from './newsData';
+import { MOBILE_PAGE_SIZE, PAGE_SIZE, categoriesWithItems, filterNews, newsArticlePath, topicsOf } from './newsUtils';
 
 const NewsSection = styled(Section)`
   min-height: auto;
 `;
 
 
-const Indicators = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: ${({ theme }) => theme.spacing.md};
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
-
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-`;
-
-const Indicator = styled(Card)`
-  text-align: center;
-  padding: ${({ theme }) => theme.spacing.md};
-`;
-
-const IndicatorLabel = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
-
-const IndicatorValue = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xl};
-  font-weight: 700;
-  color: ${({ theme }) => theme.colors.text};
-  margin: ${({ theme }) => theme.spacing.xs} 0;
-`;
-
-const IndicatorValueSmall = styled(IndicatorValue)`
-  font-size: ${({ theme }) => theme.fontSizes.md};
-`;
-
-const IndicatorHint = styled.p`
-  font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.textSecondary};
-`;
-
 const Toolbar = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme }) => theme.spacing.md};
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
+  gap: ${({ theme }) => theme.spacing.sm};
+  margin-bottom: ${({ theme }) => theme.spacing.lg};
 `;
 
 const FilterBar = styled.div`
@@ -164,6 +127,14 @@ const Summary = styled.div`
   font-size: ${({ theme }) => theme.fontSizes.sm};
   color: ${({ theme }) => theme.colors.text};
   line-height: 1.6;
+
+  /* Short summary on the card (3 lines); the full text is on the article page. */
+  p {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 
   p + p {
     margin-top: ${({ theme }) => theme.spacing.sm};
@@ -282,12 +253,15 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
   const [requestedPage, setPage] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
 
+  // Phones get fewer cards per page, so the section isn't endless to scroll.
+  const isPhone = useMediaQuery('(max-width: 768px)');
+  const pageSize = isPhone ? MOBILE_PAGE_SIZE : PAGE_SIZE;
+
   const filtered = filterNews(all, { category, topic });
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const totalPages = Math.ceil(filtered.length / pageSize);
   // Keeps the page valid if the list gets shorter (e.g. a different items prop).
   const page = Math.min(requestedPage, Math.max(1, totalPages));
-  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const stats = newsStats(all);
+  const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
   const filtering = Boolean(category || topic);
 
   const selectCategory = (value: Category | null) => {
@@ -309,30 +283,12 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
   return (
     <NewsSection id="news" ref={sectionRef}>
       <Container>
-        <SectionTitle>Novidades</SectionTitle>
-
-        <Indicators aria-label="Indicadores das Novidades">
-          <Indicator $glass>
-            <IndicatorLabel>Novidades</IndicatorLabel>
-            <IndicatorValue>{stats.total}</IndicatorValue>
-            <IndicatorHint>Resumos publicados</IndicatorHint>
-          </Indicator>
-          <Indicator $glass>
-            <IndicatorLabel>Tecnologias</IndicatorLabel>
-            <IndicatorValue>{stats.technologies}</IndicatorValue>
-            <IndicatorHint>Temas acompanhados</IndicatorHint>
-          </Indicator>
-          <Indicator $glass>
-            <IndicatorLabel>Última revisão</IndicatorLabel>
-            <IndicatorValueSmall>{formatDate(LAST_REVIEWED_AT)}</IndicatorValueSmall>
-            <IndicatorHint>Fontes conferidas</IndicatorHint>
-          </Indicator>
-          <Indicator $glass>
-            <IndicatorLabel>Fontes</IndicatorLabel>
-            <IndicatorValue>{stats.sources}</IndicatorValue>
-            <IndicatorHint>Sites oficiais</IndicatorHint>
-          </Indicator>
-        </Indicators>
+        <SectionTitle>Blog</SectionTitle>
+        <Intro>
+          <LiveBadge>Atualizado automaticamente</LiveBadge>
+          <Lead>Acompanhe as novidades sobre as tecnologias.</Lead>
+          <p>Os textos são gerados por IA a partir das fontes oficiais, indicadas em cada artigo.</p>
+        </Intro>
 
         <Toolbar>
           <FilterBar role="group" aria-label="Filtrar por categoria">
@@ -355,8 +311,8 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
             </FilterBar>
           )}
           <ResultCount aria-live="polite">
-            {filtered.length} {filtered.length === 1 ? 'novidade' : 'novidades'}
-            {filtering ? (filtered.length === 1 ? ' encontrada' : ' encontradas') : ''}
+            {filtered.length} {filtered.length === 1 ? 'artigo' : 'artigos'}
+            {filtering ? (filtered.length === 1 ? ' encontrado' : ' encontrados') : ''}
             {totalPages > 1 ? ` · página ${page} de ${totalPages}` : ''}
           </ResultCount>
         </Toolbar>
@@ -370,7 +326,7 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
         </FadeInWhenVisible>
 
         {totalPages > 1 && (
-          <Pagination aria-label="Páginas das Novidades">
+          <Pagination aria-label="Páginas do Blog">
             <PageButton onClick={() => goToPage(page - 1)} disabled={page <= 1} aria-label="Página anterior">
               ‹
             </PageButton>
