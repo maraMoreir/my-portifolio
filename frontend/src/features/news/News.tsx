@@ -309,11 +309,11 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
   return (
     <NewsSection id="news" ref={sectionRef}>
       <Container>
-        <SectionTitle>Novidades</SectionTitle>
+        <SectionTitle>Blog</SectionTitle>
 
-        <Indicators aria-label="Indicadores das Novidades">
+        <Indicators aria-label="Indicadores do Blog">
           <Indicator $glass>
-            <IndicatorLabel>Novidades</IndicatorLabel>
+            <IndicatorLabel>Artigos</IndicatorLabel>
             <IndicatorValue>{stats.total}</IndicatorValue>
             <IndicatorHint>Resumos publicados</IndicatorHint>
           </Indicator>
@@ -355,8 +355,8 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
             </FilterBar>
           )}
           <ResultCount aria-live="polite">
-            {filtered.length} {filtered.length === 1 ? 'novidade' : 'novidades'}
-            {filtering ? (filtered.length === 1 ? ' encontrada' : ' encontradas') : ''}
+            {filtered.length} {filtered.length === 1 ? 'artigo' : 'artigos'}
+            {filtering ? (filtered.length === 1 ? ' encontrado' : ' encontrados') : ''}
             {totalPages > 1 ? ` · página ${page} de ${totalPages}` : ''}
           </ResultCount>
         </Toolbar>
@@ -370,7 +370,7 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
         </FadeInWhenVisible>
 
         {totalPages > 1 && (
-          <Pagination aria-label="Páginas das Novidades">
+          <Pagination aria-label="Páginas do Blog">
             <PageButton onClick={() => goToPage(page - 1)} disabled={page <= 1} aria-label="Página anterior">
               ‹
             </PageButton>

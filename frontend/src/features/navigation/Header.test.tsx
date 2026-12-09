@@ -32,11 +32,11 @@ const renderHeader = (path = '/') =>
   );
 
 describe('Header — menu', () => {
-  it('follows the order Sobre, Radar, Novidades, Tecnologias, Projetos, Contato, without Blog or Admin', () => {
+  it('follows the order Sobre, Radar, Blog, Tecnologias, Projetos, Contato, without Admin', () => {
     renderHeader();
     const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
     const labels = Array.from(nav.querySelectorAll('a')).map((a) => a.textContent);
-    expect(labels).toEqual(['Sobre', 'Radar da Reforma', 'Novidades', 'Tecnologias', 'Projetos', 'Contato']);
+    expect(labels).toEqual(['Sobre', 'Radar da Reforma', 'Blog', 'Tecnologias', 'Projetos', 'Contato']);
     expect(labels).not.toContain('IA');
   });
 });
@@ -58,7 +58,7 @@ describe('Header — address', () => {
       </MemoryRouter>,
     );
     const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
-    fireEvent.click(Array.from(nav.querySelectorAll('a')).find((a) => a.textContent === 'Novidades')!);
+    fireEvent.click(Array.from(nav.querySelectorAll('a')).find((a) => a.textContent === 'Blog')!);
     expect(screen.getByTestId('url')).toHaveTextContent('/#novidades');
     fireEvent.click(Array.from(nav.querySelectorAll('a')).find((a) => a.textContent === 'Sobre')!);
     expect(screen.getByTestId('url')).toHaveTextContent('/#sobre');

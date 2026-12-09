@@ -12,7 +12,7 @@ interface NavLink {
 const NAV_LINKS: NavLink[] = [
   { label: "Sobre", href: "#hero" },
   { label: "Radar da Reforma", href: "#radar" },
-  { label: "Novidades", href: "#news" },
+  { label: "Blog", href: "#news" },
   { label: "Tecnologias", href: "#technologies" },
   { label: "Projetos", href: "#projects" },
   { label: "Contato", href: "#footer" },
@@ -260,7 +260,7 @@ export const Header: React.FC = () => {
   const observerRef = useRef<IntersectionObserver | null>(null);
   const handleNavClick = useSectionNav();
   const { pathname } = useLocation();
-  // On an article page (/novidades/:id) the menu marks Novidades.
+  // On an article page (/novidades/:id) the menu marks Blog.
   const currentSection = pathname.startsWith("/novidades/") ? "news" : activeSection;
 
   useEffect(() => {

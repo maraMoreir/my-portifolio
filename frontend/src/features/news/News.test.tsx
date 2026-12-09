@@ -136,7 +136,7 @@ describe('News', () => {
     fireEvent.click(screen.getByRole('button', { name: '.NET' }));
     expect(screen.getAllByRole('article')).toHaveLength(1);
     expect(screen.getByText('Título c')).toBeInTheDocument();
-    expect(screen.getByText('1 novidade encontrada')).toBeInTheDocument();
+    expect(screen.getByText('1 artigo encontrado')).toBeInTheDocument();
   });
 
   it('paginates when there are more items than fit on a page', () => {
@@ -167,11 +167,11 @@ describe('NewsArticle', () => {
     const links = screen.getAllByRole('link');
     const source = links[links.length - 1];
     expect(source).toHaveAttribute('href', 'https://exemplo.dev/a');
-    expect(screen.getByRole('link', { name: /Voltar para Novidades/ })).toHaveAttribute('href', '/#novidades');
+    expect(screen.getByRole('link', { name: /Voltar para o Blog/ })).toHaveAttribute('href', '/#novidades');
   });
 
   it('says so when the item does not exist', () => {
     renderArticle('missing', [item('a', 'Backend', ['C#'], '2026-01-01')]);
-    expect(screen.getByText('Esta novidade não foi encontrada.')).toBeInTheDocument();
+    expect(screen.getByText('Este artigo não foi encontrado.')).toBeInTheDocument();
   });
 });
