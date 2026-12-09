@@ -37,7 +37,7 @@ const AboutLayout = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: ${({ theme }) => theme.spacing.xl};
-  align-items: center;
+  align-items: stretch;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     grid-template-columns: 1fr;
@@ -45,8 +45,24 @@ const AboutLayout = styled.div`
   }
 `;
 
-const HeroContent = styled.div`
+// Glass card holding the bio, in the same style as the area cards.
+const HeroContent = styled(motion.div)`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: ${({ theme }) => theme.spacing.md};
   text-align: left;
+  padding: ${({ theme }) => theme.spacing.lg};
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01) 40%),
+    rgba(5, 1, 15, 0.45);
+  backdrop-filter: blur(3px) saturate(140%);
+  -webkit-backdrop-filter: blur(3px) saturate(140%);
+  border: 1px solid rgba(179, 136, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 32px rgba(0, 0, 0, 0.35);
+  border-radius: ${({ theme }) => theme.radius.md};
 
   @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
     text-align: center;
@@ -81,21 +97,14 @@ const HeroHeading = styled.div`
   }
 `;
 
-// Plain, light text with a soft shadow so it reads well over the stars.
-const Description = styled(motion.p)`
-  font-size: ${({ theme }) => theme.fontSizes.lg};
+// Bio text inside the glass card, a bit smaller than before.
+const Description = styled.p`
+  font-size: ${({ theme }) => theme.fontSizes.md};
   color: rgba(236, 232, 245, 0.88);
-  line-height: 1.8;
-  margin-bottom: ${({ theme }) => theme.spacing.lg};
-  text-shadow: 0 1px 12px rgba(5, 1, 15, 0.9);
-
-  /* No trailing space under the last paragraph, so the areas center on the text itself. */
-  &:last-child {
-    margin-bottom: 0;
-  }
+  line-height: 1.75;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
-    font-size: ${({ theme }) => theme.fontSizes.md};
+    font-size: ${({ theme }) => theme.fontSizes.sm};
   }
 `;
 
@@ -188,18 +197,17 @@ export const Hero: React.FC = () => {
     <HeroContainer id="hero" aria-label="Sobre">
       <BlackHole />
       <Container>
-        {/* The areas sit beside the whole left block (name, role and text),
-            centered on it. */}
+        <HeroHeading>
+          <Name {...fadeUp(0)}>Silmara Moreira</Name>
+          <Role {...fadeUp(0.05)}>.NET - Integrações SAP &amp; Soluções Fiscais</Role>
+        </HeroHeading>
+        {/* The bio card and the areas grid share one row, so both get the same height. */}
         <AboutLayout>
-          <HeroContent>
-            <HeroHeading>
-              <Name {...fadeUp(0)}>Silmara Moreira</Name>
-              <Role {...fadeUp(0.05)}>.NET - Integrações SAP &amp; Soluções Fiscais</Role>
-            </HeroHeading>
-            <Description {...fadeUp(0.1)}>
+          <HeroContent {...fadeUp(0.1)}>
+            <Description>
               Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Minha atuação une arquitetura resiliente, modernização de sistemas legados e profundo domínio do ecossistema SAP e de documentos fiscais eletrônicos.
             </Description>
-            <Description {...fadeUp(0.2)}>
+            <Description>
               Formada em Análise e Desenvolvimento de Sistemas e pós-graduanda (MBA) em Engenharia de Software com IA, construo soluções escaláveis e orientadas a regras de negócio complexas.
             </Description>
           </HeroContent>
