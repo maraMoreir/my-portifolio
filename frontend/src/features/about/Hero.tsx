@@ -53,18 +53,18 @@ const HeroContent = styled.div`
   }
 `;
 
-// No visible title on the hero (Silmara asked for only the paragraphs); the
-// page still gets an h1 for screen readers and search engines.
-const VisuallyHiddenHeading = styled.h1`
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+const Name = styled(motion.h1)`
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  line-height: 1.1;
+  color: ${({ theme }) => theme.colors.text};
+  margin-bottom: ${({ theme }) => theme.spacing.sm};
+`;
+
+const Role = styled(motion.p)`
+  font-size: ${({ theme }) => theme.fontSizes.lg};
+  font-weight: 600;
+  color: ${({ theme }) => theme.colors.glow};
+  margin-bottom: ${({ theme }) => theme.spacing.lg};
 `;
 
 // Plain, light text with a soft shadow so it reads well over the stars.
@@ -171,12 +171,13 @@ export const Hero: React.FC = () => {
       <Container>
         <AboutLayout>
           <HeroContent>
-            <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
+            <Name {...fadeUp(0)}>Silmara Moreira</Name>
+            <Role {...fadeUp(0.05)}>Engenheira de Software Back-End .NET | Integrações SAP &amp; Soluções Fiscais</Role>
             <Description {...fadeUp(0.1)}>
-              Olá, me chamo Silmara! Trabalho com desenvolvimento de software focado em resolver problemas complexos de negócio - especialmente na construção de APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados.
+              Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Minha atuação une arquitetura resiliente, modernização de sistemas legados e profundo domínio do ecossistema SAP e de documentos fiscais eletrônicos.
             </Description>
             <Description {...fadeUp(0.2)}>
-              Grande parte da minha experiência envolve o ecossistema SAP e soluções fiscais, áreas onde confiabilidade, arquitetura bem desenhada e atenção às regras de negócio fazem toda a diferença. Sou formada em Análise e Desenvolvimento de Sistemas e atualmente estou cursando MBA em Engenharia de Software com IA.
+              Formada em Análise e Desenvolvimento de Sistemas e pós-graduanda (MBA) em Engenharia de Software com IA, construo soluções escaláveis e orientadas a regras de negócio complexas.
             </Description>
           </HeroContent>
 

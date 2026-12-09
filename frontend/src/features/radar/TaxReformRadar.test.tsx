@@ -50,10 +50,13 @@ const pageOf = (items: RadarNews[], page = 1, totalPages = 1, totalItems = items
   totalPages,
 });
 
+const NO_RETRIES: number[] = [];
+
+// No retry waits in tests.
 const renderRadar = () =>
   render(
     <ThemeProvider theme={theme}>
-      <TaxReformRadar />
+      <TaxReformRadar retryDelaysMs={NO_RETRIES} />
     </ThemeProvider>,
   );
 
@@ -87,7 +90,8 @@ describe('TaxReformRadar', () => {
 
     renderRadar();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar as notícias');
+    expect(await screen.findByRole('alert')).toHaveTextContent('As notícias não carregaram agora');
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
   });
 
   it('pages through the history', async () => {

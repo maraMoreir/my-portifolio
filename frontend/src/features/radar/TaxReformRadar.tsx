@@ -147,6 +147,25 @@ const TopicButton = styled(Tag).attrs({ as: 'button', type: 'button' })<{ $activ
   }
 `;
 
+const RetryButton = styled.button`
+  margin-top: ${({ theme }) => theme.spacing.md};
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
+  border-radius: ${({ theme }) => theme.radius.sm};
+  border: 1px solid rgba(179, 136, 255, 0.4);
+  background: rgba(123, 44, 255, 0.15);
+  color: ${({ theme }) => theme.colors.text};
+  font-weight: 600;
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.primary};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors.primary};
+    outline-offset: 3px;
+  }
+`;
+
 const Pagination = styled.nav`
   display: flex;
   flex-wrap: wrap;
@@ -196,7 +215,11 @@ const ResultCount = styled.p`
  * headline, source and date are shown, linking to the original article.
  * Hidden when no API is configured.
  */
-export const TaxReformRadar: React.FC = () => {
+// The free API server sleeps when idle and takes up to a minute to wake up:
+// a failed load is retried a few times before giving up.
+const RETRY_DELAYS_MS = [5000, 10000, 20000];
+
+export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDelaysMs = RETRY_DELAYS_MS }) => {
   // Each response is tagged with the request it answers, so "loading" is simply
   // "the latest response isn't for the current request" (no setState in the effect body).
   const [response, setResponse] = useState<{ key: string; data: RadarPage | null; failed: boolean } | null>(null);
@@ -205,25 +228,43 @@ export const TaxReformRadar: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const isFirstLoad = useRef(true);
 
-  const requestKey = JSON.stringify([topic, page]);
+  // "Tentar de novo" bumps this to run the request again.
+  const [reloads, setReloads] = useState(0);
+  // True while a failed request is waiting to be retried (server waking up).
+  const [waking, setWaking] = useState(false);
+  const requestKey = JSON.stringify([topic, page, reloads]);
 
   useEffect(() => {
     if (!env.hasApi) return;
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    searchRadarNews({ topic: topic ?? undefined, page, pageSize: PAGE_SIZE })
-      .then((data) => {
-        if (!cancelled) setResponse({ key: requestKey, data, failed: false });
-      })
-      .catch((err) => {
-        console.error('Failed to load radar news:', err);
-        if (!cancelled) setResponse((prev) => ({ key: requestKey, data: prev?.data ?? null, failed: true }));
-      });
+    const load = (attempt: number) => {
+      searchRadarNews({ topic: topic ?? undefined, page, pageSize: PAGE_SIZE })
+        .then((data) => {
+          if (cancelled) return;
+          setWaking(false);
+          setResponse({ key: requestKey, data, failed: false });
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          if (attempt < retryDelaysMs.length) {
+            setWaking(true);
+            timer = setTimeout(() => load(attempt + 1), retryDelaysMs[attempt]);
+            return;
+          }
+          console.error('Failed to load radar news:', err);
+          setWaking(false);
+          setResponse((prev) => ({ key: requestKey, data: prev?.data ?? null, failed: true }));
+        });
+    };
+    load(0);
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
-  }, [topic, page, requestKey]);
+  }, [topic, page, requestKey, retryDelaysMs]);
 
   const result = response?.data ?? null;
   const isLoading = response?.key !== requestKey;
@@ -307,9 +348,16 @@ export const TaxReformRadar: React.FC = () => {
         </Toolbar>
 
         {isLoading && !result ? (
-          <Status>Carregando notícias...</Status>
+          <Status aria-live="polite">
+            {waking
+              ? 'O servidor do Radar está acordando, isso pode levar até um minuto...'
+              : 'Carregando notícias...'}
+          </Status>
         ) : failed ? (
-          <Status role="alert">Não foi possível carregar as notícias agora. Tente novamente mais tarde.</Status>
+          <Status role="alert">
+            <p>As notícias não carregaram agora. O servidor pode estar fora do ar por alguns minutos.</p>
+            <RetryButton onClick={() => setReloads((n) => n + 1)}>Tentar de novo</RetryButton>
+          </Status>
         ) : items.length === 0 ? (
           <Status>{filtering ? 'Nenhuma notícia encontrada para esse filtro.' : 'Nenhuma notícia encontrada ainda.'}</Status>
         ) : (
