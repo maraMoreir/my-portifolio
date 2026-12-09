@@ -58,40 +58,15 @@ const HeaderInner = styled.div`
   height: 64px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* No name on the left: the menu sits in the middle (hamburger on the right on small screens). */
+  justify-content: center;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
+    justify-content: flex-end;
+  }
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     padding: 0 ${({ theme }) => theme.spacing.md};
-  }
-`;
-
-const Logo = styled.a`
-  font-size: ${({ theme }) => theme.fontSizes.lg};
-  font-weight: 700;
-  background: linear-gradient(
-    135deg,
-    ${({ theme }) => theme.colors.text},
-    ${({ theme }) => theme.colors.glow}
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  text-decoration: none;
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colors.primary};
-    outline-offset: 4px;
-    border-radius: ${({ theme }) => theme.radius.sm};
-  }
-
-  @media (max-width: 480px) {
-    font-size: ${({ theme }) => theme.fontSizes.md};
-  }
-
-  @media (max-width: 360px) {
-    font-size: ${({ theme }) => theme.fontSizes.sm};
   }
 `;
 
@@ -316,13 +291,6 @@ export const Header: React.FC = () => {
         $scrolled={scrolled || menuOpen || pathname !== "/"}
       >
         <HeaderInner>
-          <Logo
-            href="#hero"
-            aria-label="Ir para o início"
-            onClick={(e) => handleNavClick(e, "#hero")}
-          >
-            Silmara M. | Back-End .NET
-          </Logo>
 
           <Nav aria-label="Navegação principal">
             {NAV_LINKS.map((link) => {

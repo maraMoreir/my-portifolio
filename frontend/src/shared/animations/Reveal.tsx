@@ -5,11 +5,12 @@ import { motion } from 'framer-motion';
 type NebulaSide = 'left' | 'right';
 
 // Soft purple/blue clouds behind each section, on alternating sides.
+// Kept away from the edges so they fade out before the section ends (no visible seams).
 const NEBULAS: Record<NebulaSide, string> = {
-  left: `radial-gradient(ellipse 45% 35% at 8% 25%, rgba(168, 85, 247, 0.22), transparent 70%),
-    radial-gradient(ellipse 35% 30% at 85% 80%, rgba(6, 182, 212, 0.14), transparent 70%)`,
-  right: `radial-gradient(ellipse 45% 35% at 92% 30%, rgba(6, 182, 212, 0.16), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 12% 85%, rgba(168, 85, 247, 0.18), transparent 70%)`,
+  left: `radial-gradient(ellipse 40% 22% at 12% 35%, rgba(168, 85, 247, 0.18), transparent 70%),
+    radial-gradient(ellipse 32% 20% at 85% 65%, rgba(6, 182, 212, 0.1), transparent 70%)`,
+  right: `radial-gradient(ellipse 40% 22% at 88% 35%, rgba(6, 182, 212, 0.12), transparent 70%),
+    radial-gradient(ellipse 32% 20% at 15% 65%, rgba(168, 85, 247, 0.14), transparent 70%)`,
 };
 
 const Wrapper = styled(motion.div)<{ $nebula: NebulaSide }>`

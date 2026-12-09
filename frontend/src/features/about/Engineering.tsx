@@ -7,13 +7,7 @@ import { Card } from "../../shared/components/Card";
 import { SectionTitle } from "../../shared/components/SectionTitle";
 import { FadeInWhenVisible } from "../../shared/animations/FadeInWhenVisible";
 
-const EngineeringContainer = styled(Section)`
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(77, 163, 255, 0.05) 100%
-  );
-`;
+const EngineeringContainer = styled(Section)``;
 
 const FeatureCard = styled(Card)``;
 
@@ -22,7 +16,7 @@ const FeatureIcon = styled(IconTile)`
 `;
 
 const FeatureTitle = styled.h3`
-  font-size: ${({ theme }) => theme.fontSizes.xl};
+  font-size: ${({ theme }) => theme.fontSizes.lg};
   margin-bottom: ${({ theme }) => theme.spacing.sm};
   color: ${({ theme }) => theme.colors.text};
 `;

@@ -5,7 +5,7 @@ export const tokens = {
     secondary: '#4DA3FF',
     glow: '#B388FF',
     text: '#EAEAF0',
-    textSecondary: '#9CA3AF',
+    textSecondary: '#B4B8C5',
   },
   spacing: {
     xs: '4px',

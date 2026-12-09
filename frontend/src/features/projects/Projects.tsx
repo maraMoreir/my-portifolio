@@ -9,14 +9,6 @@ import { FadeInWhenVisible } from "../../shared/animations/FadeInWhenVisible";
 
 const ProjectsContainer = styled(Section)``;
 
-const Intro = styled.p`
-  text-align: center;
-  max-width: 760px;
-  margin: -${({ theme }) => theme.spacing.md} auto ${({ theme }) => theme.spacing.xl};
-  color: ${({ theme }) => theme.colors.textSecondary};
-  line-height: 1.6;
-`;
-
 const ProjectCard = styled(Card)`
   display: flex;
   flex-direction: column;
@@ -27,7 +19,7 @@ const ProjectIcon = styled(IconTile)`
 `;
 
 const ProjectTitle = styled.h3`
-  font-size: ${({ theme }) => theme.fontSizes.xl};
+  font-size: ${({ theme }) => theme.fontSizes.lg};
   color: ${({ theme }) => theme.colors.text};
   margin-bottom: ${({ theme }) => theme.spacing.sm};
 `;
@@ -84,10 +76,6 @@ export const Projects: React.FC = () => (
   <ProjectsContainer id="projects">
     <Container>
       <SectionTitle>Projetos</SectionTitle>
-      <Intro>
-        Soluções e experimentos que demonstram minha experiência em engenharia de software, integração de
-        sistemas, arquitetura de aplicações e exploração de novas tecnologias.
-      </Intro>
       <FadeInWhenVisible delay={0.2}>
         <Grid $columns={3}>
           {projects.map((project) => (

@@ -26,11 +26,11 @@ export const Card = styled.div<{ $glass?: boolean }>`
 export const Tag = styled.span`
   display: inline-block;
   padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
-  background: rgba(123, 44, 255, 0.2);
-  border: 1px solid ${({ theme }) => theme.colors.primary};
+  /* Light chip: normal case, no border, so long lists stay easy to read. */
+  background: rgba(123, 44, 255, 0.14);
+  border: none;
   border-radius: ${({ theme }) => theme.radius.sm};
   font-size: ${({ theme }) => theme.fontSizes.xs};
-  color: ${({ theme }) => theme.colors.glow};
-  font-weight: 600;
-  text-transform: uppercase;
+  color: #d9c9ff;
+  font-weight: 500;
 `;

@@ -7,8 +7,9 @@ import { SectionTitle } from '../../shared/components/SectionTitle';
 import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
 import { pageList } from '../../shared/utils/pageList';
+import { useMediaQuery } from '../../shared/hooks/useMediaQuery';
 import { LAST_REVIEWED_AT, NEWS_ITEMS, type Category, type NewsItem } from './newsData';
-import { PAGE_SIZE, categoriesWithItems, filterNews, newsArticlePath, newsStats, topicsOf } from './newsUtils';
+import { MOBILE_PAGE_SIZE, PAGE_SIZE, categoriesWithItems, filterNews, newsArticlePath, newsStats, topicsOf } from './newsUtils';
 
 const NewsSection = styled(Section)`
   min-height: auto;
@@ -282,11 +283,15 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
   const [requestedPage, setPage] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
 
+  // Phones get fewer cards per page, so the section isn't endless to scroll.
+  const isPhone = useMediaQuery('(max-width: 768px)');
+  const pageSize = isPhone ? MOBILE_PAGE_SIZE : PAGE_SIZE;
+
   const filtered = filterNews(all, { category, topic });
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const totalPages = Math.ceil(filtered.length / pageSize);
   // Keeps the page valid if the list gets shorter (e.g. a different items prop).
   const page = Math.min(requestedPage, Math.max(1, totalPages));
-  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
   const stats = newsStats(all);
   const filtering = Boolean(category || topic);
 

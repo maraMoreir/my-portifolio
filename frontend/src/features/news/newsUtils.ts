@@ -1,6 +1,8 @@
 import { CATEGORIES, type Category, type NewsItem } from './newsData';
 
 export const PAGE_SIZE = 9;
+/** Cards per page on phones. */
+export const MOBILE_PAGE_SIZE = 3;
 
 export interface NewsFilter {
   category: Category | null;

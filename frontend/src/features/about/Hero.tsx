@@ -32,7 +32,6 @@ const HeroContainer = styled(Section)`
 const HeroContent = styled.div`
   position: relative;
   z-index: 1;
-  max-width: 1200px;
   margin: 0 auto;
   text-align: center;
 `;
@@ -161,7 +160,7 @@ export const Hero: React.FC = () => {
   return (
     <HeroContainer id="hero" aria-label="Sobre">
       <BlackHole />
-      <Container $maxWidth="1400px">
+      <Container>
         <HeroContent>
           <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
           <Description {...fadeUp(0.1)}>
