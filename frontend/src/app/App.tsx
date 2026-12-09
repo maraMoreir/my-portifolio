@@ -5,6 +5,7 @@ import { theme } from "../theme/theme";
 import { GlobalStyles } from "../shared/styles/GlobalStyles";
 import { ErrorBoundary } from "../shared/components/ErrorBoundary";
 import { SkipLink } from "../shared/components/SkipLink";
+import { StarField } from "../shared/components/StarField";
 import { Header } from "../features/navigation/Header";
 import { Footer } from "../features/navigation/Footer";
 import { HomePage } from "../pages/HomePage";
@@ -29,8 +30,13 @@ const AppRoutes: React.FC = () => {
 
   return (
     <>
+      <StarField />
       <Header />
-      <main role="main" id="main-content" style={{ paddingTop: "64px" }}>
+      <main
+        role="main"
+        id="main-content"
+        style={{ paddingTop: "64px", position: "relative", zIndex: 1 }}
+      >
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/novidades/:id" element={<NewsArticlePage />} />

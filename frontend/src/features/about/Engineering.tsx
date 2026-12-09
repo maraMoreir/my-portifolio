@@ -8,7 +8,7 @@ import { FadeInWhenVisible } from "../../shared/animations/FadeInWhenVisible";
 const EngineeringContainer = styled(Section)`
   background: linear-gradient(
     180deg,
-    ${({ theme }) => theme.colors.background} 0%,
+    transparent 0%,
     rgba(77, 163, 255, 0.05) 100%
   );
 `;

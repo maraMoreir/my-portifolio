@@ -1,21 +1,17 @@
-import React, { lazy, Suspense } from "react";
+import React from "react";
 import styled from "styled-components";
 import { motion } from "framer-motion";
 import { Container, Section, Grid } from "../../shared/components/Layout";
 import { Card } from "../../shared/components/Card";
-
-const ThreeOrb = lazy(() =>
-  import("../../shared/components/ThreeOrb").then((module) => ({
-    default: module.ThreeOrb,
-  })),
-);
+import { BlackHole } from "./BlackHole";
 
 // `main` already offsets the fixed header (64px), so the hero only adds a
 // small gap — no full-screen height pushing the text down. The scroll margin
 // makes "Sobre" land on the very top of the page instead of under the menu.
 const HeroContainer = styled(Section)`
   min-height: auto;
-  padding-top: ${({ theme }) => theme.spacing.lg};
+  /* Room for the black hole that hangs from the top of the page. */
+  padding-top: clamp(200px, 22vw, 320px);
   scroll-margin-top: 64px;
   display: flex;
   align-items: flex-start;
@@ -24,28 +20,21 @@ const HeroContainer = styled(Section)`
 `;
 
 const HeroContent = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: ${({ theme }) => theme.spacing.xl};
-  align-items: center;
-  width: 100%;
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
-    grid-template-columns: 1fr;
-    gap: ${({ theme }) => theme.spacing.lg};
-  }
+  position: relative;
+  z-index: 1;
+  max-width: 860px;
+  margin: 0 auto;
+  text-align: center;
 `;
 
 const InterestsSection = styled(motion.div)`
+  position: relative;
+  z-index: 1;
   margin-top: ${({ theme }) => theme.spacing.xl};
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     margin-top: ${({ theme }) => theme.spacing.lg};
   }
-`;
-
-const TextContent = styled.div`
-  z-index: 10;
 `;
 
 // No visible title on the hero (Silmara asked for only the paragraphs); the
@@ -81,25 +70,6 @@ const Description = styled(motion.p)`
   }
 `;
 
-const VisualContent = styled.div`
-  position: relative;
-  z-index: 1;
-
-  @media (max-width: ${({ theme }) => theme.breakpoints.desktop}) {
-    order: -1;
-    height: 400px;
-  }
-`;
-
-const LoadingFallback = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 500px;
-  color: ${({ theme }) => theme.colors.textSecondary};
-  font-size: ${({ theme }) => theme.fontSizes.lg};
-`;
-
 const InterestCard = styled(Card)`
   text-align: center;
 `;
@@ -130,50 +100,39 @@ const interests = [
 export const Hero: React.FC = () => {
   return (
     <HeroContainer id="hero" aria-label="Hero section">
+      <BlackHole />
       <Container $maxWidth="1400px">
         <HeroContent>
-          <TextContent>
-            <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
-            <Subtitle
-              aria-hidden="true"
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-            >
-              Desenvolvedora Back-End .NET
-            </Subtitle>
-            <Description
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.1 }}
-            >
-              Sou formada em Análise e Desenvolvimento de Sistemas e atualmente curso MBA em Engenharia de Software com IA. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, unindo qualidade de código, boas práticas de engenharia e visão de negócio.
-            </Description>
-            <Description
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              Tenho experiência em APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Também trabalho com o ecossistema SAP e soluções voltadas ao processamento de documentos fiscais eletrônicos.
-            </Description>
-            <Description
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
-            >
-              Busco desenvolver sistemas bem estruturados, confiáveis e manuteníveis, aplicando princípios de arquitetura de software para construir soluções que acompanhem a evolução e as necessidades do negócio.
-            </Description>
-          </TextContent>
-
-          <VisualContent aria-label="3D visualization">
-            <Suspense
-              fallback={
-                <LoadingFallback>Carregando visualização 3D...</LoadingFallback>
-              }
-            >
-              <ThreeOrb />
-            </Suspense>
-          </VisualContent>
+          <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
+          <Subtitle
+            aria-hidden="true"
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            Desenvolvedora Back-End .NET
+          </Subtitle>
+          <Description
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1 }}
+          >
+            Sou formada em Análise e Desenvolvimento de Sistemas e atualmente curso MBA em Engenharia de Software com IA. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, unindo qualidade de código, boas práticas de engenharia e visão de negócio.
+          </Description>
+          <Description
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+          >
+            Tenho experiência em APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Também trabalho com o ecossistema SAP e soluções voltadas ao processamento de documentos fiscais eletrônicos.
+          </Description>
+          <Description
+            initial={{ opacity: 0, y: 50 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+          >
+            Busco desenvolver sistemas bem estruturados, confiáveis e manuteníveis, aplicando princípios de arquitetura de software para construir soluções que acompanhem a evolução e as necessidades do negócio.
+          </Description>
         </HeroContent>
 
         <InterestsSection
