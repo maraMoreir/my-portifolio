@@ -39,44 +39,27 @@ const VisuallyHiddenHeading = styled.h1`
   border: 0;
 `;
 
+// Plain, light text with a soft shadow so it reads well over the stars.
 const Description = styled(motion.p)`
   font-size: ${({ theme }) => theme.fontSizes.lg};
-  color: ${({ theme }) => theme.colors.textSecondary};
+  color: rgba(236, 232, 245, 0.88);
   line-height: 1.8;
   margin-bottom: ${({ theme }) => theme.spacing.lg};
-
-  &:first-of-type {
-    font-size: ${({ theme }) => theme.fontSizes.xl};
-    color: ${({ theme }) => theme.colors.text};
-  }
+  text-shadow: 0 1px 12px rgba(5, 1, 15, 0.9);
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     font-size: ${({ theme }) => theme.fontSizes.md};
-
-    &:first-of-type {
-      font-size: ${({ theme }) => theme.fontSizes.lg};
-    }
   }
 `;
 
-// Key phrases in the same purple-to-cyan gradient as the 2023 site.
-const Highlight = styled.strong`
-  font-weight: 600;
-  background: linear-gradient(90deg, #a855f7, #06b6d4);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-`;
-
-// A thin glowing "horizon" between the text and the interest areas.
+// A thin, soft line between the text and the interest areas.
 const Horizon = styled(motion.div)`
   position: relative;
   z-index: 1;
   height: 1px;
   max-width: 900px;
   margin: ${({ theme }) => theme.spacing.xl} auto;
-  background: linear-gradient(90deg, transparent, #a855f7 30%, #06b6d4 70%, transparent);
-  box-shadow: 0 0 16px rgba(168, 85, 247, 0.7);
+  background: linear-gradient(90deg, transparent, rgba(179, 136, 255, 0.5), transparent);
   transform-origin: center;
 `;
 
@@ -147,17 +130,15 @@ const Planet = styled.span`
   height: 52px;
   border-radius: 50%;
   font-size: 1.5rem;
-  background: radial-gradient(circle at 35% 30%, rgba(168, 85, 247, 0.45), rgba(5, 1, 15, 0.9) 70%);
-  box-shadow:
-    0 0 18px rgba(123, 44, 255, 0.45),
-    inset 0 0 10px rgba(6, 182, 212, 0.25);
+  background: radial-gradient(circle at 35% 30%, rgba(123, 44, 255, 0.25), rgba(5, 1, 15, 0.9) 70%);
+  box-shadow: 0 0 10px rgba(123, 44, 255, 0.25);
 
   &::after {
     content: "";
     position: absolute;
     inset: -6px;
     border-radius: 50%;
-    border: 1px dashed rgba(179, 136, 255, 0.45);
+    border: 1px dashed rgba(179, 136, 255, 0.25);
     animation: ${spin} 14s linear infinite;
   }
 `;
@@ -199,13 +180,13 @@ export const Hero: React.FC = () => {
         <HeroContent>
           <VisuallyHiddenHeading>Silmara Moreira, desenvolvedora Back-End .NET</VisuallyHiddenHeading>
           <Description {...fadeUp(0.1)}>
-            Sou formada em <Highlight>Análise e Desenvolvimento de Sistemas</Highlight> e atualmente curso <Highlight>MBA em Engenharia de Software com IA</Highlight>. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, unindo qualidade de código, boas práticas de engenharia e visão de negócio.
+            Sou formada em Análise e Desenvolvimento de Sistemas e atualmente curso MBA em Engenharia de Software com IA. Sou apaixonada por tecnologia e por desenvolver soluções que resolvam problemas reais, unindo qualidade de código, boas práticas de engenharia e visão de negócio.
           </Description>
           <Description {...fadeUp(0.2)}>
-            Tenho experiência em <Highlight>APIs, sistemas distribuídos, integrações corporativas</Highlight> e modernização de sistemas legados. Também trabalho com o ecossistema <Highlight>SAP</Highlight> e soluções voltadas ao processamento de <Highlight>documentos fiscais eletrônicos</Highlight>.
+            Tenho experiência em APIs, sistemas distribuídos, integrações corporativas e modernização de sistemas legados. Também trabalho com o ecossistema SAP e soluções voltadas ao processamento de documentos fiscais eletrônicos.
           </Description>
           <Description {...fadeUp(0.3)}>
-            Busco desenvolver sistemas bem estruturados, confiáveis e manuteníveis, aplicando princípios de <Highlight>arquitetura de software</Highlight> para construir soluções que acompanhem a evolução e as necessidades do negócio.
+            Busco desenvolver sistemas bem estruturados, confiáveis e manuteníveis, aplicando princípios de arquitetura de software para construir soluções que acompanhem a evolução e as necessidades do negócio.
           </Description>
         </HeroContent>
 
