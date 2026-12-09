@@ -129,17 +129,6 @@ const Toolbar = styled.div`
   margin-bottom: ${({ theme }) => theme.spacing.lg};
 `;
 
-// The Radar header is more compact than the Blog's: less space between the
-// title, the badge, the lead and the topic filters.
-const CompactIntro = styled(Intro)`
-  margin-top: -40px;
-  margin-bottom: ${({ theme }) => theme.spacing.lg};
-
-  ${LiveBadge} {
-    margin-bottom: ${({ theme }) => theme.spacing.sm};
-  }
-`;
-
 const TopicBar = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -315,10 +304,10 @@ export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDe
     <RadarSection id="radar" ref={sectionRef}>
       <Container>
         <SectionTitle>Radar da Reforma Tributária</SectionTitle>
-        <CompactIntro>
+        <Intro>
           <LiveBadge>Atualizado automaticamente</LiveBadge>
           <Lead>Acompanhe as principais atualizações da Reforma Tributária e do ecossistema fiscal brasileiro.</Lead>
-        </CompactIntro>
+        </Intro>
 
         <Toolbar>
           {/* All topics side by side in one row, like the Blog filters. */}

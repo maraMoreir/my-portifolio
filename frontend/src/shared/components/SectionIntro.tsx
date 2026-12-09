@@ -6,7 +6,8 @@ export const Intro = styled.div`
   text-align: center;
   color: ${({ theme }) => theme.colors.textSecondary};
   max-width: 760px;
-  margin: -${({ theme }) => theme.spacing.md} auto ${({ theme }) => theme.spacing.xl};
+  /* Compact: close to the title and to the filters below. */
+  margin: -40px auto ${({ theme }) => theme.spacing.lg};
   line-height: 1.6;
 
   p + p {
@@ -18,7 +19,7 @@ export const LiveBadge = styled.span`
   display: inline-flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.xs};
-  margin-bottom: ${({ theme }) => theme.spacing.md};
+  margin-bottom: ${({ theme }) => theme.spacing.sm};
   padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
   border-radius: 999px;
   border: 1px solid rgba(46, 204, 113, 0.5);
