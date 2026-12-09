@@ -31,7 +31,7 @@ const features = [
     icon: ShieldCheck,
     name: "Sistemas Resilientes",
     description:
-      "Desenvolvimento de aplicações tolerantes a falhas, com estratégias de retry, tratamento de exceções, isolamento de falhas e mecanismos para garantir a continuidade dos processos.",
+      "Desenvolvimento de aplicações tolerantes a falhas, com circuit breaker, timeout, fallback, retry, tratamento de exceções e isolamento de falhas para garantir a continuidade dos processos.",
   },
   {
     icon: Code,
@@ -67,7 +67,7 @@ const features = [
     icon: Workflow,
     name: "Processamento Assíncrono",
     description:
-      "Desenvolvimento de fluxos assíncronos e orientados a eventos com mensageria, utilizando idempotência, retry, Dead Letter Queue (DLQ) e Outbox Pattern para aumentar a confiabilidade da comunicação entre serviços.",
+      "Desenvolvimento de fluxos assíncronos e orientados a eventos com mensageria, utilizando idempotência, Dead Letter Queue (DLQ) e Outbox Pattern para aumentar a confiabilidade da comunicação entre serviços.",
   },
   {
     icon: FlaskConical,
