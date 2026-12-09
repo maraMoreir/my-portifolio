@@ -50,7 +50,7 @@ const HeroContent = styled(motion.div)`
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: ${({ theme }) => theme.spacing.md};
+  gap: ${({ theme }) => theme.spacing.sm};
   text-align: left;
   padding: ${({ theme }) => theme.spacing.lg};
   background:
@@ -101,7 +101,7 @@ const HeroHeading = styled.div`
 const Description = styled.p`
   font-size: ${({ theme }) => theme.fontSizes.md};
   color: rgba(236, 232, 245, 0.88);
-  line-height: 1.75;
+  line-height: 1.65;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     font-size: ${({ theme }) => theme.fontSizes.sm};
@@ -205,10 +205,16 @@ export const Hero: React.FC = () => {
         <AboutLayout>
           <HeroContent {...fadeUp(0.1)}>
             <Description>
-              Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Minha atuação une arquitetura resiliente, modernização de sistemas legados, o ecossistema SAP e documentos fiscais eletrônicos.
+              Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Desde 2020, ajudo empresas a conectarem seus processos de negócio por meio de arquiteturas resilientes e da modernização de sistemas legados.
             </Description>
             <Description>
-              Formada em Análise e Desenvolvimento de Sistemas e pós-graduanda (MBA) em Engenharia de Software com IA, construo soluções escaláveis e orientadas a regras de negócio complexas.
+              Atualmente, na Invent Software, atuo no desenvolvimento do módulo de Documentos Fiscais Eletrônicos integrado ao SAP Business One e aos serviços da SEFAZ.
+            </Description>
+            <Description>
+              Antes disso, na Action Consultoria e na Liberty Group IT, participei de projetos complexos de integração com ERP SAP, soluções envolvendo produtos Thomson Reuters, automação de fluxos operacionais e evolução de plataformas legadas.
+            </Description>
+            <Description>
+              Graduada em Análise e Desenvolvimento de Sistemas e pós-graduanda (MBA) em Engenharia de Software com IA, aplico boas práticas de arquitetura para construir soluções escaláveis, sustentáveis e preparadas para regras de negócio complexas.
             </Description>
           </HeroContent>
 
