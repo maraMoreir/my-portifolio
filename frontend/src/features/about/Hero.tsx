@@ -1,8 +1,20 @@
 import React from "react";
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 import { motion } from "framer-motion";
 import { Container, Section } from "../../shared/components/Layout";
 import { BlackHole } from "./BlackHole";
+import { IconTile } from "../../shared/components/IconTile";
+import {
+  Activity,
+  CloudUpload,
+  FileText,
+  FlaskConical,
+  Gauge,
+  KeyRound,
+  Layers,
+  MessagesSquare,
+  Network,
+} from "lucide-react";
 
 // `main` already offsets the fixed header (64px). The scroll margin makes
 // "Sobre" land on the very top of the page instead of under the menu.
@@ -116,33 +128,6 @@ const InterestCard = styled(motion.li)`
   }
 `;
 
-const spin = keyframes`
-  to { transform: rotate(360deg); }
-`;
-
-// Each icon sits in a small glowing planet with an orbit ring around it.
-const Planet = styled.span`
-  position: relative;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  font-size: 1.5rem;
-  background: radial-gradient(circle at 35% 30%, rgba(123, 44, 255, 0.25), rgba(5, 1, 15, 0.9) 70%);
-  box-shadow: 0 0 10px rgba(123, 44, 255, 0.25);
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: -6px;
-    border-radius: 50%;
-    border: 1px dashed rgba(179, 136, 255, 0.25);
-    animation: ${spin} 14s linear infinite;
-  }
-`;
-
 const InterestTitle = styled.h3`
   font-size: ${({ theme }) => theme.fontSizes.md};
   color: ${({ theme }) => theme.colors.text};
@@ -155,15 +140,15 @@ const InterestTitle = styled.h3`
 `;
 
 const interests = [
-  { icon: "🔗", title: "Integração de Sistemas" },
-  { icon: "📨", title: "Mensageria" },
-  { icon: "🏗️", title: "Arquitetura Backend" },
-  { icon: "📄", title: "Sistemas Fiscais Eletrônicos" },
-  { icon: "📊", title: "Observabilidade" },
-  { icon: "⚡", title: "Performance e Segurança" },
-  { icon: "🧪", title: "Testes Automatizados" },
-  { icon: "🔐", title: "Autenticação e Autorização" },
-  { icon: "☁️", title: "Cloud e Deploy Contínuo" },
+  { icon: Network, title: "Integração de Sistemas" },
+  { icon: MessagesSquare, title: "Mensageria" },
+  { icon: Layers, title: "Arquitetura Backend" },
+  { icon: FileText, title: "Sistemas Fiscais Eletrônicos" },
+  { icon: Activity, title: "Observabilidade" },
+  { icon: Gauge, title: "Performance e Segurança" },
+  { icon: FlaskConical, title: "Testes Automatizados" },
+  { icon: KeyRound, title: "Autenticação e Autorização" },
+  { icon: CloudUpload, title: "Cloud e Deploy Contínuo" },
 ];
 
 const fadeUp = (delay: number) => ({
@@ -207,7 +192,7 @@ export const Hero: React.FC = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.05 * index }}
             >
-              <Planet aria-hidden="true">{interest.icon}</Planet>
+              <IconTile icon={interest.icon} size={44} />
               <InterestTitle>{interest.title}</InterestTitle>
             </InterestCard>
           ))}

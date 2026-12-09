@@ -1,5 +1,7 @@
 import React from "react";
 import styled from "styled-components";
+import { Bot, Network, Radar, type LucideIcon } from "lucide-react";
+import { IconTile } from "../../shared/components/IconTile";
 import { Container, Section, Grid } from "../../shared/components/Layout";
 import { Card } from "../../shared/components/Card";
 import { SectionTitle } from "../../shared/components/SectionTitle";
@@ -20,8 +22,7 @@ const ProjectCard = styled(Card)`
   flex-direction: column;
 `;
 
-const ProjectIcon = styled.div`
-  font-size: ${({ theme }) => theme.fontSizes.xxl};
+const ProjectIcon = styled(IconTile)`
   margin-bottom: ${({ theme }) => theme.spacing.md};
 `;
 
@@ -49,7 +50,7 @@ const ProjectLink = styled.a`
 `;
 
 interface Project {
-  icon: string;
+  icon: LucideIcon;
   name: string;
   description: string;
   link?: { href: string; label: string; external?: boolean };
@@ -57,21 +58,21 @@ interface Project {
 
 const projects: Project[] = [
   {
-    icon: "📡",
+    icon: Radar,
     name: "Radar da Reforma Tributária",
     description:
       "Plataforma de monitoramento de notícias, legislação e atualizações técnicas relacionadas à Reforma Tributária e aos documentos fiscais eletrônicos.",
     link: { href: "#radar", label: "Ver o Radar" },
   },
   {
-    icon: "🔀",
+    icon: Network,
     name: "Sistemas Distribuídos e Integrações",
     description:
       "Projetos demonstrativos envolvendo APIs REST, mensageria, processamento assíncrono e comunicação entre serviços.",
     link: { href: "https://github.com/maraMoreir/retail-flow", label: "Ver o RetailFlow no GitHub", external: true },
   },
   {
-    icon: "🤖",
+    icon: Bot,
     name: "Inteligência Artificial e MCP",
     description:
       "Experimentos com agentes de IA, integração de ferramentas e APIs utilizando Model Context Protocol (MCP).",
@@ -90,7 +91,7 @@ export const Projects: React.FC = () => (
         <Grid $columns={3}>
           {projects.map((project) => (
             <ProjectCard key={project.name} $glass>
-              <ProjectIcon aria-hidden="true">{project.icon}</ProjectIcon>
+              <ProjectIcon icon={project.icon} />
               <ProjectTitle>{project.name}</ProjectTitle>
               <ProjectDescription>{project.description}</ProjectDescription>
               {project.link && (

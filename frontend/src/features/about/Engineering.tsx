@@ -1,5 +1,7 @@
 import React from "react";
 import styled from "styled-components";
+import { Activity, Code, FlaskConical, Layers, Lock, Plug, ShieldCheck, Workflow } from "lucide-react";
+import { IconTile } from "../../shared/components/IconTile";
 import { Container, Section, Grid } from "../../shared/components/Layout";
 import { Card } from "../../shared/components/Card";
 import { SectionTitle } from "../../shared/components/SectionTitle";
@@ -15,8 +17,7 @@ const EngineeringContainer = styled(Section)`
 
 const FeatureCard = styled(Card)``;
 
-const FeatureIcon = styled.div`
-  font-size: ${({ theme }) => theme.fontSizes.xxl};
+const FeatureIcon = styled(IconTile)`
   margin-bottom: ${({ theme }) => theme.spacing.md};
 `;
 
@@ -33,49 +34,49 @@ const FeatureDescription = styled.p`
 
 const features = [
   {
-    icon: "🛡️",
+    icon: ShieldCheck,
     name: "Sistemas Resilientes",
     description:
       "Desenvolvimento de aplicações tolerantes a falhas, com estratégias de retry, tratamento de exceções, isolamento de falhas e mecanismos para garantir a continuidade dos processos.",
   },
   {
-    icon: "🔧",
+    icon: Code,
     name: "Código Manutenível",
     description:
       "Desenvolvimento de código modular, testável e organizado, aplicando princípios SOLID, padrões de projeto e boas práticas de engenharia.",
   },
   {
-    icon: "🏗️",
+    icon: Layers,
     name: "Arquitetura Desacoplada",
     description:
       "Aplicação de Clean Architecture, DDD e separação de responsabilidades, buscando baixo acoplamento, alta coesão e facilidade de evolução.",
   },
   {
-    icon: "📊",
+    icon: Activity,
     name: "Observabilidade",
     description:
       "Implementação de logging estruturado, métricas e tracing distribuído para monitoramento, diagnóstico e análise do comportamento das aplicações.",
   },
   {
-    icon: "🔐",
+    icon: Lock,
     name: "Segurança por Design",
     description:
       "Aplicação de práticas de segurança desde a concepção das soluções, incluindo validação de entradas, autenticação, autorização e proteção de APIs.",
   },
   {
-    icon: "⚡",
+    icon: Plug,
     name: "APIs e Integrações",
     description:
       "Desenvolvimento de APIs REST e integrações corporativas, priorizando contratos bem definidos, consistência de dados, desempenho e confiabilidade.",
   },
   {
-    icon: "📨",
+    icon: Workflow,
     name: "Processamento Assíncrono",
     description:
       "Desenvolvimento de fluxos assíncronos e orientados a eventos com mensageria, utilizando idempotência, retry, Dead Letter Queue (DLQ) e Outbox Pattern para aumentar a confiabilidade da comunicação entre serviços.",
   },
   {
-    icon: "🧪",
+    icon: FlaskConical,
     name: "Testes Automatizados",
     description:
       "Desenvolvimento de testes unitários e de integração para validar comportamentos, reduzir regressões e aumentar a confiabilidade das aplicações.",
@@ -97,7 +98,7 @@ export const Engineering: React.FC = () => {
                 // An odd last card spans both columns instead of sitting alone.
                 style={features.length % 2 === 1 && index === features.length - 1 ? { gridColumn: "1 / -1" } : undefined}
               >
-                <FeatureIcon>{feature.icon}</FeatureIcon>
+                <FeatureIcon icon={feature.icon} />
                 <FeatureTitle>{feature.name}</FeatureTitle>
                 <FeatureDescription>{feature.description}</FeatureDescription>
               </FeatureCard>
