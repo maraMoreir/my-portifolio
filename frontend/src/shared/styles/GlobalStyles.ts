@@ -39,7 +39,6 @@ export const GlobalStyles = createGlobalStyle`
     background: none;
   }
 
-  /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 10px;
   }

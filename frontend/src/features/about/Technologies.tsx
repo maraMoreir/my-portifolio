@@ -28,7 +28,6 @@ const TechList = styled.div`
   gap: ${({ theme }) => theme.spacing.sm};
 `;
 
-
 export const Technologies: React.FC = () => {
   return (
     <TechContainer id="technologies">
@@ -41,15 +40,14 @@ export const Technologies: React.FC = () => {
               <CategoryCard
                 key={index}
                 $featured={tech.featured}
-                // With the featured card on its own row, an odd last card spans both columns.
-                style={index === TECH_CATEGORIES.length - 1 && TECH_CATEGORIES.filter((t) => !t.featured).length % 2 === 1 ? { gridColumn: '1 / -1' } : undefined}
+                style={index === TECH_CATEGORIES.length - 1 && TECH_CATEGORIES.filter((category) => !category.featured).length % 2 === 1 ? { gridColumn: '1 / -1' } : undefined}
               >
                 <CategoryTitle>
                   {tech.category}
                 </CategoryTitle>
                 <TechList>
-                  {tech.techs.map((item, i) => (
-                    <Tag key={i} translate="no">{item}</Tag>
+                  {tech.techs.map((techName) => (
+                    <Tag key={techName} translate="no">{techName}</Tag>
                   ))}
                 </TechList>
               </CategoryCard>

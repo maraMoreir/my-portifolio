@@ -10,20 +10,11 @@
 export interface NewsItem {
   id: string;
   title: string;
-  /** Category, as in the Tecnologias section (Backend, Frontend...). */
   category: Category;
-  /** Technologies this item is about, spelled exactly as in the Tecnologias section (used by the filters). */
   topics: string[];
-  /** Publication date of the official source (YYYY-MM-DD). */
   publishedAt: string;
-  /** Didactic summary: one or two short paragraphs. */
   summary: string[];
-  /** The main points, one line each. */
   highlights: string[];
-  /**
-   * Longer didactic article shown on the item's own page (/novidades/:id),
-   * rewritten from the official source in a few short sections.
-   */
   article: ArticleSection[];
   source: { name: string; url: string };
 }
@@ -44,7 +35,6 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-/** Date the list below was last reviewed against the official sources. */
 export const LAST_REVIEWED_AT = '2026-12-10';
 
 export const NEWS_ITEMS: NewsItem[] = [

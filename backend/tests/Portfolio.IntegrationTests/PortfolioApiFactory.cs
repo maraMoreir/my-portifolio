@@ -26,7 +26,6 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
 
         Environment.SetEnvironmentVariable("ConnectionStrings__Default", "Data Source=unused-overridden-in-tests");
         Environment.SetEnvironmentVariable("Cors__AllowedOrigins__0", "http://localhost:5173");
-        // No outbound calls to news feeds during tests.
         Environment.SetEnvironmentVariable("Radar__Enabled", "false");
     }
 
@@ -36,17 +35,11 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureServices(services =>
         {
-            // AddDbContext composes its provider configuration additively via
-            // IDbContextOptionsConfiguration<T> — Program.cs already added a
-            // SqlServer one. Removing only DbContextOptions<AppDbContext>
-            // leaves that behind, and EF then sees two providers configured
-            // on the same context and throws. Both must go before Sqlite is
-            // registered fresh.
             var toRemove = services
-                .Where(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>)
-                    || (d.ServiceType.IsGenericType
-                        && d.ServiceType.GetGenericTypeDefinition() == typeof(IDbContextOptionsConfiguration<>)
-                        && d.ServiceType.GenericTypeArguments[0] == typeof(AppDbContext)))
+                .Where(descriptor => descriptor.ServiceType == typeof(DbContextOptions<AppDbContext>)
+                    || (descriptor.ServiceType.IsGenericType
+                        && descriptor.ServiceType.GetGenericTypeDefinition() == typeof(IDbContextOptionsConfiguration<>)
+                        && descriptor.ServiceType.GenericTypeArguments[0] == typeof(AppDbContext)))
                 .ToList();
 
             foreach (var descriptor in toRemove)
@@ -58,8 +51,8 @@ public class PortfolioApiFactory : WebApplicationFactory<Program>
 
             using var provider = services.BuildServiceProvider();
             using var scope = provider.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            db.Database.EnsureCreated();
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            dbContext.Database.EnsureCreated();
         });
     }
 

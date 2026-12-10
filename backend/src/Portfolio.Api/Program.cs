@@ -15,8 +15,6 @@ builder.Services
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<RadarService>();
 
-// CORS: only the configured frontend origin(s) may call this API. The site
-// only reads public GET endpoints, so no credentials are allowed.
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 builder.Services.AddCors(options =>
 {
@@ -32,13 +30,6 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Deployed behind a reverse proxy (Render, Azure App Service, ...) that
-// terminates TLS and forwards plain HTTP internally. Without this, every
-// request looks like it came from the proxy's own IP over HTTP — which
-// would make UseHttpsRedirection redirect-loop and hide the visitor's IP
-// from the logs. KnownNetworks/KnownProxies are cleared because the platform's
-// proxy IP isn't fixed/known in advance and the container has no other
-// public ingress path anyway.
 var forwardedHeadersOptions = new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
@@ -47,13 +38,10 @@ forwardedHeadersOptions.KnownIPNetworks.Clear();
 forwardedHeadersOptions.KnownProxies.Clear();
 app.UseForwardedHeaders(forwardedHeadersOptions);
 
-// First in the pipeline so it can catch anything thrown by everything after it.
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
-    // JSON spec at /openapi/v1.json — import it into Postman/Insomnia or
-    // any OpenAPI-aware client for interactive manual testing.
     app.MapOpenApi();
 }
 else
@@ -74,17 +62,8 @@ app.Use(async (context, next) =>
 app.UseCors("Frontend");
 app.MapControllers();
 
-// Unauthenticated liveness probe for the hosting platform (Render, etc.) —
-// deliberately just confirms the process is up and answering HTTP, not a
-// deep dependency check, so a slow/degraded DB doesn't flap the deploy.
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" })).AllowAnonymous();
 
-// Migrations apply automatically in Development, for a fast inner loop.
-// In Production this stays off by default — schema changes are a
-// deliberate deploy step, not something that runs unattended on every
-// process start — but can be opted into for a specific deploy (e.g. the
-// very first one, or a environment the operator can't reach directly)
-// via RunMigrationsOnStartup=true. Meant to be turned back off afterward.
 using (var scope = app.Services.CreateScope())
 {
     var shouldMigrate = app.Environment.IsDevelopment()
@@ -92,14 +71,13 @@ using (var scope = app.Services.CreateScope())
 
     if (shouldMigrate)
     {
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.Database.MigrateAsync();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        await dbContext.Database.MigrateAsync();
     }
 }
 
 app.Run();
 
-// Exposed so WebApplicationFactory<Program> can bootstrap this app in integration tests.
 public partial class Program
 {
 }

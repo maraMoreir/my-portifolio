@@ -19,11 +19,6 @@ const StyledTitle = styled(motion.h2)`
 
 type SectionTitleProps = HTMLMotionProps<'h2'>;
 
-/**
- * Gradient section heading with the fade-in-on-view animation shared by
- * every landing section (Blog, Engineering, Technologies). Animation props
- * can still be overridden via props when a section needs a different one.
- */
 export const SectionTitle: React.FC<SectionTitleProps> = ({
   children,
   ...props

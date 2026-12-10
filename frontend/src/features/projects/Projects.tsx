@@ -1,11 +1,11 @@
-import React from "react";
-import styled from "styled-components";
-import { Bot, Network, Radar, type LucideIcon } from "lucide-react";
-import { IconTile } from "../../shared/components/IconTile";
-import { Container, Section, Grid } from "../../shared/components/Layout";
-import { Card } from "../../shared/components/Card";
-import { SectionTitle } from "../../shared/components/SectionTitle";
-import { FadeInWhenVisible } from "../../shared/animations/FadeInWhenVisible";
+import React from 'react';
+import styled from 'styled-components';
+import { Bot, Network, Radar, type LucideIcon } from 'lucide-react';
+import { IconTile } from '../../shared/components/IconTile';
+import { Container, Section, Grid } from '../../shared/components/Layout';
+import { Card } from '../../shared/components/Card';
+import { SectionTitle } from '../../shared/components/SectionTitle';
+import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 
 const ProjectsContainer = styled(Section)``;
 
@@ -51,24 +51,24 @@ interface Project {
 const projects: Project[] = [
   {
     icon: Radar,
-    name: "Radar da Reforma Tributária",
+    name: 'Radar da Reforma Tributária',
     description:
-      "Plataforma de monitoramento de notícias, legislação e atualizações técnicas relacionadas à Reforma Tributária e aos documentos fiscais eletrônicos.",
-    link: { href: "#radar", label: "Ver o Radar" },
+      'Plataforma de monitoramento de notícias, legislação e atualizações técnicas relacionadas à Reforma Tributária e aos documentos fiscais eletrônicos.',
+    link: { href: '#radar', label: 'Ver o Radar' },
   },
   {
     icon: Network,
-    name: "PDV Offline-First Multi-ERP Multi-tenant",
+    name: 'PDV Offline-First Multi-ERP Multi-tenant',
     description:
-      "PDV para varejo multi-ERP em .NET que continua vendendo sem internet, com mensageria RabbitMQ e Outbox/Inbox, NFC-e emitida na loja, NF-e na nuvem e integração com diferentes ERPs.",
-    link: { href: "https://github.com/maraMoreir/retail-flow", label: "Ver o RetailFlow no GitHub", external: true },
+      'PDV para varejo multi-ERP em .NET que continua vendendo sem internet, com mensageria RabbitMQ e Outbox/Inbox, NFC-e emitida na loja, NF-e na nuvem e integração com diferentes ERPs.',
+    link: { href: 'https://github.com/maraMoreir/retail-flow', label: 'Ver o RetailFlow no GitHub', external: true },
   },
   {
     icon: Bot,
-    name: "Inteligência Artificial e MCP",
+    name: 'Inteligência Artificial e MCP',
     description:
-      "Agente de carreira integrado ao Claude Desktop via MCP, que busca vagas, calcula a compatibilidade com o perfil e prepara a candidatura, sempre com aprovação humana.",
-    link: { href: "https://github.com/maraMoreir/career-agent", label: "Ver o Career Agent no GitHub", external: true },
+      'Agente de carreira integrado ao Claude Desktop via MCP, que busca vagas, calcula a compatibilidade com o perfil e prepara a candidatura, sempre com aprovação humana.',
+    link: { href: 'https://github.com/maraMoreir/career-agent', label: 'Ver o Career Agent no GitHub', external: true },
   },
 ];
 
@@ -86,9 +86,9 @@ export const Projects: React.FC = () => (
               {project.link && (
                 <ProjectLink
                   href={project.link.href}
-                  {...(project.link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  {...(project.link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 >
-                  {project.link.label} {project.link.external ? "↗" : "→"}
+                  {project.link.label} {project.link.external ? '↗' : '→'}
                 </ProjectLink>
               )}
             </ProjectCard>

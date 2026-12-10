@@ -9,14 +9,14 @@ public class RadarNewsItemConfiguration : IEntityTypeConfiguration<RadarNewsItem
     public void Configure(EntityTypeBuilder<RadarNewsItem> builder)
     {
         builder.ToTable("RadarNews");
-        builder.HasKey(n => n.Id);
-        builder.Property(n => n.Title).HasMaxLength(500).IsRequired();
-        builder.Property(n => n.Url).HasMaxLength(2048).IsRequired();
-        builder.Property(n => n.Source).HasMaxLength(200).IsRequired();
-        builder.Property(n => n.Topics).HasMaxLength(300).IsRequired();
-        builder.Ignore(n => n.TopicList);
+        builder.HasKey(news => news.Id);
+        builder.Property(news => news.Title).HasMaxLength(500).IsRequired();
+        builder.Property(news => news.Url).HasMaxLength(2048).IsRequired();
+        builder.Property(news => news.Source).HasMaxLength(200).IsRequired();
+        builder.Property(news => news.Topics).HasMaxLength(300).IsRequired();
+        builder.Ignore(news => news.TopicList);
 
-        builder.HasIndex(n => n.Url).IsUnique();
-        builder.HasIndex(n => n.PublishedAt);
+        builder.HasIndex(news => news.Url).IsUnique();
+        builder.HasIndex(news => news.PublishedAt);
     }
 }

@@ -26,8 +26,8 @@ public class FiscalDocumentFilterTests
 
     [Theory]
     [InlineData("Dólar fecha em alta com cenário fiscal")]
-    [InlineData("Prefeitura amplia prazo para pagar ISS")] // ISS alone isn't reform news
-    [InlineData("Conheça a nova CTe-commerce startup")] // "cte" must be a whole word
+    [InlineData("Prefeitura amplia prazo para pagar ISS")]
+    [InlineData("Conheça a nova CTe-commerce startup")]
     public void Match_ignores_headlines_that_are_not_about_the_reform_or_fiscal_documents(string title) =>
         Assert.Empty(FiscalDocumentFilter.Match(title));
 

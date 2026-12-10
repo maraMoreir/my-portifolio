@@ -6,36 +6,35 @@ namespace Portfolio.Infrastructure.Radar;
 
 public class RadarFeedClient : IRadarFeedClient
 {
-    private readonly HttpClient _http;
+    private readonly HttpClient _httpClient;
     private readonly RadarOptions _options;
     private readonly ILogger<RadarFeedClient> _logger;
 
-    public RadarFeedClient(HttpClient http, IOptions<RadarOptions> options, ILogger<RadarFeedClient> logger)
+    public RadarFeedClient(HttpClient httpClient, IOptions<RadarOptions> options, ILogger<RadarFeedClient> logger)
     {
-        _http = http;
+        _httpClient = httpClient;
         _options = options.Value;
         _logger = logger;
     }
 
-    public async Task<IReadOnlyList<FeedItem>> FetchAllAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<FeedItem>> FetchAllAsync(CancellationToken cancellationToken = default)
     {
-        var results = await Task.WhenAll(_options.Feeds.Select(feed => FetchAsync(feed, ct)));
-        return results.SelectMany(r => r).ToList();
+        var results = await Task.WhenAll(_options.Feeds.Select(feed => FetchAsync(feed, cancellationToken)));
+        return results.SelectMany(feedItems => feedItems).ToList();
     }
 
-    private async Task<IReadOnlyList<FeedItem>> FetchAsync(RadarFeed feed, CancellationToken ct)
+    private async Task<IReadOnlyList<FeedItem>> FetchAsync(RadarFeed feed, CancellationToken cancellationToken)
     {
         try
         {
-            var xml = await _http.GetStringAsync(feed.Url, ct);
+            var xml = await _httpClient.GetStringAsync(feed.Url, cancellationToken);
             var items = RssFeedParser.Parse(xml, feed.Name);
             _logger.LogInformation("Radar: feed {Feed} retornou {Count} itens.", feed.Name, items.Count);
             return items;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
-            // One feed being down must not stop the others.
-            _logger.LogWarning(ex, "Radar: falha ao ler o feed {Feed}.", feed.Name);
+            _logger.LogWarning(exception, "Radar: falha ao ler o feed {Feed}.", feed.Name);
             return [];
         }
     }

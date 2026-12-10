@@ -50,15 +50,14 @@ public class RadarRefreshWorker : BackgroundService
             {
                 return;
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                _logger.LogError(ex, "Radar: falha ao atualizar as notícias.");
+                _logger.LogError(exception, "Radar: falha ao atualizar as notícias.");
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
-    /// <summary>Once per start: applies the current topic rules to news already stored.</summary>
     private async Task ReclassifyStoredNewsAsync(CancellationToken stoppingToken)
     {
         try
@@ -68,9 +67,9 @@ public class RadarRefreshWorker : BackgroundService
             var changed = await service.ReclassifyAsync(stoppingToken);
             _logger.LogInformation("Radar: {Changed} notícias reclassificadas.", changed);
         }
-        catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+        catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
         {
-            _logger.LogError(ex, "Radar: falha ao reclassificar as notícias.");
+            _logger.LogError(exception, "Radar: falha ao reclassificar as notícias.");
         }
     }
 }

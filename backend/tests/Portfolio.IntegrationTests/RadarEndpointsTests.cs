@@ -22,11 +22,11 @@ public class RadarEndpointsTests : IClassFixture<PortfolioApiFactory>
     {
         using (var scope = _factory.Services.CreateScope())
         {
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            db.RadarNews.AddRange(
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            dbContext.RadarNews.AddRange(
                 new RadarNewsItem("Antiga sobre NF-e", $"https://a.com/{Guid.NewGuid()}", "Fonte", DateTime.UtcNow.AddDays(-2), ["NF-e"]),
                 new RadarNewsItem("Nova sobre NFS-e", $"https://a.com/{Guid.NewGuid()}", "Fonte", DateTime.UtcNow, ["NFS-e", "Reforma Tributária"]));
-            await db.SaveChangesAsync();
+            await dbContext.SaveChangesAsync();
         }
 
         var response = await _factory.CreateClient().GetAsync("/api/radar?take=2");
@@ -47,12 +47,15 @@ public class RadarEndpointsTests : IClassFixture<PortfolioApiFactory>
         var tag = Guid.NewGuid().ToString("N")[..8];
         using (var scope = _factory.Services.CreateScope())
         {
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var now = DateTime.UtcNow;
-            for (var i = 0; i < 5; i++)
-                db.RadarNews.Add(new RadarNewsItem($"BP-e {tag} número {i}", $"https://a.com/{Guid.NewGuid()}", "Fonte", now.AddMinutes(-i), ["BP-e"]));
-            db.RadarNews.Add(new RadarNewsItem($"BP-e TM {tag}", $"https://a.com/{Guid.NewGuid()}", "Fonte", now, ["BP-e TM"]));
-            await db.SaveChangesAsync();
+            for (var index = 0; index < 5; index++)
+            {
+                dbContext.RadarNews.Add(new RadarNewsItem($"BP-e {tag} número {index}", $"https://a.com/{Guid.NewGuid()}", "Fonte", now.AddMinutes(-index), ["BP-e"]));
+            }
+
+            dbContext.RadarNews.Add(new RadarNewsItem($"BP-e TM {tag}", $"https://a.com/{Guid.NewGuid()}", "Fonte", now, ["BP-e TM"]));
+            await dbContext.SaveChangesAsync();
         }
 
         var client = _factory.CreateClient();
@@ -61,10 +64,10 @@ public class RadarEndpointsTests : IClassFixture<PortfolioApiFactory>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var page = await response.Content.ReadFromJsonAsync<RadarPageResponse>();
         Assert.NotNull(page);
-        Assert.Equal(5, page.TotalItems); // "BP-e TM" isn't counted as "BP-e"
+        Assert.Equal(5, page.TotalItems);
         Assert.Equal(3, page.TotalPages);
         Assert.Equal(2, page.Page);
-        Assert.Equal([$"BP-e {tag} número 2", $"BP-e {tag} número 3"], page.Items.Select(n => n.Title));
+        Assert.Equal([$"BP-e {tag} número 2", $"BP-e {tag} número 3"], page.Items.Select(news => news.Title));
     }
 
     [Fact]
@@ -73,12 +76,12 @@ public class RadarEndpointsTests : IClassFixture<PortfolioApiFactory>
         var tag = Guid.NewGuid().ToString("N")[..8];
         using (var scope = _factory.Services.CreateScope())
         {
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            db.RadarNews.AddRange(
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            dbContext.RadarNews.AddRange(
                 new RadarNewsItem($"BP-e {tag}", $"https://a.com/{Guid.NewGuid()}", "Fonte X", DateTime.UtcNow, ["BP-e"]),
                 new RadarNewsItem($"BP-e TA {tag}", $"https://a.com/{Guid.NewGuid()}", "Fonte X", DateTime.UtcNow, ["BP-e TA"]),
                 new RadarNewsItem($"NF-e {tag}", $"https://a.com/{Guid.NewGuid()}", "Fonte X", DateTime.UtcNow, ["NF-e"]));
-            await db.SaveChangesAsync();
+            await dbContext.SaveChangesAsync();
         }
 
         var client = _factory.CreateClient();

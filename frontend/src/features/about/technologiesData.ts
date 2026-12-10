@@ -1,4 +1,3 @@
-/** Back-End .NET is the main focus, so its card comes first and stands out. */
 export const TECH_CATEGORIES: { category: string; featured?: boolean; techs: string[] }[] = [
   {
     category: 'Backend',

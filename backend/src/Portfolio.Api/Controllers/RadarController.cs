@@ -17,23 +17,21 @@ public class RadarController : ControllerBase
 
     [HttpGet]
     [ResponseCache(Duration = 600, Location = ResponseCacheLocation.Any)]
-    public async Task<ActionResult<IReadOnlyList<RadarNewsDto>>> GetLatest([FromQuery] int take = 12, CancellationToken ct = default) =>
-        Ok(await _radarService.GetLatestAsync(take, ct));
+    public async Task<ActionResult<IReadOnlyList<RadarNewsDto>>> GetLatest([FromQuery] int take = 12, CancellationToken cancellationToken = default) =>
+        Ok(await _radarService.GetLatestAsync(take, cancellationToken));
 
-    /// <summary>Full history, newest first, paged, with optional text search (title/source) and topic filter.</summary>
     [HttpGet("search")]
     [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any)]
     public async Task<ActionResult<RadarPageDto>> Search(
-        [FromQuery] string? q,
+        [FromQuery(Name = "q")] string? search,
         [FromQuery] string? topic,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 9,
-        CancellationToken ct = default) =>
-        Ok(await _radarService.SearchAsync(q, topic, page, pageSize, ct));
+        CancellationToken cancellationToken = default) =>
+        Ok(await _radarService.SearchAsync(search, topic, page, pageSize, cancellationToken));
 
-    /// <summary>Real totals for the indicators above the list.</summary>
     [HttpGet("stats")]
     [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any)]
-    public async Task<ActionResult<RadarStatsDto>> Stats(CancellationToken ct = default) =>
-        Ok(await _radarService.GetStatsAsync(ct));
+    public async Task<ActionResult<RadarStatsDto>> Stats(CancellationToken cancellationToken = default) =>
+        Ok(await _radarService.GetStatsAsync(cancellationToken));
 }

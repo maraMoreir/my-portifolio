@@ -6,9 +6,7 @@ export const PAGE_SIZE = 9;
 
 export interface TopicFilter {
   label: string;
-  /** Sent to the API; several topics are comma-separated (an item matches any of them). */
   value: string;
-  /** Narrower options shown once this filter is active (e.g. BP-e TM / BP-e TA). */
   refinements?: TopicFilter[];
 }
 
@@ -17,7 +15,6 @@ export interface TopicGroup {
   filters: TopicFilter[];
 }
 
-/** Topic filters grouped by category (values match the topics the API stores). */
 export const TOPIC_GROUPS: TopicGroup[] = [
   {
     title: 'Tributos',
@@ -62,7 +59,5 @@ export const TOPIC_GROUPS: TopicGroup[] = [
   },
 ];
 
-
-/** "6 de dezembro de 2026, 14:30" in the visitor's timezone. */
 export const formatDateTime = (iso: string): string =>
   new Date(iso).toLocaleString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
