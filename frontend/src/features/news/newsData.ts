@@ -45,9 +45,244 @@ export const CATEGORIES = [
 export type Category = (typeof CATEGORIES)[number];
 
 /** Date the list below was last reviewed against the official sources. */
-export const LAST_REVIEWED_AT = '2026-12-08';
+export const LAST_REVIEWED_AT = '2026-12-10';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'nodejs-security-releases-december-2026',
+    title: 'Node.js: correções de segurança de dezembro para as versões 22, 24 e 26',
+    category: 'Backend',
+    topics: ['Node.js'],
+    publishedAt: '2026-12-09',
+    summary: [
+      'O projeto Node.js publicou em 9 de dezembro de 2026 uma rodada de correções de segurança para as três linhas suportadas. São 17 vulnerabilidades, quatro delas de gravidade alta, quase todas ligadas a TLS e HTTP/2.',
+      'Quem roda Node.js em produção deve atualizar para 22.24.0, 24.24.0 ou 26.15.0, conforme a linha que usa.',
+    ],
+    highlights: [
+      'Versões corrigidas: 22.24.0, 24.24.0 e 26.15.0.',
+      'Quatro falhas altas: queda de servidor HTTP/2, certificado não confiável aceito após renegociação TLS, IPv6 escapando da checagem de certificado e chave PEM que trava o event loop.',
+      'Várias correções completam consertos anteriores que tinham ficado incompletos.',
+      'Versões fora de suporte (EOL) sempre ficam vulneráveis: a saída é migrar para uma linha suportada.',
+    ],
+    article: [
+      {
+        heading: 'O que foi publicado',
+        paragraphs: [
+          'Em 9 de dezembro de 2026 o Node.js lançou versões de segurança para as linhas 22.x, 24.x e 26.x. A maior gravidade é alta, e a maioria dos problemas afeta as três linhas. Junto com as correções, também foram atualizadas dependências embutidas: llhttp, OpenSSL, undici e zstd.',
+        ],
+      },
+      {
+        heading: 'As quatro falhas de gravidade alta',
+        paragraphs: [
+          'A primeira é no HTTP/2: quando um stream que usa respondWithFD() é cancelado, um cliente remoto, sem login, consegue derrubar o servidor. A segunda é no TLS: se a conexão renegocia e passa a usar outro certificado, socket.authorized continuava verdadeiro mesmo com o novo certificado não sendo confiável, o que abre espaço para alguém se passar pelo servidor.',
+          'A terceira completa uma correção antiga: endereços IPv6 escritos entre colchetes pulavam a comparação com os IPs do certificado, então um certificado emitido para um nome DNS podia autenticar um endereço IPv6. A quarta é uma negação de serviço: uma chave pública PEM com cabeçalhos de criptografia fazia o OpenSSL esperar uma senha no terminal, travando o event loop.',
+        ],
+      },
+      {
+        heading: 'As de gravidade média',
+        paragraphs: [
+          'As demais falhas aparecem em cenários mais específicos: mTLS, SNI, chaves pré-compartilhadas (PSK), servidores HTTP/2 e o Permission Model. Exemplos: sessões TLS reaproveitadas em outro serviço ou em outro cliente (tenant), certificados revogados aceitos quando o contexto SNI define só a lista de revogação, credenciais de proxy aparecendo em mensagens de erro e uma condição de corrida que deixava fs.readFile e fs.writeFile acessar arquivos fora das permissões concedidas (só na 26.x).',
+        ],
+      },
+      {
+        heading: 'O que fazer',
+        paragraphs: [
+          'Atualize para a versão corrigida da sua linha: 22.24.0, 24.24.0 ou 26.15.0. Isso vale também para imagens Docker, que precisam ser reconstruídas com a nova versão. Se a aplicação usa mTLS, SNI, PSK, HTTP/2 ou o Permission Model, vale ler com atenção as falhas médias que se aplicam ao seu caso.',
+          'O projeto lembra que versões que já chegaram ao fim da vida são sempre afetadas por rodadas de segurança como esta, porque não recebem mais correções.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Node.js',
+      url: 'https://nodejs.org/en/blog/vulnerability/december-2026-security-releases',
+    },
+  },
+  {
+    id: 'dotnet-december-2026-servicing',
+    title: '.NET 10.0.16 e 11.0.1: atualização de dezembro corrige 26 vulnerabilidades',
+    category: 'Backend',
+    topics: ['.NET', 'ASP.NET Core', 'C#'],
+    publishedAt: '2026-12-08',
+    summary: [
+      'A Microsoft lançou em 8 de dezembro de 2026 as atualizações mensais do .NET: 10.0.16 e 11.0.1. Elas corrigem 26 vulnerabilidades, a maioria no ASP.NET Core, incluindo falhas de execução remota de código no runtime, no QUIC e no cliente NuGet.',
+      'O .NET 8 e o .NET 9 saíram do suporte em 10 de novembro de 2026 e não recebem mais esta correção.',
+    ],
+    highlights: [
+      'Novas versões: .NET 10.0.16 e .NET 11.0.1.',
+      '26 CVEs: execução remota de código, elevação de privilégio, vazamento de informação e muitas de negação de serviço.',
+      'Três pacotes NuGet fora do shared framework também precisam ser atualizados.',
+      '.NET 8 e 9 estão sem suporte desde novembro: a recomendação é migrar para o 10 ou o 11.',
+    ],
+    article: [
+      {
+        heading: 'O que é a atualização mensal',
+        paragraphs: [
+          'Todo mês a Microsoft publica versões de manutenção (servicing) do .NET com correções de bugs e de segurança. Em dezembro de 2026 saíram o .NET 11.0.1 e o .NET 10.0.16, a versão LTS. Os instaladores, as imagens de contêiner e os pacotes Linux já estão disponíveis.',
+        ],
+      },
+      {
+        heading: 'O que foi corrigido',
+        paragraphs: [
+          'São 26 vulnerabilidades. Há falhas de execução remota de código no próprio .NET, em duas partes do Microsoft QUIC (a base do HTTP/3) e no cliente NuGet que vem com o SDK 10. No ASP.NET Core há uma elevação de privilégio, um vazamento de informação e mais de uma dezena de falhas de negação de serviço, ou seja, formas de derrubar ou travar uma API.',
+          'O post não detalha cada falha. Os detalhes técnicos ficam nos avisos do Microsoft Security Response Center (MSRC), linkados a partir da página oficial.',
+        ],
+      },
+      {
+        heading: 'Pacotes que não atualizam sozinhos',
+        paragraphs: [
+          'Atualizar o runtime não basta para três pacotes que são distribuídos pelo NuGet e não fazem parte do shared framework: Microsoft.AspNetCore.Grpc.JsonTranscoding, System.Security.Cryptography.Cose e System.Net.Http.WinHttpHandler. Quem usa algum deles precisa subir a versão para 10.0.16 ou 11.0.1, recompilar e publicar a aplicação de novo.',
+        ],
+      },
+      {
+        heading: 'E quem ainda usa .NET 8 ou 9',
+        paragraphs: [
+          'O .NET 8 e o .NET 9 chegaram ao fim do suporte em 10 de novembro de 2026. Eles não recebem esta nem as próximas correções de segurança, por isso a Microsoft recomenda migrar já para o .NET 10 (suporte longo) ou para o .NET 11.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do .NET (Microsoft)',
+      url: 'https://devblogs.microsoft.com/dotnet/dotnet-and-dotnet-framework-december-2026-servicing-updates/',
+    },
+  },
+  {
+    id: 'keycloak-nodejs-adapter-eol',
+    title: 'Keycloak encerra o adaptador para Node.js',
+    category: 'Backend',
+    topics: ['Keycloak', 'Node.js'],
+    publishedAt: '2026-12-08',
+    summary: [
+      'O adaptador oficial do Keycloak para Node.js (keycloak-connect), marcado como obsoleto desde novembro de 2022, chegou ao fim da vida. Ele não terá novas versões e o repositório foi arquivado.',
+      'Quem ainda usa o adaptador deve trocar por uma biblioteca padrão de OpenID Connect e OAuth 2.0 para Node.js.',
+    ],
+    highlights: [
+      'Sem suporte e sem novas versões, nem de segurança.',
+      'Repositório keycloak-nodejs-connect arquivado.',
+      'Não há guia oficial de migração: a orientação é usar bibliotecas OIDC e OAuth 2.0 do ecossistema Node.js.',
+      'Para permissões (Authorization Services), checar as permissões dentro do token RPT ou usar os endpoints UMA.',
+    ],
+    article: [
+      {
+        heading: 'O que mudou',
+        paragraphs: [
+          'Em 8 de dezembro de 2026 o time do Keycloak anunciou o fim da vida do adaptador para Node.js. A biblioteca, que protegia aplicações Express com login pelo Keycloak, já estava obsoleta desde novembro de 2022. Agora ela não é mais suportada, não terá novas versões e o repositório no GitHub foi arquivado.',
+        ],
+      },
+      {
+        heading: 'Por que não há guia de migração',
+        paragraphs: [
+          'O plano era indicar bibliotecas alternativas e escrever um caminho de migração, mas outras prioridades atrasaram esse trabalho. Como já se passaram mais de quatro anos desde que o adaptador foi marcado como obsoleto, o time decidiu encerrar o suporte mesmo assim.',
+          'Na prática isso não deixa ninguém sem opção: o Keycloak fala OpenID Connect e OAuth 2.0, que são padrões abertos, e o próprio anúncio lembra que existem várias bibliotecas Node.js para esses padrões, mais completas do que o adaptador era.',
+        ],
+      },
+      {
+        heading: 'Quem usa Authorization Services',
+        paragraphs: [
+          'Para quem usava o adaptador para checar permissões finas, o anúncio dá dois caminhos. Se a aplicação recebe tokens RPT (que já trazem as permissões), basta passar a ler e validar as permissões de dentro do token. Se recebe tokens bearer comuns, a aplicação pode chamar os endpoints UMA do Keycloak para obter ou verificar as permissões.',
+          'O Keycloak também tem suporte experimental às APIs AuthZEN, um padrão pensado para deixar essa integração de autorização mais simples no futuro.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Keycloak',
+      url: 'https://www.keycloak.org/2026/12/node-js-connect-eol',
+    },
+  },
+  {
+    id: 'opentelemetry-signed-linux-packages',
+    title: 'OpenTelemetry: pacotes Linux assinados em packages.opentelemetry.io',
+    category: 'Dados & Infraestrutura',
+    topics: ['OpenTelemetry', '.NET', 'Node.js'],
+    publishedAt: '2026-12-08',
+    summary: [
+      'Os pacotes de sistema do OpenTelemetry para Linux, que instrumentam automaticamente aplicações Java, .NET, Node.js e Python, agora são assinados e servidos por um domínio oficial, packages.opentelemetry.io.',
+      'Antes eles ficavam no GitHub Pages e a instalação pedia para desligar a checagem de assinatura do apt e do dnf. Isso acabou.',
+    ],
+    highlights: [
+      'Pacotes DEB (Debian e Ubuntu) e RPM (Fedora e RHEL 9+), para x86_64 e aarch64.',
+      'Assinados no openSUSE Open Build Service, sem a chave privada passar pelo projeto.',
+      'Os repositórios antigos do GitHub Pages foram desligados: é preciso trocar a configuração.',
+      'O Collector ainda não faz parte do pacote: os dados saem por OTLP para localhost.',
+    ],
+    article: [
+      {
+        heading: 'O que são esses pacotes',
+        paragraphs: [
+          'Em julho o OpenTelemetry lançou pacotes de sistema para Linux: você instala um pacote, reinicia a aplicação e ela passa a gerar traces e métricas sem mudar código. O pacote opentelemetry instala tudo, e há pacotes separados para o injector e para a autoinstrumentação de Java, .NET, Node.js e Python.',
+          'Um detalhe importante: os pacotes de linguagem só sugerem o opentelemetry-injector. Sem ele, o agente fica no disco mas não é carregado nas aplicações, então ele precisa ser instalado junto.',
+        ],
+      },
+      {
+        heading: 'O que mudou em dezembro',
+        paragraphs: [
+          'A primeira versão tinha dois problemas: ficava hospedada no GitHub Pages, que não é feito para uso em produção, e os pacotes não eram assinados. O anúncio de 8 de dezembro de 2026 resolve os dois.',
+          'Agora os pacotes são construídos e assinados no openSUSE Open Build Service, que guarda a chave de assinatura no próprio servidor. Depois de cada lançamento, um workflow confere assinaturas e checksums e copia os arquivos para a CDN da CNCF; o endereço packages.opentelemetry.io aponta para lá. Cada pacote passa a ter lançamento próprio e versões antigas continuam disponíveis, o que facilita voltar atrás.',
+        ],
+      },
+      {
+        heading: 'Como instalar ou migrar',
+        paragraphs: [
+          'No Debian e no Ubuntu, você baixa a chave de assinatura para /etc/apt/keyrings, cria o arquivo de fonte apontando para ela e roda apt install opentelemetry. No Fedora e no RHEL, baixa o arquivo opentelemetry.repo para /etc/yum.repos.d e roda dnf install opentelemetry, já com a checagem de assinatura ligada.',
+          'Quem instalou pela versão de julho precisa migrar, porque os repositórios antigos foram removidos. No Debian e no Ubuntu é só apagar o arquivo opentelemetry.list antigo e adicionar a nova fonte; no RPM, o novo arquivo substitui o antigo no mesmo caminho.',
+        ],
+      },
+      {
+        heading: 'Limitações atuais',
+        paragraphs: [
+          'O OpenTelemetry Collector ainda não vem no pacote. Como a autoinstrumentação envia os dados por OTLP para localhost, os autores recomendam instalar um Collector no mesmo servidor para repassar os dados ao backend, como o Seq. No RHEL 9 e derivados, o Python padrão (3.9) não é suportado: use um Python mais novo, como o 3.11.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do OpenTelemetry',
+      url: 'https://opentelemetry.io/blog/2026/packages-opentelemetry-io/',
+    },
+  },
+  {
+    id: 'redis-8-12',
+    title: 'Redis 8.12: bitmaps comprimidos, expiração por membro em sets e menos memória',
+    category: 'Dados & Infraestrutura',
+    topics: ['Redis'],
+    publishedAt: '2026-12-08',
+    summary: [
+      'O Redis 8.12 traz várias novidades para economizar memória, como bitmaps comprimidos (Roaring) e uma nova estrutura interna para sorted sets grandes, além de recursos que simplificam a aplicação, como expiração por membro em sets e o comando ZMOVE para filas.',
+      'Os números de desempenho são benchmarks da própria Redis; o recomendado é medir com seus dados.',
+    ],
+    highlights: [
+      'Bitmaps Roaring opcionais: 57% menos memória e BITCOUNT 5,4 vezes mais rápido no teste da Redis.',
+      'Sorted sets grandes com até 63% menos memória, sem mudar comandos.',
+      'Cada membro de um set pode ter seu próprio tempo de expiração.',
+      'ZMOVE e BZMOVE movem itens entre filas de forma atômica.',
+      'Compressão SQ8 para índices vetoriais HNSW e proteção de chaves contra despejo (BLESS).',
+    ],
+    article: [
+      {
+        heading: 'Menos memória nas estruturas de dados',
+        paragraphs: [
+          'Um bitmap comum ocupa espaço proporcional ao maior bit usado: marcar só três usuários com IDs altos já pode custar mais de 100 MB. O 8.12 adiciona, como opção, a representação Roaring, que guarda só os blocos com bits ligados. BITOP e BITCOUNT funcionam com os dois formatos, e ela é ativada com bitmap-default-roaring yes.',
+          'Sorted sets grandes trocaram a skip list por uma B+ tree compacta com índice hash, gastando até 63% menos memória sem mudar ZADD ou ZRANGE. Documentos JSON também ficaram até 32% menores na memória.',
+        ],
+      },
+      {
+        heading: 'Recursos que simplificam a aplicação',
+        paragraphs: [
+          'Agora cada membro de um set pode ter seu próprio TTL. Um exemplo: o direito de um cliente a uma oferta de boas-vindas expira sozinho, e a aplicação só precisa verificar se ele ainda está no set, sem job de limpeza.',
+          'Para filas, o ZMOVE move de forma atômica itens de um sorted set para outro, como da fila de prontos para a de em processamento, e o BZMOVE espera até chegar um item. Já o BLESS protege algumas chaves importantes, como configurações, de serem removidas quando a memória enche.',
+        ],
+      },
+      {
+        heading: 'Busca vetorial e observabilidade',
+        paragraphs: [
+          'Índices vetoriais HNSW ganharam a compressão opcional SQ8, que guarda os vetores em 8 bits: no teste da Redis, cerca de 70% menos memória no índice mantendo perto de 99% de recall. Atualizar só um campo comum de um documento também deixou de reindexar o vetor inteiro.',
+          'Em Streams, a opção stream-stats yes passa a coletar estatísticas de grupos de consumidores, pendências e consumidores, vistas com INFO STREAMS.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Redis',
+      url: 'https://redis.io/blog/more-room-for-your-data-and-simpler-application-workflows-in-redis-812/',
+    },
+  },
   {
     id: 'seq-2026-2',
     title: 'Seq 2026.2: span links nos traces, SCIM e novas formas de login com Entra ID',
