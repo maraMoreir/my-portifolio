@@ -3,9 +3,6 @@ import { formatDate } from './formatDate';
 
 describe('formatDate', () => {
   it('formats a date-only string without shifting the calendar day', () => {
-    // Regression guard: new Date('2024-02-15') parses as UTC midnight,
-    // which rolls back to Feb 14 when formatted in a negative-UTC-offset
-    // timezone (e.g. America/Sao_Paulo).
     expect(formatDate('2024-02-15')).toBe('15 de fevereiro de 2024');
   });
 

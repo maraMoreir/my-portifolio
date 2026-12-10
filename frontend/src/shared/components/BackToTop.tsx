@@ -36,7 +36,6 @@ const Button = styled(motion.button)`
   }
 `;
 
-/** Rocket button that appears after some scrolling and flies the visitor back to the top. */
 export const BackToTop: React.FC = () => {
   const [visible, setVisible] = useState(false);
   const [launching, setLaunching] = useState(false);

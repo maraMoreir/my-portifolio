@@ -6,13 +6,10 @@ import { TaxReformRadar } from './TaxReformRadar';
 import { getRadarStats, searchRadarNews, type RadarNews } from '../../services/radarService';
 import { pageList } from './radarUtils';
 
-// styled-components' test build expects a global React (no other test in
-// this repo renders a styled component yet), so expose it before imports run.
 await vi.hoisted(async () => {
   (globalThis as { React?: unknown }).React = await import('react');
 });
 
-// framer-motion's whileInView (used by SectionTitle) needs this; jsdom has none.
 class NoopIntersectionObserver {
   observe() {}
   unobserve() {}
@@ -26,7 +23,6 @@ vi.stubGlobal('IntersectionObserver', NoopIntersectionObserver);
 vi.mock('../../config/env', () => ({ env: { hasApi: true, apiBaseUrl: '/api' } }));
 vi.mock('../../services/radarService', () => ({ searchRadarNews: vi.fn(), getRadarStats: vi.fn() }));
 vi.mock('../../shared/animations/FadeInWhenVisible', () => ({
-  // Plain pass-through: framer-motion's in-view animation never fires in jsdom.
   FadeInWhenVisible: ({ children }: { children: unknown }) => children,
 }));
 
@@ -52,7 +48,6 @@ const pageOf = (items: RadarNews[], page = 1, totalPages = 1, totalItems = items
 
 const NO_RETRIES: number[] = [];
 
-// No retry waits in tests.
 const renderRadar = () =>
   render(
     <ThemeProvider theme={theme}>
@@ -80,7 +75,7 @@ describe('TaxReformRadar', () => {
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByText(/Contábeis · Publicado em 3 de dezembro de 2026/)).toBeInTheDocument();
-    expect(screen.getAllByText('Nota Técnica')).toHaveLength(2); // type badge + topic tag
+    expect(screen.getAllByText('Nota Técnica')).toHaveLength(2);
     expect(screen.getByText('Layouts XML e validações')).toBeInTheDocument();
   });
 

@@ -7,13 +7,10 @@ import { Projects } from '../features/projects/Projects';
 import { News } from '../features/news/News';
 import { Reveal } from '../shared/animations/Reveal';
 
-// The Radar (API calls, filters, pages) is its own file, loaded right after the
-// rest of the page instead of being part of the first download.
 const TaxReformRadar = lazy(() =>
   import('../features/radar/TaxReformRadar').then((module) => ({ default: module.TaxReformRadar })),
 );
 
-/** Route "/": the landing page, with the sections in the order of Silmara's page map. */
 export const HomePage: React.FC = () => (
   <>
     <Hero />

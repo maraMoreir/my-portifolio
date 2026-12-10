@@ -25,17 +25,17 @@ public class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
-        catch (Exception ex)
+        catch (Exception exception)
         {
-            var (statusCode, title) = MapException(ex);
+            var (statusCode, title) = MapException(exception);
 
             if (statusCode >= 500)
             {
-                _logger.LogError(ex, "Unhandled exception processing {Method} {Path}", context.Request.Method, context.Request.Path);
+                _logger.LogError(exception, "Unhandled exception processing {Method} {Path}", context.Request.Method, context.Request.Path);
             }
             else
             {
-                _logger.LogWarning("{Title}: {Message}", title, ex.Message);
+                _logger.LogWarning("{Title}: {Message}", title, exception.Message);
             }
 
             context.Response.ContentType = "application/problem+json";
@@ -45,14 +45,14 @@ public class ExceptionHandlingMiddleware
             {
                 Status = statusCode,
                 Title = title,
-                Detail = statusCode < 500 ? ex.Message : "Ocorreu um erro inesperado.",
+                Detail = statusCode < 500 ? exception.Message : "Ocorreu um erro inesperado.",
             };
 
             await context.Response.WriteAsJsonAsync(problem);
         }
     }
 
-    private static (int StatusCode, string Title) MapException(Exception ex) => ex switch
+    private static (int StatusCode, string Title) MapException(Exception exception) => exception switch
     {
         ArgumentException or InvalidOperationException => (StatusCodes.Status400BadRequest, "Requisição inválida"),
         _ => (StatusCodes.Status500InternalServerError, "Erro interno"),

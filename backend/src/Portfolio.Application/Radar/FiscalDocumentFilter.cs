@@ -13,9 +13,6 @@ namespace Portfolio.Application.Radar;
 /// </summary>
 public static partial class FiscalDocumentFilter
 {
-    // Fiscal documents: topic label -> pattern (text is already accent-free
-    // and lower-case). The (?![\w-]) tail keeps "cte" from matching inside
-    // words like "cte-commerce".
     private static readonly (string Topic, Regex Pattern)[] DocumentRules =
     [
         ("NF-e", new Regex(@"\bnf-?e(?![\w-])|\bnota fiscal eletronica\b|\bnotas fiscais eletronicas\b", RegexOptions.Compiled)),
@@ -36,7 +33,6 @@ public static partial class FiscalDocumentFilter
         ("Documentos fiscais", new Regex(@"\bdocumentos? fisca(l|is)\b|\bdf-?e(?![\w-])|\bnotas? fisca(l|is)\b|\bdanfe\b", RegexOptions.Compiled)),
     ];
 
-    // Tax reform: any of these is enough on its own.
     private static readonly (string Topic, Regex Pattern)[] ReformRules =
     [
         ("IBS", new Regex(@"\bibs\b|\bimposto sobre bens e servicos\b", RegexOptions.Compiled)),
@@ -45,31 +41,26 @@ public static partial class FiscalDocumentFilter
         ("Reforma Tributária", new Regex(@"\breforma tributaria\b|\bsplit payment\b|\bcomite gestor\b|\b(lc|lei complementar|plp) (n[oº°]\.? ?)?(214|108)\b", RegexOptions.Compiled)),
     ];
 
-    // ISS is tagged, but only counts when the headline is also about the
-    // reform or a fiscal document (plain municipal ISS news is left out).
     private static readonly Regex IssPattern = new(@"\biss(qn)?\b", RegexOptions.Compiled);
 
-    // Legislation is tagged too, but like ISS only on headlines already in scope.
     private static readonly Regex LegislationPattern = new(
         @"\b(lei|leis|lc|plp|decreto|portaria|instrucao normativa|in rfb|resolucao|medida provisoria|regulamenta\w*|sancion\w*|convenio icms)\b",
         RegexOptions.Compiled);
 
     private static readonly HashSet<string> GenericDocumentTopics = ["Documentos fiscais", "Nota Técnica", "Ajuste SINIEF", "Ato COTEPE"];
 
-    /// <summary>Returns the matched topics, or an empty list if the headline isn't about the reform or fiscal documents.</summary>
     public static IReadOnlyList<string> Match(string title)
     {
         var text = Normalize(title);
-        var documents = DocumentRules.Where(r => r.Pattern.IsMatch(text)).Select(r => r.Topic).ToList();
-        var reform = ReformRules.Where(r => r.Pattern.IsMatch(text)).Select(r => r.Topic).ToList();
+        var documents = DocumentRules.Where(rule => rule.Pattern.IsMatch(text)).Select(rule => rule.Topic).ToList();
+        var reform = ReformRules.Where(rule => rule.Pattern.IsMatch(text)).Select(rule => rule.Topic).ToList();
 
         if (documents.Count == 0 && reform.Count == 0)
         {
             return [];
         }
 
-        // "Documentos fiscais" is the generic bucket: drop it when a specific document was named.
-        if (documents.Contains("Documentos fiscais") && documents.Any(t => !GenericDocumentTopics.Contains(t)))
+        if (documents.Contains("Documentos fiscais") && documents.Any(topic => !GenericDocumentTopics.Contains(topic)))
         {
             documents.Remove("Documentos fiscais");
         }
@@ -88,22 +79,21 @@ public static partial class FiscalDocumentFilter
         return topics;
     }
 
-    /// <summary>Lower-case, accent-free, single-spaced — also used to dedup headlines.</summary>
     public static string Normalize(string text)
     {
         var decomposed = text.Normalize(NormalizationForm.FormD);
         var builder = new StringBuilder(decomposed.Length);
-        foreach (var c in decomposed)
+        foreach (var character in decomposed)
         {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+            if (CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)
             {
-                builder.Append(c);
+                builder.Append(character);
             }
         }
 
-        return Whitespace().Replace(builder.ToString().Normalize(NormalizationForm.FormC).ToLowerInvariant(), " ").Trim();
+        return WhitespaceRegex().Replace(builder.ToString().Normalize(NormalizationForm.FormC).ToLowerInvariant(), " ").Trim();
     }
 
     [GeneratedRegex(@"\s+")]
-    private static partial Regex Whitespace();
+    private static partial Regex WhitespaceRegex();
 }

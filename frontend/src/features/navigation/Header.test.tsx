@@ -5,14 +5,11 @@ import { ThemeProvider } from 'styled-components';
 import { theme } from '../../theme/theme';
 import { Header } from './Header';
 
-// styled-components 6.3 checks a global `React` while its module loads; the
-// app gets it from the JSX runtime, but in jsdom it has to be set up front.
 await vi.hoisted(async () => {
   (globalThis as unknown as { React: unknown }).React = await import('react');
 });
 
 beforeAll(() => {
-  // jsdom doesn't ship IntersectionObserver (used for the active-section highlight).
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -35,7 +32,7 @@ describe('Header — menu', () => {
   it('follows the order Sobre, Radar, Blog, Tecnologias, Projetos, Contato, without Admin', () => {
     renderHeader();
     const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
-    const labels = Array.from(nav.querySelectorAll('a')).map((a) => a.textContent);
+    const labels = Array.from(nav.querySelectorAll('a')).map((link) => link.textContent);
     expect(labels).toEqual(['Sobre', 'Radar da Reforma', 'Blog', 'Tecnologias', 'Projetos', 'Contato']);
     expect(labels).not.toContain('IA');
   });
@@ -46,8 +43,8 @@ describe('Header — address', () => {
     const { fireEvent } = await import('@testing-library/react');
     const { useLocation } = await import('react-router-dom');
     const Spy = () => {
-      const l = useLocation();
-      return <output data-testid="url">{l.pathname + l.hash}</output>;
+      const location = useLocation();
+      return <output data-testid="url">{location.pathname + location.hash}</output>;
     };
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -58,9 +55,9 @@ describe('Header — address', () => {
       </MemoryRouter>,
     );
     const nav = screen.getByRole('navigation', { name: 'Navegação principal' });
-    fireEvent.click(Array.from(nav.querySelectorAll('a')).find((a) => a.textContent === 'Blog')!);
+    fireEvent.click(Array.from(nav.querySelectorAll('a')).find((link) => link.textContent === 'Blog')!);
     expect(screen.getByTestId('url')).toHaveTextContent('/#novidades');
-    fireEvent.click(Array.from(nav.querySelectorAll('a')).find((a) => a.textContent === 'Sobre')!);
+    fireEvent.click(Array.from(nav.querySelectorAll('a')).find((link) => link.textContent === 'Sobre')!);
     expect(screen.getByTestId('url')).toHaveTextContent('/#sobre');
   });
 });

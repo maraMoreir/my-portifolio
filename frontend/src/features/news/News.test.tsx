@@ -9,7 +9,6 @@ import { CATEGORIES, NEWS_ITEMS, type NewsItem } from './newsData';
 import { filterNews, PAGE_SIZE } from './newsUtils';
 import { TECH_CATEGORIES } from '../about/technologiesData';
 
-// styled-components' test build expects a global React (see TaxReformRadar.test.tsx).
 await vi.hoisted(async () => {
   (globalThis as { React?: unknown }).React = await import('react');
 });
@@ -60,30 +59,30 @@ const renderArticle = (id: string, items: NewsItem[]) =>
 
 describe('news data', () => {
   it('uses the technology names of the Tecnologias section', () => {
-    const known = new Set(TECH_CATEGORIES.flatMap((c) => c.techs));
-    const unknown = NEWS_ITEMS.flatMap((n) => n.topics).filter((t) => !known.has(t));
+    const known = new Set(TECH_CATEGORIES.flatMap((category) => category.techs));
+    const unknown = NEWS_ITEMS.flatMap((newsItem) => newsItem.topics).filter((topic) => !known.has(topic));
     expect(unknown).toEqual([]);
   });
 
   it('every item has a summary, main points, an article, a known category and an https source', () => {
-    for (const n of NEWS_ITEMS) {
-      expect(n.summary.length).toBeGreaterThan(0);
-      expect(n.highlights.length).toBeGreaterThan(0);
-      expect(n.article.length).toBeGreaterThan(1);
-      for (const section of n.article) {
+    for (const newsItem of NEWS_ITEMS) {
+      expect(newsItem.summary.length).toBeGreaterThan(0);
+      expect(newsItem.highlights.length).toBeGreaterThan(0);
+      expect(newsItem.article.length).toBeGreaterThan(1);
+      for (const section of newsItem.article) {
         expect(section.heading.trim()).not.toBe('');
         expect(section.paragraphs.length).toBeGreaterThan(0);
       }
-      expect(n.id).toMatch(/^[a-z0-9-]+$/);
-      expect(CATEGORIES).toContain(n.category);
-      expect(n.topics.length).toBeGreaterThan(0);
-      expect(new URL(n.source.url).protocol).toBe('https:');
-      expect(n.publishedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(newsItem.id).toMatch(/^[a-z0-9-]+$/);
+      expect(CATEGORIES).toContain(newsItem.category);
+      expect(newsItem.topics.length).toBeGreaterThan(0);
+      expect(new URL(newsItem.source.url).protocol).toBe('https:');
+      expect(newsItem.publishedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
 
   it('ids are unique', () => {
-    expect(new Set(NEWS_ITEMS.map((n) => n.id)).size).toBe(NEWS_ITEMS.length);
+    expect(new Set(NEWS_ITEMS.map((newsItem) => newsItem.id)).size).toBe(NEWS_ITEMS.length);
   });
 });
 
@@ -95,12 +94,12 @@ describe('filterNews', () => {
   ];
 
   it('sorts newest first', () => {
-    expect(filterNews(all, { category: null, topic: null }).map((n) => n.id)).toEqual(['b', 'c', 'a']);
+    expect(filterNews(all, { category: null, topic: null }).map((newsItem) => newsItem.id)).toEqual(['b', 'c', 'a']);
   });
 
   it('filters by category and technology', () => {
-    expect(filterNews(all, { category: 'Backend', topic: null }).map((n) => n.id)).toEqual(['c', 'a']);
-    expect(filterNews(all, { category: 'Backend', topic: '.NET' }).map((n) => n.id)).toEqual(['c']);
+    expect(filterNews(all, { category: 'Backend', topic: null }).map((newsItem) => newsItem.id)).toEqual(['c', 'a']);
+    expect(filterNews(all, { category: 'Backend', topic: '.NET' }).map((newsItem) => newsItem.id)).toEqual(['c']);
   });
 });
 
@@ -140,8 +139,8 @@ describe('News', () => {
   });
 
   it('paginates when there are more items than fit on a page', () => {
-    const many = Array.from({ length: PAGE_SIZE + 2 }, (_, i) =>
-      item(`n${i}`, 'Backend', ['C#'], `2026-01-${String(i + 1).padStart(2, '0')}`),
+    const many = Array.from({ length: PAGE_SIZE + 2 }, (_, index) =>
+      item(`n${index}`, 'Backend', ['C#'], `2026-01-${String(index + 1).padStart(2, '0')}`),
     );
     Element.prototype.scrollIntoView = vi.fn();
     renderNews(many);

@@ -14,12 +14,10 @@ public class RadarNewsItem
     public DateTime PublishedAt { get; private set; }
     public DateTime CollectedAt { get; private set; }
 
-    /// <summary>Fiscal-document topics matched in the headline, comma-separated (e.g. "NF-e,IBS/CBS").</summary>
     public string Topics { get; private set; } = string.Empty;
 
     private RadarNewsItem()
     {
-        // EF Core materialization.
     }
 
     public RadarNewsItem(string title, string url, string source, DateTime publishedAt, IEnumerable<string> topics)
@@ -43,7 +41,6 @@ public class RadarNewsItem
         Topics = string.Join(',', topics.Distinct());
     }
 
-    /// <summary>Replaces the topics (used when the classification rules change).</summary>
     public bool UpdateTopics(IEnumerable<string> topics)
     {
         var joined = string.Join(',', topics.Distinct());

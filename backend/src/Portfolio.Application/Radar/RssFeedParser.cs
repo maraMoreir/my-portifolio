@@ -17,27 +17,27 @@ public static class RssFeedParser
 
     public static IReadOnlyList<FeedItem> Parse(string xml, string fallbackSource)
     {
-        XDocument doc;
+        XDocument document;
         try
         {
-            doc = XDocument.Parse(xml, LoadOptions.None);
+            document = XDocument.Parse(xml, LoadOptions.None);
         }
         catch (XmlException)
         {
             return [];
         }
 
-        var channelTitle = doc.Root?.Element("channel")?.Element("title")?.Value;
+        var channelTitle = document.Root?.Element("channel")?.Element("title")?.Value;
         var items = new List<FeedItem>();
 
-        foreach (var item in doc.Descendants("item"))
+        foreach (var item in document.Descendants("item"))
         {
             var title = Clean(item.Element("title")?.Value);
             var link = item.Element("link")?.Value?.Trim();
             var source = Clean(item.Element("source")?.Value);
             if (string.IsNullOrEmpty(source))
             {
-                source = Clean(channelTitle) is { Length: > 0 } ct ? ct : fallbackSource;
+                source = Clean(channelTitle) is { Length: > 0 } cleanChannelTitle ? cleanChannelTitle : fallbackSource;
             }
 
             if (string.IsNullOrEmpty(title) || !IsHttpUrl(link))
@@ -54,10 +54,10 @@ public static class RssFeedParser
             items.Add(new FeedItem(title, link!, source, ParseDate(item.Element("pubDate")?.Value)));
         }
 
-        foreach (var entry in doc.Descendants(Atom + "entry"))
+        foreach (var entry in document.Descendants(Atom + "entry"))
         {
             var title = Clean(entry.Element(Atom + "title")?.Value);
-            var link = entry.Elements(Atom + "link").FirstOrDefault(l => (string?)l.Attribute("rel") is null or "alternate")?.Attribute("href")?.Value;
+            var link = entry.Elements(Atom + "link").FirstOrDefault(linkElement => (string?)linkElement.Attribute("rel") is null or "alternate")?.Attribute("href")?.Value;
             if (string.IsNullOrEmpty(title) || !IsHttpUrl(link))
             {
                 continue;
@@ -83,12 +83,10 @@ public static class RssFeedParser
             return DateTime.UtcNow;
         }
 
-        // RFC 822 ("Thu, 03 Dec 2026 14:30:00 GMT"): drop the weekday, since
-        // .NET rejects the whole date when a feed gets the weekday wrong.
-        var comma = value.IndexOf(',');
-        if (comma is > 0 and < 5)
+        var commaIndex = value.IndexOf(',');
+        if (commaIndex is > 0 and < 5)
         {
-            value = value[(comma + 1)..];
+            value = value[(commaIndex + 1)..];
         }
 
         if (DateTimeOffset.TryParse(value.Trim().Replace("GMT", "+0000").Replace("UTC", "+0000"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed))

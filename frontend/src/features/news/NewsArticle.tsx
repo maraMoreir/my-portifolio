@@ -138,11 +138,6 @@ const NotFound = styled.p`
 
 const BACK = '/#novidades';
 
-/**
- * Full article of one "Novidades" item: the card summary as the lead, the
- * longer didactic article, the main points and, at the end, the official
- * source. Rendered by the route page pages/NewsArticlePage.tsx.
- */
 export const NewsArticle: React.FC<{ id: string | undefined; items?: NewsItem[] }> = ({ id, items = NEWS_ITEMS }) => {
   const item = findNewsItem(items, id);
 
@@ -167,21 +162,21 @@ export const NewsArticle: React.FC<{ id: string | undefined; items?: NewsItem[] 
               <Title>{item.title}</Title>
               <Meta>Publicado em {formatDate(item.publishedAt)}</Meta>
               <Topics>
-                {item.topics.map((t) => (
-                  <Tag key={t}>{t}</Tag>
+                {item.topics.map((itemTopic) => (
+                  <Tag key={itemTopic}>{itemTopic}</Tag>
                 ))}
               </Topics>
               <Lead>
-                {item.summary.map((p) => (
-                  <p key={p}>{p}</p>
+                {item.summary.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
                 ))}
               </Lead>
               <Body>
                 {item.article.map((section) => (
                   <section key={section.heading}>
                     <h2>{section.heading}</h2>
-                    {section.paragraphs.map((p) => (
-                      <p key={p}>{p}</p>
+                    {section.paragraphs.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
                     ))}
                   </section>
                 ))}
@@ -189,8 +184,8 @@ export const NewsArticle: React.FC<{ id: string | undefined; items?: NewsItem[] 
               <Highlights>
                 <h2>Principais pontos</h2>
                 <ul>
-                  {item.highlights.map((h) => (
-                    <li key={h}>{h}</li>
+                  {item.highlights.map((highlight) => (
+                    <li key={highlight}>{highlight}</li>
                   ))}
                 </ul>
               </Highlights>

@@ -12,7 +12,6 @@ export const Container = styled.div<{ $maxWidth?: string }>`
 `;
 
 export const Section = styled.section<{ $background?: string }>`
-  /* Same, moderate gap around every section. */
   padding: ${({ theme }) => theme.spacing.xl} 0;
   background: ${({ $background }) => $background || 'transparent'};
   display: flex;

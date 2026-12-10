@@ -1,9 +1,9 @@
-import React from "react";
-import styled from "styled-components";
-import { motion } from "framer-motion";
-import { Container, Section } from "../../shared/components/Layout";
-import { BlackHole } from "./BlackHole";
-import { IconTile } from "../../shared/components/IconTile";
+import React from 'react';
+import styled from 'styled-components';
+import { motion } from 'framer-motion';
+import { Container, Section } from '../../shared/components/Layout';
+import { BlackHole } from './BlackHole';
+import { IconTile } from '../../shared/components/IconTile';
 import {
   Activity,
   CloudUpload,
@@ -14,13 +14,10 @@ import {
   Layers,
   MessagesSquare,
   Network,
-} from "lucide-react";
+} from 'lucide-react';
 
-// `main` already offsets the fixed header (64px). The scroll margin makes
-// "Sobre" land on the very top of the page instead of under the menu.
 const HeroContainer = styled(Section)`
   min-height: auto;
-  /* Room for the black hole that hangs from the top of the page. */
   padding-top: clamp(110px, 11vw, 160px);
   scroll-margin-top: 64px;
   display: flex;
@@ -29,8 +26,6 @@ const HeroContainer = styled(Section)`
   overflow: hidden;
 `;
 
-// Two columns on desktop: her text on the left, the areas on the right.
-// Stacked (text first) on tablets and phones.
 const AboutLayout = styled.div`
   position: relative;
   z-index: 1;
@@ -45,7 +40,6 @@ const AboutLayout = styled.div`
   }
 `;
 
-// Glass card holding the bio, in the same style as the area cards.
 const HeroContent = styled(motion.div)`
   display: flex;
   flex-direction: column;
@@ -53,9 +47,7 @@ const HeroContent = styled(motion.div)`
   gap: ${({ theme }) => theme.spacing.sm};
   text-align: left;
   padding: ${({ theme }) => theme.spacing.md} ${({ theme }) => theme.spacing.lg};
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01) 40%),
-    rgba(5, 1, 15, 0.45);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01) 40%), rgba(5, 1, 15, 0.45);
   backdrop-filter: blur(3px) saturate(140%);
   -webkit-backdrop-filter: blur(3px) saturate(140%);
   border: 1px solid rgba(179, 136, 255, 0.22);
@@ -81,7 +73,6 @@ const Role = styled(motion.p)`
   font-weight: 600;
   color: ${({ theme }) => theme.colors.glow};
 
-  /* One line on desktop; it may wrap only on narrow screens. */
   @media (min-width: ${({ theme }) => theme.breakpoints.desktop}) {
     white-space: nowrap;
   }
@@ -97,7 +88,6 @@ const HeroHeading = styled.div`
   }
 `;
 
-// Bio text inside the glass card, a bit smaller than before.
 const Description = styled.p`
   font-size: ${({ theme }) => theme.fontSizes.sm};
   color: rgba(236, 232, 245, 0.88);
@@ -126,11 +116,7 @@ const InterestCard = styled(motion.li)`
   align-items: center;
   gap: ${({ theme }) => theme.spacing.md};
   padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
-  /* Glass: the menu's dark tone, translucent, with a light sheen on top so
-     the stars and nebulas show softly through. */
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01) 40%),
-    rgba(5, 1, 15, 0.45);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01) 40%), rgba(5, 1, 15, 0.45);
   backdrop-filter: blur(3px) saturate(140%);
   -webkit-backdrop-filter: blur(3px) saturate(140%);
   border: 1px solid rgba(179, 136, 255, 0.22);
@@ -147,13 +133,11 @@ const InterestCard = styled(motion.li)`
     box-shadow: ${({ theme }) => theme.shadows.glowStrong};
   }
 
-  /* An odd last card spans both columns instead of sitting alone. */
   &:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     justify-content: center;
   }
 
-  /* On phones: two per row, planet above the title. */
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     flex-direction: column;
     justify-content: center;
@@ -175,15 +159,15 @@ const InterestTitle = styled.h3`
 `;
 
 const interests = [
-  { icon: Network, title: "Integração de Sistemas" },
-  { icon: MessagesSquare, title: "Mensageria" },
-  { icon: Layers, title: "Arquitetura Backend" },
-  { icon: CloudUpload, title: "Cloud e Deploy Contínuo" },
-  { icon: Activity, title: "Observabilidade" },
-  { icon: Gauge, title: "Performance e Segurança" },
-  { icon: FlaskConical, title: "Testes Automatizados" },
-  { icon: KeyRound, title: "Autenticação e Autorização" },
-  { icon: FileText, title: "Sistemas Fiscais Eletrônicos" },
+  { icon: Network, title: 'Integração de Sistemas' },
+  { icon: MessagesSquare, title: 'Mensageria' },
+  { icon: Layers, title: 'Arquitetura Backend' },
+  { icon: CloudUpload, title: 'Cloud e Deploy Contínuo' },
+  { icon: Activity, title: 'Observabilidade' },
+  { icon: Gauge, title: 'Performance e Segurança' },
+  { icon: FlaskConical, title: 'Testes Automatizados' },
+  { icon: KeyRound, title: 'Autenticação e Autorização' },
+  { icon: FileText, title: 'Sistemas Fiscais Eletrônicos' },
 ];
 
 const fadeUp = (delay: number) => ({
@@ -201,20 +185,26 @@ export const Hero: React.FC = () => {
           <Name {...fadeUp(0)}>Silmara Moreira</Name>
           <Role {...fadeUp(0.05)}>.NET, ASP.NET Core - Integrações SAP &amp; Soluções Fiscais</Role>
         </HeroHeading>
-        {/* The bio card and the areas grid share one row, so both get the same height. */}
         <AboutLayout>
           <HeroContent {...fadeUp(0.1)}>
             <Description>
-              Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Desde 2020, ajudo empresas a conectarem seus processos de negócio por meio de arquiteturas resilientes e da modernização de sistemas legados.
+              Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Desde
+              2020, ajudo empresas a conectarem seus processos de negócio por meio de arquiteturas resilientes e da
+              modernização de sistemas legados.
             </Description>
             <Description>
-              Atualmente, na Invent Software, atuo no desenvolvimento do módulo de Documentos Fiscais Eletrônicos integrado ao SAP Business One e aos serviços da SEFAZ.
+              Atualmente, na Invent Software, atuo no desenvolvimento do módulo de Documentos Fiscais Eletrônicos
+              integrado ao SAP Business One e aos serviços da SEFAZ.
             </Description>
             <Description>
-              Antes disso, na Action Consultoria e na Liberty Group IT, participei de projetos complexos de integração com ERP SAP, soluções envolvendo produtos Thomson Reuters, automação de fluxos operacionais e evolução de plataformas legadas.
+              Antes disso, na Action Consultoria e na Liberty Group IT, participei de projetos complexos de integração
+              com ERP SAP, soluções envolvendo produtos Thomson Reuters, automação de fluxos operacionais e evolução de
+              plataformas legadas.
             </Description>
             <Description>
-              Graduada em Análise e Desenvolvimento de Sistemas e pós-graduanda (MBA) em Engenharia de Software com IA, aplico boas práticas de arquitetura para construir soluções escaláveis, sustentáveis e preparadas para regras de negócio complexas.
+              Graduada em Análise e Desenvolvimento de Sistemas e pós-graduanda (MBA) em Engenharia de Software com IA,
+              aplico boas práticas de arquitetura para construir soluções escaláveis, sustentáveis e preparadas para
+              regras de negócio complexas.
             </Description>
           </HeroContent>
 

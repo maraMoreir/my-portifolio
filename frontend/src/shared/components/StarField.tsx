@@ -1,14 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import styled from 'styled-components';
 
-// Starry background from the 2023 portfolio (a slowly turning sphere of
-// points), redrawn with a plain 2D canvas so the site doesn't ship three.js.
 const Canvas = styled.canvas`
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  /* Behind all page content; the cards cover it like the menu does. */
   z-index: -1;
   pointer-events: none;
 `;
@@ -22,10 +19,12 @@ type Star = { x: number; y: number; z: number };
 
 const randomPointInSphere = (radius: number): Star => {
   for (;;) {
-    const x = Math.random() * 2 - 1;
-    const y = Math.random() * 2 - 1;
-    const z = Math.random() * 2 - 1;
-    if (x * x + y * y + z * z <= 1) return { x: x * radius, y: y * radius, z: z * radius };
+    const randomX = Math.random() * 2 - 1;
+    const randomY = Math.random() * 2 - 1;
+    const randomZ = Math.random() * 2 - 1;
+    if (randomX ** 2 + randomY ** 2 + randomZ ** 2 <= 1) {
+      return { x: randomX * radius, y: randomY * radius, z: randomZ * radius };
+    }
   }
 };
 
@@ -37,7 +36,6 @@ export const StarField: React.FC = () => {
     const context = canvas?.getContext('2d');
     if (!canvas || !context) return;
 
-    // Fewer stars on small screens: same look, less work per frame.
     const count = window.innerWidth < 768 ? 1000 : 1700;
     const stars = Array.from({ length: count }, () => randomPointInSphere(SPHERE_RADIUS));
 
@@ -65,24 +63,23 @@ export const StarField: React.FC = () => {
       const sinX = Math.sin(rotationX);
       const cosY = Math.cos(rotationY);
       const sinY = Math.sin(rotationY);
-      const cosT = Math.cos(TILT);
-      const sinT = Math.sin(TILT);
+      const cosTilt = Math.cos(TILT);
+      const sinTilt = Math.sin(TILT);
       const scale = height / 2 / Math.tan(HALF_FOV);
 
       for (const star of stars) {
-        // Spin around X, then Y, then the fixed 45° tilt around Z.
-        const y1 = star.y * cosX - star.z * sinX;
-        const z1 = star.y * sinX + star.z * cosX;
-        const x2 = star.x * cosY + z1 * sinY;
-        const z2 = -star.x * sinY + z1 * cosY;
-        const x3 = x2 * cosT - y1 * sinT;
-        const y3 = x2 * sinT + y1 * cosT;
+        const rotatedY = star.y * cosX - star.z * sinX;
+        const rotatedZ = star.y * sinX + star.z * cosX;
+        const spunX = star.x * cosY + rotatedZ * sinY;
+        const spunZ = -star.x * sinY + rotatedZ * cosY;
+        const tiltedX = spunX * cosTilt - rotatedY * sinTilt;
+        const tiltedY = spunX * sinTilt + rotatedY * cosTilt;
 
-        const depth = CAMERA_DISTANCE - z2;
+        const depth = CAMERA_DISTANCE - spunZ;
         if (depth < 0.05) continue;
 
-        const screenX = width / 2 + (x3 / depth) * scale;
-        const screenY = height / 2 - (y3 / depth) * scale;
+        const screenX = width / 2 + (tiltedX / depth) * scale;
+        const screenY = height / 2 - (tiltedY / depth) * scale;
         if (screenX < 0 || screenX > width || screenY < 0 || screenY > height) continue;
 
         const size = Math.min(0.9 / depth, 2.4);

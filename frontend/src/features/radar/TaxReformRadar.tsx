@@ -8,7 +8,8 @@ import { formatDate } from '../../shared/utils/formatDate';
 import { env } from '../../config/env';
 import { searchRadarNews, type RadarPage } from '../../services/radarService';
 import { Intro, LiveBadge, Lead } from '../../shared/components/SectionIntro';
-import { PAGE_SIZE, TOPIC_GROUPS, pageList, type TopicFilter } from './radarUtils';
+import { Pagination } from '../../shared/components/Pagination';
+import { PAGE_SIZE, TOPIC_GROUPS, type TopicFilter } from './radarUtils';
 import { impactLevel, isNewTechnicalNote, isOfficialSource, newsAgency, newsImpacts, newsType } from './radarInsights';
 
 const RadarSection = styled(Section)`
@@ -78,8 +79,6 @@ const Impact = styled.div<{ $level: keyof typeof IMPACT_COLORS }>`
   }
 `;
 
-// Content stays right under the title; only the link is pinned to the bottom
-// so cards of different lengths in a row still line up there.
 const SourceLink = styled.span`
   margin-top: auto;
   padding-top: ${({ theme }) => theme.spacing.md};
@@ -166,71 +165,22 @@ const RetryButton = styled.button`
   }
 `;
 
-const Pagination = styled.nav`
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${({ theme }) => theme.spacing.xs};
-  justify-content: center;
-  align-items: center;
-  margin-top: ${({ theme }) => theme.spacing.xl};
-`;
-
-const PageButton = styled.button<{ $active?: boolean }>`
-  min-width: 40px;
-  height: 40px;
-  padding: 0 ${({ theme }) => theme.spacing.sm};
-  border-radius: ${({ theme }) => theme.radius.sm};
-  border: 1px solid ${({ $active, theme }) => ($active ? theme.colors.primary : 'rgba(255, 255, 255, 0.15)')};
-  background: ${({ $active, theme }) => ($active ? theme.colors.primary : 'rgba(255, 255, 255, 0.05)')};
-  color: ${({ theme }) => theme.colors.text};
-  font-family: inherit;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  &:hover:not(:disabled) {
-    border-color: ${({ theme }) => theme.colors.primary};
-  }
-`;
-
-const Ellipsis = styled.span`
-  color: ${({ theme }) => theme.colors.textSecondary};
-  padding: 0 ${({ theme }) => theme.spacing.xs};
-`;
-
 const ResultCount = styled.p`
   text-align: center;
   font-size: ${({ theme }) => theme.fontSizes.sm};
   color: ${({ theme }) => theme.colors.textSecondary};
 `;
 
-/**
- * "Radar da Reforma": news about the tax reform (IBS, CBS, ISS) and its fiscal
- * documents (NF-e, CT-e, BP-e, DC-e, Notas Técnicas...). The API keeps the whole
- * history; here it's paged, searchable by text and filterable by topic. Only
- * headline, source and date are shown, linking to the original article.
- * Hidden when no API is configured.
- */
-// The free API server sleeps when idle and takes up to a minute to wake up:
-// a failed load is retried a few times before giving up.
 const RETRY_DELAYS_MS = [5000, 10000, 20000];
 
 export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDelaysMs = RETRY_DELAYS_MS }) => {
-  // Each response is tagged with the request it answers, so "loading" is simply
-  // "the latest response isn't for the current request" (no setState in the effect body).
   const [response, setResponse] = useState<{ key: string; data: RadarPage | null; failed: boolean } | null>(null);
   const [topic, setTopic] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
   const isFirstLoad = useRef(true);
 
-  // "Tentar de novo" bumps this to run the request again.
   const [reloads, setReloads] = useState(0);
-  // True while a failed request is waiting to be retried (server waking up).
   const [waking, setWaking] = useState(false);
   const requestKey = JSON.stringify([topic, page, reloads]);
 
@@ -246,16 +196,16 @@ export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDe
           setWaking(false);
           setResponse({ key: requestKey, data, failed: false });
         })
-        .catch((err) => {
+        .catch((error) => {
           if (cancelled) return;
           if (attempt < retryDelaysMs.length) {
             setWaking(true);
             timer = setTimeout(() => load(attempt + 1), retryDelaysMs[attempt]);
             return;
           }
-          console.error('Failed to load radar news:', err);
+          console.error('Failed to load radar news:', error);
           setWaking(false);
-          setResponse((prev) => ({ key: requestKey, data: prev?.data ?? null, failed: true }));
+          setResponse((previous) => ({ key: requestKey, data: previous?.data ?? null, failed: true }));
         });
     };
     load(0);
@@ -280,7 +230,7 @@ export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDe
   }, []);
 
   const toggleTopic = (value: string) => {
-    setTopic((prev) => (prev === value ? null : value));
+    setTopic((currentTopic) => (currentTopic === value ? null : value));
     setPage(1);
   };
 
@@ -289,10 +239,9 @@ export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDe
     setPage(1);
   };
 
-  // A filter is lit when it, or one of its refinements, is selected.
   const isActive = (filter: TopicFilter) =>
-    topic === filter.value || Boolean(filter.refinements?.some((r) => r.value === topic));
-  const openFilter = TOPIC_GROUPS.flatMap((g) => g.filters).find((f) => f.refinements && isActive(f));
+    topic === filter.value || Boolean(filter.refinements?.some((refinement) => refinement.value === topic));
+  const openFilter = TOPIC_GROUPS.flatMap((group) => group.filters).find((filter) => filter.refinements && isActive(filter));
 
   if (!env.hasApi) return null;
 
@@ -310,7 +259,6 @@ export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDe
         </Intro>
 
         <Toolbar>
-          {/* All topics side by side in one row, like the Blog filters. */}
           <TopicBar role="group" aria-label="Filtrar por tema">
             <TopicButton $active={topic === null} onClick={() => { setTopic(null); setPage(1); }} aria-pressed={topic === null}>
               Todos os temas
@@ -331,9 +279,9 @@ export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDe
               <TopicButton $active={topic === openFilter.value} onClick={() => selectTopic(openFilter.value)} aria-pressed={topic === openFilter.value}>
                 Todos os {openFilter.label}
               </TopicButton>
-              {openFilter.refinements.map((r) => (
-                <TopicButton key={r.value} $active={topic === r.value} onClick={() => selectTopic(r.value)} aria-pressed={topic === r.value}>
-                  {r.label}
+              {openFilter.refinements.map((refinement) => (
+                <TopicButton key={refinement.value} $active={topic === refinement.value} onClick={() => selectTopic(refinement.value)} aria-pressed={topic === refinement.value}>
+                  {refinement.label}
                 </TopicButton>
               ))}
             </TopicBar>
@@ -356,7 +304,7 @@ export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDe
         ) : failed ? (
           <Status role="alert">
             <p>As notícias não carregaram agora. O servidor pode estar fora do ar por alguns minutos.</p>
-            <RetryButton onClick={() => setReloads((n) => n + 1)}>Tentar de novo</RetryButton>
+            <RetryButton onClick={() => setReloads((count) => count + 1)}>Tentar de novo</RetryButton>
           </Status>
         ) : items.length === 0 ? (
           <Status>{filtering ? 'Nenhuma notícia encontrada para esse filtro.' : 'Nenhuma notícia encontrada ainda.'}</Status>
@@ -382,8 +330,8 @@ export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDe
                       {item.source} · Publicado em {formatDate(item.publishedAt)}
                     </NewsMeta>
                     <Topics>
-                      {item.topics.map((t) => (
-                        <Tag key={t}>{t}</Tag>
+                      {item.topics.map((itemTopic) => (
+                        <Tag key={itemTopic}>{itemTopic}</Tag>
                       ))}
                     </Topics>
                     <Impact $level={level}>
@@ -396,8 +344,8 @@ export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDe
                       </strong>
                       {impacts.length > 0 && (
                         <ul>
-                          {impacts.map((i) => (
-                            <li key={i}>{i}</li>
+                          {impacts.map((impact) => (
+                            <li key={impact}>{impact}</li>
                           ))}
                         </ul>
                       )}
@@ -411,23 +359,7 @@ export const TaxReformRadar: React.FC<{ retryDelaysMs?: number[] }> = ({ retryDe
         )}
 
         {totalPages > 1 && !failed && (
-          <Pagination aria-label="Páginas do Radar">
-            <PageButton onClick={() => goToPage(page - 1)} disabled={page <= 1} aria-label="Página anterior">
-              ‹
-            </PageButton>
-            {pageList(page, totalPages).map((p, i) =>
-              p === null ? (
-                <Ellipsis key={`gap-${i}`}>…</Ellipsis>
-              ) : (
-                <PageButton key={p} $active={p === page} onClick={() => goToPage(p)} aria-current={p === page ? 'page' : undefined}>
-                  {p}
-                </PageButton>
-              ),
-            )}
-            <PageButton onClick={() => goToPage(page + 1)} disabled={page >= totalPages} aria-label="Próxima página">
-              ›
-            </PageButton>
-          </Pagination>
+          <Pagination page={page} totalPages={totalPages} label="Páginas do Radar" onPageChange={goToPage} />
         )}
       </Container>
     </RadarSection>

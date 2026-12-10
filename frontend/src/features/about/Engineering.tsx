@@ -1,11 +1,11 @@
-import React from "react";
-import styled from "styled-components";
-import { Activity, Code, FlaskConical, Layers, Lock, Plug, ShieldCheck, Workflow } from "lucide-react";
-import { IconTile } from "../../shared/components/IconTile";
-import { Container, Section, Grid } from "../../shared/components/Layout";
-import { Card } from "../../shared/components/Card";
-import { SectionTitle } from "../../shared/components/SectionTitle";
-import { FadeInWhenVisible } from "../../shared/animations/FadeInWhenVisible";
+import React from 'react';
+import styled from 'styled-components';
+import { Activity, Code, FlaskConical, Layers, Lock, Plug, ShieldCheck, Workflow } from 'lucide-react';
+import { IconTile } from '../../shared/components/IconTile';
+import { Container, Section, Grid } from '../../shared/components/Layout';
+import { Card } from '../../shared/components/Card';
+import { SectionTitle } from '../../shared/components/SectionTitle';
+import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 
 const EngineeringContainer = styled(Section)``;
 
@@ -29,51 +29,51 @@ const FeatureDescription = styled.p`
 const features = [
   {
     icon: ShieldCheck,
-    name: "Sistemas Resilientes",
+    name: 'Sistemas Resilientes',
     description:
-      "Desenvolvimento de aplicações tolerantes a falhas, com circuit breaker, timeout, fallback, retry, tratamento de exceções e isolamento de falhas para garantir a continuidade dos processos.",
+      'Desenvolvimento de aplicações tolerantes a falhas, com circuit breaker, timeout, fallback, retry, tratamento de exceções e isolamento de falhas para garantir a continuidade dos processos.',
   },
   {
     icon: Code,
-    name: "Código Manutenível",
+    name: 'Código Manutenível',
     description:
-      "Desenvolvimento de código modular, testável e organizado, aplicando princípios SOLID, padrões de projeto e boas práticas de engenharia.",
+      'Desenvolvimento de código modular, testável e organizado, aplicando princípios SOLID, padrões de projeto e boas práticas de engenharia.',
   },
   {
     icon: Layers,
-    name: "Arquitetura Desacoplada",
+    name: 'Arquitetura Desacoplada',
     description:
-      "Aplicação de Clean Architecture, DDD e separação de responsabilidades, buscando baixo acoplamento, alta coesão e facilidade de evolução.",
+      'Aplicação de Clean Architecture, DDD e separação de responsabilidades, buscando baixo acoplamento, alta coesão e facilidade de evolução.',
   },
   {
     icon: Activity,
-    name: "Observabilidade",
+    name: 'Observabilidade',
     description:
-      "Implementação de logging estruturado, métricas e tracing distribuído para monitoramento, diagnóstico e análise do comportamento das aplicações.",
+      'Implementação de logging estruturado, métricas e tracing distribuído para monitoramento, diagnóstico e análise do comportamento das aplicações.',
   },
   {
     icon: Lock,
-    name: "Segurança por Design",
+    name: 'Segurança por Design',
     description:
-      "Aplicação de práticas de segurança desde a concepção das soluções, incluindo validação de entradas, autenticação, autorização e proteção de APIs.",
+      'Aplicação de práticas de segurança desde a concepção das soluções, incluindo validação de entradas, autenticação, autorização e proteção de APIs.',
   },
   {
     icon: Plug,
-    name: "APIs e Integrações",
+    name: 'APIs e Integrações',
     description:
-      "Desenvolvimento de APIs REST e integrações corporativas, priorizando contratos bem definidos, consistência de dados, desempenho e confiabilidade.",
+      'Desenvolvimento de APIs REST e integrações corporativas, priorizando contratos bem definidos, consistência de dados, desempenho e confiabilidade.',
   },
   {
     icon: Workflow,
-    name: "Processamento Assíncrono",
+    name: 'Processamento Assíncrono',
     description:
-      "Desenvolvimento de fluxos assíncronos e orientados a eventos com mensageria, utilizando idempotência, Dead Letter Queue (DLQ) e Outbox Pattern para aumentar a confiabilidade da comunicação entre serviços.",
+      'Desenvolvimento de fluxos assíncronos e orientados a eventos com mensageria, utilizando idempotência, Dead Letter Queue (DLQ) e Outbox Pattern para aumentar a confiabilidade da comunicação entre serviços.',
   },
   {
     icon: FlaskConical,
-    name: "Testes Automatizados",
+    name: 'Testes Automatizados',
     description:
-      "Desenvolvimento de testes unitários e de integração para validar comportamentos, reduzir regressões e aumentar a confiabilidade das aplicações.",
+      'Desenvolvimento de testes unitários e de integração para validar comportamentos, reduzir regressões e aumentar a confiabilidade das aplicações.',
   },
 ];
 
@@ -89,8 +89,9 @@ export const Engineering: React.FC = () => {
               <FeatureCard
                 key={index}
                 $glass
-                // An odd last card spans both columns instead of sitting alone.
-                style={features.length % 2 === 1 && index === features.length - 1 ? { gridColumn: "1 / -1" } : undefined}
+                style={
+                  features.length % 2 === 1 && index === features.length - 1 ? { gridColumn: '1 / -1' } : undefined
+                }
               >
                 <FeatureIcon icon={feature.icon} />
                 <FeatureTitle>{feature.name}</FeatureTitle>

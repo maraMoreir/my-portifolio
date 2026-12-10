@@ -6,7 +6,7 @@ import { Card, Tag } from '../../shared/components/Card';
 import { SectionTitle } from '../../shared/components/SectionTitle';
 import { FadeInWhenVisible } from '../../shared/animations/FadeInWhenVisible';
 import { formatDate } from '../../shared/utils/formatDate';
-import { pageList } from '../../shared/utils/pageList';
+import { Pagination } from '../../shared/components/Pagination';
 import { useMediaQuery } from '../../shared/hooks/useMediaQuery';
 import { Intro, LiveBadge, Lead } from '../../shared/components/SectionIntro';
 import { NEWS_ITEMS, type Category, type NewsItem } from './newsData';
@@ -15,7 +15,6 @@ import { MOBILE_PAGE_SIZE, PAGE_SIZE, categoriesWithItems, filterNews, newsArtic
 const NewsSection = styled(Section)`
   min-height: auto;
 `;
-
 
 const Toolbar = styled.div`
   display: flex;
@@ -66,7 +65,6 @@ const CardLink = styled(Link)`
   color: inherit;
   text-decoration: none;
 
-  /* Stretches the link over the whole card, so clicking anywhere opens the article. */
   &::after {
     content: '';
     position: absolute;
@@ -128,7 +126,6 @@ const Summary = styled.div`
   color: ${({ theme }) => theme.colors.text};
   line-height: 1.6;
 
-  /* Short summary on the card (3 lines); the full text is on the article page. */
   p {
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -148,7 +145,6 @@ const Topics = styled.div`
   margin-top: ${({ theme }) => theme.spacing.md};
 `;
 
-// The source closes the card, pinned to the bottom so cards in a row line up.
 const SourceLine = styled.p`
   margin-top: auto;
   padding-top: ${({ theme }) => theme.spacing.md};
@@ -156,48 +152,11 @@ const SourceLine = styled.p`
   color: ${({ theme }) => theme.colors.textSecondary};
 
   a {
-    /* Above the card's stretched link, so it still opens the official page. */
     position: relative;
     z-index: 1;
     font-weight: 600;
     color: ${({ theme }) => theme.colors.glow};
   }
-`;
-
-const Pagination = styled.nav`
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${({ theme }) => theme.spacing.xs};
-  justify-content: center;
-  align-items: center;
-  margin-top: ${({ theme }) => theme.spacing.xl};
-`;
-
-const PageButton = styled.button<{ $active?: boolean }>`
-  min-width: 40px;
-  height: 40px;
-  padding: 0 ${({ theme }) => theme.spacing.sm};
-  border-radius: ${({ theme }) => theme.radius.sm};
-  border: 1px solid ${({ $active, theme }) => ($active ? theme.colors.primary : 'rgba(255, 255, 255, 0.15)')};
-  background: ${({ $active, theme }) => ($active ? theme.colors.primary : 'rgba(255, 255, 255, 0.05)')};
-  color: ${({ theme }) => theme.colors.text};
-  font-family: inherit;
-  font-weight: 600;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  &:hover:not(:disabled) {
-    border-color: ${({ theme }) => theme.colors.primary};
-  }
-`;
-
-const Ellipsis = styled.span`
-  color: ${({ theme }) => theme.colors.textSecondary};
-  padding: 0 ${({ theme }) => theme.spacing.xs};
 `;
 
 const ReadMore = styled.span`
@@ -208,11 +167,6 @@ const ReadMore = styled.span`
   color: ${({ theme }) => theme.colors.glow};
 `;
 
-/**
- * Short card: title, date and the first paragraph. The whole card is a link to
- * the item's page (/novidades/:id), which has the longer article: the title's
- * link is stretched over the card, and the source link stays clickable on top.
- */
 const NewsItemCard: React.FC<{ item: NewsItem }> = ({ item }) => (
   <NewsCard as="article" $glass>
     <CardHeader>
@@ -228,8 +182,8 @@ const NewsItemCard: React.FC<{ item: NewsItem }> = ({ item }) => (
     </Summary>
     <ReadMore aria-hidden="true">Ler artigo completo →</ReadMore>
     <Topics>
-      {item.topics.map((t) => (
-        <Tag key={t}>{t}</Tag>
+      {item.topics.map((itemTopic) => (
+        <Tag key={itemTopic}>{itemTopic}</Tag>
       ))}
     </Topics>
     <SourceLine>
@@ -241,25 +195,17 @@ const NewsItemCard: React.FC<{ item: NewsItem }> = ({ item }) => (
   </NewsCard>
 );
 
-/**
- * "Novidades": recent changes in the technologies of the Tecnologias section,
- * each one rewritten as a short, didactic summary with the official source at
- * the end. Same layout as the Radar da Reforma (indicators, filters, cards and
- * pages), but the content is curated in newsData.ts, so it needs no API.
- */
 export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS }) => {
   const [category, setCategory] = useState<Category | null>(null);
   const [topic, setTopic] = useState<string | null>(null);
   const [requestedPage, setPage] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Phones get fewer cards per page, so the section isn't endless to scroll.
   const isPhone = useMediaQuery('(max-width: 768px)');
   const pageSize = isPhone ? MOBILE_PAGE_SIZE : PAGE_SIZE;
 
   const filtered = filterNews(all, { category, topic });
   const totalPages = Math.ceil(filtered.length / pageSize);
-  // Keeps the page valid if the list gets shorter (e.g. a different items prop).
   const page = Math.min(requestedPage, Math.max(1, totalPages));
   const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
   const filtering = Boolean(category || topic);
@@ -271,7 +217,7 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
   };
 
   const toggleTopic = (value: string) => {
-    setTopic((prev) => (prev === value ? null : value));
+    setTopic((currentTopic) => (currentTopic === value ? null : value));
     setPage(1);
   };
 
@@ -295,17 +241,17 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
             <FilterButton $active={category === null} onClick={() => selectCategory(null)} aria-pressed={category === null}>
               Todas
             </FilterButton>
-            {categoriesWithItems(all).map((c) => (
-              <FilterButton key={c} $active={category === c} onClick={() => selectCategory(c)} aria-pressed={category === c}>
-                {c}
+            {categoriesWithItems(all).map((categoryOption) => (
+              <FilterButton key={categoryOption} $active={category === categoryOption} onClick={() => selectCategory(categoryOption)} aria-pressed={category === categoryOption}>
+                {categoryOption}
               </FilterButton>
             ))}
           </FilterBar>
           {category && (
             <FilterBar role="group" aria-label={`Tecnologias de ${category}`}>
-              {topicsOf(all, category).map((t) => (
-                <FilterButton key={t} $active={topic === t} onClick={() => toggleTopic(t)} aria-pressed={topic === t}>
-                  {t}
+              {topicsOf(all, category).map((topicOption) => (
+                <FilterButton key={topicOption} $active={topic === topicOption} onClick={() => toggleTopic(topicOption)} aria-pressed={topic === topicOption}>
+                  {topicOption}
                 </FilterButton>
               ))}
             </FilterBar>
@@ -326,23 +272,7 @@ export const News: React.FC<{ items?: NewsItem[] }> = ({ items: all = NEWS_ITEMS
         </FadeInWhenVisible>
 
         {totalPages > 1 && (
-          <Pagination aria-label="Páginas do Blog">
-            <PageButton onClick={() => goToPage(page - 1)} disabled={page <= 1} aria-label="Página anterior">
-              ‹
-            </PageButton>
-            {pageList(page, totalPages).map((p, i) =>
-              p === null ? (
-                <Ellipsis key={`gap-${i}`}>…</Ellipsis>
-              ) : (
-                <PageButton key={p} $active={p === page} onClick={() => goToPage(p)} aria-current={p === page ? 'page' : undefined}>
-                  {p}
-                </PageButton>
-              ),
-            )}
-            <PageButton onClick={() => goToPage(page + 1)} disabled={page >= totalPages} aria-label="Próxima página">
-              ›
-            </PageButton>
-          </Pagination>
+          <Pagination page={page} totalPages={totalPages} label="Páginas do Blog" onPageChange={goToPage} />
         )}
       </Container>
     </NewsSection>

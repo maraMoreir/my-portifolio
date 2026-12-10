@@ -1,8 +1,6 @@
 import styled from 'styled-components';
 
 export const Card = styled.div<{ $glass?: boolean }>`
-  /* Glass: the menu's dark tone, translucent, with a light sheen on top so
-     the stars and nebulas show softly through. */
   background:
     linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01) 40%),
     rgba(5, 1, 15, 0.45);
@@ -26,7 +24,6 @@ export const Card = styled.div<{ $glass?: boolean }>`
 export const Tag = styled.span`
   display: inline-block;
   padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.sm};
-  /* Light chip: normal case, no border, so long lists stay easy to read. */
   background: rgba(123, 44, 255, 0.14);
   border: none;
   border-radius: ${({ theme }) => theme.radius.sm};

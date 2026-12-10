@@ -1,12 +1,9 @@
 import styled from 'styled-components';
 
-// Short intro under a section title, with the green "updated automatically" badge.
-// Shared by the Radar and the Blog.
 export const Intro = styled.div`
   text-align: center;
   color: ${({ theme }) => theme.colors.textSecondary};
   max-width: 760px;
-  /* Compact: close to the title and to the filters below. */
   margin: -40px auto ${({ theme }) => theme.spacing.lg};
   line-height: 1.6;
 
