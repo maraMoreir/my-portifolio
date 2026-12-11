@@ -35,9 +35,168 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-10';
+export const LAST_REVIEWED_AT = '2026-12-11';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'cloudnativepg-1-31',
+    title: 'CloudNativePG 1.31: failover mais seguro, logs via OpenTelemetry e suporte ao PostgreSQL 19',
+    category: 'Dados & Infraestrutura',
+    topics: ['PostgreSQL', 'Kubernetes', 'OpenTelemetry'],
+    publishedAt: '2026-12-10',
+    summary: [
+      'O CloudNativePG, operador que roda PostgreSQL dentro do Kubernetes, lançou em 10 de dezembro de 2026 a versão 1.31.0 junto com a correção 1.30.3. A nova versão deixa failover e switchover mais seguros, exporta logs por OpenTelemetry e passa a usar o PostgreSQL 19 como padrão em clusters novos.',
+      'As duas versões corrigem uma falha de segurança em que a importação de um banco podia gravar no log os hashes de senha dos usuários de origem.',
+    ],
+    highlights: [
+      'Failover e switchover esperam o novo primário ter todos os dados, e réplicas que divergiram ficam fora das eleições e dos serviços de leitura.',
+      'Logs do operador, das instâncias e do PgBouncer podem sair por OTLP (gRPC ou HTTP).',
+      'Bancos e usuários declarativos ganham senhas geradas e rotacionadas e permissões por banco e por schema.',
+      'Redimensionamento de CPU e memória sem recriar o pod (Kubernetes 1.33 ou superior).',
+      'Correção de segurança GHSA-725c-v6f3-3fwv: hashes de senha apareciam no log da importação monolítica.',
+      'O upgrade faz um rolling update de todos os clusters, e o suporte nativo ao Barman Cloud sai na 1.32.',
+    ],
+    article: [
+      {
+        heading: 'O que é o CloudNativePG',
+        paragraphs: [
+          'O CloudNativePG é um operador de Kubernetes: você descreve o cluster PostgreSQL que quer num arquivo YAML (quantas instâncias, backup, réplicas síncronas) e o operador cria e mantém tudo, inclusive promovendo uma réplica quando o primário cai. Em 10 de dezembro de 2026 saíram a versão 1.31.0, com novidades, e a 1.30.3, só com correções.',
+        ],
+      },
+      {
+        heading: 'Failover e switchover mais seguros',
+        paragraphs: [
+          'A 1.31 aproveita o lease do primário criado na 1.30, uma espécie de "contrato" que diz quem é o primário e por quanto tempo. Agora as réplicas começam a contar esse tempo assim que o failover começa, e um primário isolado da rede se desliga sozinho quando o prazo vence, o que evita ter dois primários aceitando escrita ao mesmo tempo.',
+          'Na troca planejada (switchover), o operador espera o novo primário ter recebido tudo o que o antigo já tinha publicado. Réplicas que divergiram do primário saem dos serviços de leitura, das eleições e do quórum de failover, e isso aparece no status do cluster, num evento ReplicaDiverged e numa métrica própria. O failover em si nunca fica travado por causa disso.',
+        ],
+      },
+      {
+        heading: 'Observabilidade, segurança e recursos',
+        paragraphs: [
+          'Os logs do operador, das instâncias e do PgBouncer podem ser enviados por OTLP para qualquer coletor OpenTelemetry, configurados pelas variáveis OTEL_* e, se quiser, por cluster. Para quem gerencia usuários e bancos de forma declarativa, o recurso DatabaseRole passa a gerar e rotacionar senhas, guardadas em Secrets do Kubernetes, e o recurso Database ganha permissões como CONNECT, CREATE e TEMPORARY, inclusive por schema.',
+          'Com resourcesUpdateStrategy: inPlace, mudar CPU ou memória das instâncias não recria mais o pod, desde que o cluster rode Kubernetes 1.33 ou superior; o padrão continua sendo recriar. A replicação síncrona pode escolher réplicas em outra zona de disponibilidade que não a do primário. Clusters novos sem imagem definida usam o PostgreSQL 19, e os existentes não mudam.',
+        ],
+      },
+      {
+        heading: 'A correção de segurança',
+        paragraphs: [
+          'O aviso GHSA-725c-v6f3-3fwv trata da importação monolítica de um banco (bootstrap.initdb.import do tipo monolith) com uma lista de roles: o processo gravava no log os verificadores de senha (SCRAM-SHA-256 ou md5) dos usuários do banco de origem. Isso foi corrigido nas duas versões. Se você fez esse tipo de importação e guardou os logs, a orientação é trocar as senhas desses usuários, na origem e no destino, e apagar os logs.',
+        ],
+      },
+      {
+        heading: 'Antes de atualizar',
+        paragraphs: [
+          'Atualizar o operador dispara um rolling update, uma única vez, em todos os clusters. Há mudanças de comportamento: CONNECT deixa de ser público nos bancos criados pelo operador, o token da service account não é mais montado nos pods, backups por snapshot de volume não incluem mais o volume de WAL (a restauração depende de um arquivo de WAL funcionando) e clusters novos usam certificados ECDSA P-384.',
+          'Duas despedidas estão marcadas: as configurações antigas de réplica síncrona (minSyncReplicas e maxSyncReplicas) saem na 1.33, e o suporte nativo ao Barman Cloud sai na 1.32, então é preciso migrar para o plugin do Barman Cloud antes disso. A 1.30 tem suporte até 10 de março de 2027 e a 1.31 até cerca de junho de 2027.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Notícias do PostgreSQL',
+      url: 'https://www.postgresql.org/about/news/cloudnativepg-1310-and-1303-released-3480/',
+    },
+  },
+  {
+    id: 'mysql-heatwave-multi-source-replication',
+    title: 'MySQL HeatWave na OCI passa a receber replicação de várias origens ao mesmo tempo',
+    category: 'Dados & Infraestrutura',
+    topics: ['MySQL'],
+    publishedAt: '2026-12-09',
+    summary: [
+      'A Oracle anunciou em 9 de dezembro de 2026 a replicação de entrada com várias origens no MySQL HeatWave da OCI. Um mesmo banco de destino agora pode receber alterações de vários servidores MySQL ao mesmo tempo, cada um pelo seu próprio canal.',
+      'Antes só existia um canal de entrada, e juntar dados de vários bancos exigia trocar o canal, criar outro destino ou montar uma camada intermediária.',
+    ],
+    highlights: [
+      'Até 18 canais de entrada por banco de destino, cada um apontando para uma origem diferente.',
+      'Cada canal tem conexão, posição de replicação, filtros, estado e métricas próprios.',
+      'Se um canal falha, ele é corrigido e retomado sem afetar os outros.',
+      'O MySQL não resolve conflitos entre origens: cada origem deve cuidar de um conjunto de dados diferente.',
+      'Casos de uso: consolidar bancos, juntar shards e centralizar relatórios e análises.',
+    ],
+    article: [
+      {
+        heading: 'O que mudou',
+        paragraphs: [
+          'Replicação de entrada (inbound) é quando um banco MySQL HeatWave na OCI recebe, de forma contínua, as alterações feitas em outro servidor MySQL. Até agora o destino aceitava apenas uma origem. Com a novidade, anunciada em 9 de dezembro de 2026 no blog oficial do MySQL, um único destino pode ter vários canais, um para cada origem.',
+          'O exemplo do anúncio usa três bancos operacionais (pedidos, clientes e estoque) alimentando um único banco de análise, cada um pelo seu canal.',
+        ],
+      },
+      {
+        heading: 'Como funciona',
+        paragraphs: [
+          'Cada canal é independente: tem nome único, conexão com a sua origem, posição de replicação, filtros, estado e métricas próprios, e é criado, acompanhado e gerenciado separadamente pelo console ou pela API. O atraso e as falhas aparecem por canal, e a tabela performance_schema.replication_connection_status mostra o estado e o último erro de cada um.',
+          'Os recursos que já existiam continuam valendo em cada canal: posicionamento automático por GTID ou por arquivo e posição do binlog, modos de SSL, filtros, atraso proposital de replicação e tratamento de tabelas sem chave primária.',
+        ],
+      },
+      {
+        heading: 'Cuidados',
+        paragraphs: [
+          'O ponto mais importante: a replicação do MySQL não detecta nem resolve conflitos entre origens. Se dois servidores alteram a mesma linha, o resultado é imprevisível, então cada origem deve ser dona de um conjunto de dados diferente, ou a aplicação precisa tratar os conflitos. Os filtros escolhem o que cada canal replica, mas não resolvem conflitos.',
+          'Cada canal guarda transações em relay logs, então mais canais usam mais armazenamento. Operações no banco de destino, como reinício, upgrade, mudança de alta disponibilidade ou switchover, podem pausar todos os canais por um tempo, e podem demorar mais quando há muitos canais. O limite é de 18 canais por destino.',
+        ],
+      },
+      {
+        heading: 'Para que serve',
+        paragraphs: [
+          'É útil para consolidar dados de vários servidores MySQL num só lugar, juntar shards de uma aplicação, centralizar relatórios e análises do HeatWave a partir de várias bases operacionais e montar um destino comum para relatórios ou para a etapa de preparação de uma migração.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do MySQL (Oracle)',
+      url: 'https://blogs.oracle.com/mysql/announcing-multi-source-inbound-replication-in-mysql-heatwave-on-oci',
+    },
+  },
+  {
+    id: 'anthropic-risk-report-update-december-2026',
+    title: 'Anthropic atualiza avaliação de riscos e adia o pré-treino do próximo modelo de fronteira',
+    category: 'Inteligência Artificial',
+    topics: ['LLMs'],
+    publishedAt: '2026-12-10',
+    summary: [
+      'Em 10 de dezembro de 2026 a Anthropic atualizou duas avaliações do Relatório de Riscos de agosto: o risco catastrófico por desalinhamento passou a ser classificado como baixo, e o risco ligado à automação da pesquisa em IA passou de baixo para incerto.',
+      'Como medida, a empresa adiou para janeiro o pré-treino do seu próximo modelo de fronteira, enquanto avança o trabalho de segurança e alinhamento.',
+    ],
+    highlights: [
+      'Desalinhamento: classificação "baixo", por causa de um modelo bem mais capaz, e não por algum incidente observado.',
+      'Automação da pesquisa em IA: de "baixo" para "incerto".',
+      'Motivo central: nenhuma empresa de fronteira parece ter proteção suficiente contra o roubo dos pesos dos modelos pelos atacantes mais sofisticados.',
+      'Pré-treino do próximo modelo de fronteira adiado para janeiro, podendo atrasar mais.',
+      'Novos modelos de fronteira passam a ter avaliação de risco antes do pré-treino e antes da liberação externa.',
+    ],
+    article: [
+      {
+        heading: 'O que é o Relatório de Riscos',
+        paragraphs: [
+          'A Anthropic, empresa que desenvolve o Claude, publica avaliações de riscos catastróficos dos seus modelos. Em 10 de dezembro de 2026 ela atualizou duas partes do relatório de agosto: o risco de desalinhamento (o modelo perseguir objetivos diferentes dos pretendidos) e o risco de automação da pesquisa e desenvolvimento em IA (modelos acelerando sozinhos a criação de modelos mais fortes).',
+        ],
+      },
+      {
+        heading: 'Desalinhamento',
+        paragraphs: [
+          'Em agosto as evidências apontavam risco muito baixo, e a empresa já classificava como baixo por precaução. Agora a classificação é baixo de fato. A mudança não veio de nenhum incidente interno ou comportamento desalinhado observado: veio do fato de o modelo atual mais forte, chamado no texto de "Model 7", ser bem mais capaz, o que torna mais difícil ter certeza na avaliação. A empresa reconhece que parte da conclusão depende de julgamento subjetivo.',
+        ],
+      },
+      {
+        heading: 'Automação da pesquisa em IA',
+        paragraphs: [
+          'Aqui a classificação passou de baixo para incerto: a empresa já não consegue afirmar com confiança que o risco é baixo, mas também não acha correto chamá-lo de médio ou alto. Um dos principais motivos é segurança: nenhuma desenvolvedora de modelos de fronteira parece ter hoje proteção capaz de impedir que os atacantes mais sofisticados roubem os pesos de um modelo.',
+          'A Anthropic afirma que não automatizou totalmente a pesquisa em IA, mas já viu modelos produzirem melhorias boas o bastante para ir direto para produção.',
+        ],
+      },
+      {
+        heading: 'O que muda na prática',
+        paragraphs: [
+          'O pré-treino do próximo modelo de fronteira foi adiado para janeiro e pode atrasar mais, enquanto continuam a pesquisa em menor escala e o pós-treino de modelos já existentes. Está em teste uma espera de 14 dias antes de usar um novo modelo de fronteira na própria pesquisa de capacidades.',
+          'Modelos futuros terão avaliações de risco antes do pré-treino e antes da liberação externa, e o responsável pela política de escalonamento (Responsible Scaling Officer) precisa aprová-las antes de treinos ou liberações bem mais poderosos. A empresa também está usando clusters de computação muito restritos para treinar e rodar os modelos mais capazes e limpando ambientes de treino por reforço e dados de pré-treino que podiam recompensar trapaças. O próximo relatório completo sai nos próximos meses.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Anthropic News',
+      url: 'https://www.anthropic.com/news/risk-report-updates',
+    },
+  },
   {
     id: 'nodejs-security-releases-december-2026',
     title: 'Node.js: correções de segurança de dezembro para as versões 22, 24 e 26',
