@@ -16,7 +16,13 @@ export interface NewsItem {
   summary: string[];
   highlights: string[];
   article: ArticleSection[];
-  source: { name: string; url: string };
+  references?: Link[];
+  source: Link;
+}
+
+export interface Link {
+  name: string;
+  url: string;
 }
 
 export interface ArticleSection {
@@ -38,6 +44,81 @@ export type Category = (typeof CATEGORIES)[number];
 export const LAST_REVIEWED_AT = '2026-12-11';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'context-engineering-for-ai-agents',
+    title: 'Engenharia de contexto para agentes de IA: PRPs, MCP, Context7 e Firecrawl',
+    category: 'Inteligência Artificial',
+    topics: ['Agentes de IA', 'Model Context Protocol (MCP)', 'LLMs', 'Claude Code', 'Desenvolvimento assistido por IA'],
+    publishedAt: '2026-12-14',
+    summary: [
+      'Quando um agente de IA erra, o problema quase sempre não é o modelo, e sim o que ele recebeu para trabalhar. Engenharia de contexto é a disciplina de montar, a cada passo, o conjunto certo de instruções, dados, ferramentas e memória que o modelo vai enxergar.',
+      'Este post explica o conceito a partir da LangChain e da Anthropic e mostra quatro peças práticas: PRPs para planejar o trabalho do agente, o MCP para conectar ferramentas, o Context7 para documentação atualizada e o Firecrawl para trazer páginas da web limpas.',
+    ],
+    highlights: [
+      'Prompt engineering é um subconjunto da engenharia de contexto: o desafio deixa de ser escrever um prompt e passa a ser montar um contexto dinâmico.',
+      'Contexto é um recurso finito: quanto mais tokens na janela, pior o modelo lembra do que está nela (context rot).',
+      'Buscar informação na hora certa (just-in-time) costuma ser melhor que carregar tudo de antemão.',
+      'Em tarefas longas: compactação, notas fora da janela e subagentes com contexto limpo.',
+      'PRP = PRD + inteligência curada do código + roteiro do agente, com testes que o agente consegue rodar.',
+      'MCP padroniza a ligação entre agentes e sistemas; desde dezembro de 2025 é mantido pela Agentic AI Foundation, na Linux Foundation.',
+      'Context7 entrega documentação de bibliotecas por versão; Firecrawl transforma páginas da web em Markdown pronto para o modelo.',
+    ],
+    article: [
+      {
+        heading: 'De prompt engineering para engenharia de contexto',
+        paragraphs: [
+          'Em junho de 2025, Harrison Chase, da LangChain, descreveu a engenharia de contexto como a construção de sistemas dinâmicos que entregam ao modelo a informação e as ferramentas certas, no formato certo, para que ele consiga realizar a tarefa. A tese é direta: quando um agente falha, na maioria das vezes faltou contexto ou o contexto estava mal formatado. Como ele resume, LLMs não leem mentes.',
+          'Nessa visão, prompt engineering continua importante, mas vira uma parte do todo. O contexto de um agente inclui também o resultado das ferramentas, um resumo da conversa até ali (memória de curto prazo), preferências lembradas de conversas anteriores (memória de longo prazo) e documentos buscados antes de cada chamada ao modelo.',
+        ],
+      },
+      {
+        heading: 'Contexto é um recurso finito',
+        paragraphs: [
+          'Em setembro de 2025, a equipe de engenharia da Anthropic publicou um guia sobre o tema. O ponto central é que a janela de contexto funciona como um orçamento de atenção: cada token novo consome parte dele, e quanto mais tokens a janela tem, pior o modelo recupera o que está lá dentro, efeito chamado de context rot. O objetivo passa a ser o menor conjunto de tokens com muito sinal que leve ao resultado desejado.',
+          'Na prática, o guia recomenda um prompt de sistema na "altitude certa", nem uma lista rígida de if-else nem orientações vagas demais; começar com um prompt mínimo e acrescentar instruções conforme as falhas observadas; ferramentas enxutas, autoexplicativas e sem sobreposição; e poucos exemplos, variados e canônicos, em vez de uma longa lista de casos de borda.',
+        ],
+      },
+      {
+        heading: 'Buscar na hora certa e trabalhar por muito tempo',
+        paragraphs: [
+          'Em vez de carregar todos os dados antes, o agente pode guardar referências leves, como caminhos de arquivo, consultas e links, e abrir o conteúdo só quando precisar, usando ferramentas. É assim que o Claude Code explora um repositório. O guia sugere combinar as duas coisas: um pouco de contexto antecipado e o resto descoberto pelo próprio agente.',
+          'Para tarefas que passam do tamanho da janela, há três técnicas: compactação (resumir a conversa perto do limite e continuar numa janela nova com o resumo), notas estruturadas que o agente escreve fora da janela e relê depois, e subagentes especializados que trabalham com contexto limpo e devolvem só um resumo condensado. A escolha depende da tarefa: compactação para longas conversas, notas para trabalho iterativo com marcos claros e subagentes para pesquisa em paralelo.',
+        ],
+      },
+      {
+        heading: 'PRPs: o pacote mínimo para o agente acertar de primeira',
+        paragraphs: [
+          'O repositório PRP, de Wirasm no GitHub, aplica essas ideias ao desenvolvimento com o Claude Code. Um Product Requirement Prompt é definido como PRD mais inteligência curada do código mais o roteiro do agente: mantém o objetivo e a justificativa de um PRD, mas acrescenta o contexto do código, os padrões a seguir e a forma de validar o resultado.',
+          'As boas práticas do projeto são quatro: contexto é rei (incluir documentação, exemplos e armadilhas), ciclos de validação (testes e lints que o agente roda e corrige sozinho), informação densa (usar as palavras e padrões do próprio código) e escopo delimitado (cada plano cabe numa única rodada do agente). O repositório traz skills como /prp-prd, /prp-plan e /prp-implement e é distribuído sob licença MIT.',
+        ],
+      },
+      {
+        heading: 'MCP: um protocolo para ligar agentes a sistemas',
+        paragraphs: [
+          'Em novembro de 2024, a Anthropic abriu o Model Context Protocol, um padrão aberto para conectar assistentes de IA aos sistemas onde os dados estão. Os sistemas expõem seus dados por servidores MCP, e as aplicações de IA, os clientes MCP, se conectam a eles. A ideia é trocar integrações fragmentadas, uma para cada ferramenta, por um único protocolo.',
+          'Em 9 de dezembro de 2025, a Anthropic doou o MCP à Agentic AI Foundation, um fundo da Linux Foundation cofundado com a Block e a OpenAI, com apoio de Google, Microsoft, AWS, Cloudflare e Bloomberg. Na época, a Anthropic citou mais de 10 mil servidores MCP públicos ativos e mais de 97 milhões de downloads mensais dos SDKs em Python e TypeScript.',
+        ],
+      },
+      {
+        heading: 'Context7 e Firecrawl: contexto fresco vindo de fora',
+        paragraphs: [
+          'Um modelo aprende sobre bibliotecas até a data do seu treinamento, então tende a sugerir APIs antigas. O Context7, da Upstash, resolve isso entregando documentação e exemplos atualizados e específicos de cada versão. Ele funciona como servidor MCP, com as ferramentas resolve-library-id (acha a biblioteca) e query-docs (busca o trecho da documentação), ou pela CLI ctx7 com uma skill. Basta terminar o pedido com "use context7".',
+          'O Firecrawl faz o mesmo para a web em geral: transforma páginas em Markdown limpo, inclusive as que dependem de JavaScript, e oferece busca, raspagem de uma página, rastreamento de um site inteiro, mapa de URLs e interação com a página (clicar, digitar, rolar). Também extrai dados estruturados a partir de um JSON Schema. Tem servidor MCP oficial, CLI, skills para agentes e núcleo open source.',
+          'Juntas, essas peças mostram a engenharia de contexto na prática: o PRP define o que o agente precisa saber e como provar que terminou, o MCP liga o agente às ferramentas, e Context7 e Firecrawl trazem, na hora certa, só o trecho de documentação ou de página que interessa.',
+        ],
+      },
+    ],
+    references: [
+      { name: 'LangChain: The rise of "context engineering"', url: 'https://www.langchain.com/blog/the-rise-of-context-engineering' },
+      { name: 'Wirasm/prp: Product Requirement Prompts (GitHub)', url: 'https://github.com/Wirasm/prp' },
+      { name: 'Anthropic: Introducing the Model Context Protocol', url: 'https://www.anthropic.com/news/model-context-protocol' },
+      { name: 'Anthropic: MCP doado à Agentic AI Foundation', url: 'https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation' },
+      { name: 'Context7 (Upstash)', url: 'https://context7.com/' },
+      { name: 'Context7 no GitHub', url: 'https://github.com/upstash/context7' },
+      { name: 'Firecrawl', url: 'https://www.firecrawl.dev/' },
+    ],
+    source: { name: 'Anthropic Engineering: Effective context engineering for AI agents', url: 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents' },
+  },
   {
     id: 'cloudnativepg-1-31',
     title: 'CloudNativePG 1.31: failover mais seguro, logs via OpenTelemetry e suporte ao PostgreSQL 19',

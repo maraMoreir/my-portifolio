@@ -77,6 +77,9 @@ describe('news data', () => {
       expect(CATEGORIES).toContain(newsItem.category);
       expect(newsItem.topics.length).toBeGreaterThan(0);
       expect(new URL(newsItem.source.url).protocol).toBe('https:');
+      for (const reference of newsItem.references ?? []) {
+        expect(new URL(reference.url).protocol).toBe('https:');
+      }
       expect(newsItem.publishedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
@@ -167,6 +170,16 @@ describe('NewsArticle', () => {
     const source = links[links.length - 1];
     expect(source).toHaveAttribute('href', 'https://exemplo.dev/a');
     expect(screen.getByRole('link', { name: /Voltar para o Blog/ })).toHaveAttribute('href', '/#novidades');
+  });
+
+  it('lists the references before the official source', () => {
+    renderArticle('a', [
+      { ...item('a', 'Backend', ['C#'], '2026-01-01'), references: [{ name: 'Referência a', url: 'https://exemplo.dev/ref' }] },
+    ]);
+    expect(screen.getByRole('heading', { level: 2, name: 'Referências' })).toBeInTheDocument();
+    const links = screen.getAllByRole('link');
+    expect(links[links.length - 2]).toHaveAttribute('href', 'https://exemplo.dev/ref');
+    expect(links[links.length - 1]).toHaveAttribute('href', 'https://exemplo.dev/a');
   });
 
   it('says so when the item does not exist', () => {
