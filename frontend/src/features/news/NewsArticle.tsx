@@ -119,6 +119,31 @@ const Highlights = styled.aside`
   }
 `;
 
+const References = styled.nav`
+  margin-top: ${({ theme }) => theme.spacing.xl};
+  font-size: ${({ theme }) => theme.fontSizes.sm};
+  color: ${({ theme }) => theme.colors.textSecondary};
+
+  h2 {
+    font-size: ${({ theme }) => theme.fontSizes.md};
+    color: ${({ theme }) => theme.colors.text};
+    margin-bottom: ${({ theme }) => theme.spacing.xs};
+  }
+
+  ul {
+    margin: 0;
+    padding-left: ${({ theme }) => theme.spacing.md};
+  }
+
+  li + li {
+    margin-top: 4px;
+  }
+
+  a {
+    color: ${({ theme }) => theme.colors.glow};
+  }
+`;
+
 const Source = styled.p`
   margin-top: ${({ theme }) => theme.spacing.xl};
   padding-top: ${({ theme }) => theme.spacing.md};
@@ -189,6 +214,20 @@ export const NewsArticle: React.FC<{ id: string | undefined; items?: NewsItem[] 
                   ))}
                 </ul>
               </Highlights>
+              {item.references && item.references.length > 0 && (
+                <References>
+                  <h2>Referências</h2>
+                  <ul>
+                    {item.references.map((reference) => (
+                      <li key={reference.url}>
+                        <a href={reference.url} target="_blank" rel="noopener noreferrer">
+                          {reference.name} ↗
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </References>
+              )}
               <Source>
                 Fonte oficial:{' '}
                 <a href={item.source.url} target="_blank" rel="noopener noreferrer">
