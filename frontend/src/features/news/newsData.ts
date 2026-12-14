@@ -35,9 +35,115 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-11';
+export const LAST_REVIEWED_AT = '2026-12-14';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'keycloak-27-breaking-changes',
+    title: 'Keycloak 27 chega em março de 2027 com remoções importantes: hora de planejar a migração',
+    category: 'Backend',
+    topics: ['Keycloak', 'JWT'],
+    publishedAt: '2026-12-14',
+    summary: [
+      'O time do Keycloak publicou em 14 de dezembro de 2026 a lista de mudanças incompatíveis do Keycloak 27, a primeira versão major em vários anos, prevista para março de 2027. Recursos que estavam depreciados há tempos vão sair de vez, como o Token Exchange V1, as permissões administrativas V1 e o flag --optimized.',
+      'A recomendação oficial é limpar o que já aparece como depreciado ainda no Keycloak 26.8, que tem suporte até 30 de setembro de 2027.',
+    ],
+    highlights: [
+      'Previsto para março de 2027; o 26.8 continua suportado até 30/09/2027, com seis meses de sobreposição.',
+      'Saem Fine-Grained Admin Permissions V1 e Token Exchange V1, inclusive a impersonation do V1, que não tem substituto direto.',
+      'Telas de login, conta e admin migram para PatternFly 6: temas customizados vão quebrar.',
+      'O switch "Full scope allowed" deixa de existir, e cada client precisa mapear seus escopos de role.',
+      'O servidor passa a exigir Java 21 e as bibliotecas cliente Java 11; a base vai para Quarkus 4.',
+      'Somem o multi-site v1, o recurso clusterless e o armazenamento de falhas de login em memória.',
+    ],
+    article: [
+      {
+        heading: 'Por que uma versão major agora',
+        paragraphs: [
+          'O Keycloak, servidor de identidade open source que faz login único (SSO) com OpenID Connect, OAuth 2.0 e SAML, passou vários anos lançando versões 26.x. O Keycloak 27, previsto para março de 2027, é a hora de pagar a dívida técnica: tudo o que foi marcado como depreciado ao longo desse tempo será removido. O anúncio saiu com antecedência justamente para dar tempo de quem usa esses recursos se preparar.',
+        ],
+      },
+      {
+        heading: 'Autorização e troca de tokens',
+        paragraphs: [
+          'A primeira versão das permissões administrativas finas (Fine-Grained Admin Permissions V1), que nasceu como preview em 2017 e nunca teve suporte completo, sai do produto; a V2 é suportada desde maio de 2025. O Token Exchange V1 também é removido. Para trocas entre clients do próprio Keycloak, o caminho é o Standard Token Exchange; para trocas entre domínios diferentes, o JWT Authorization Grant (RFC 7523) junto com o rascunho de identity chaining.',
+          'A função de impersonation do V1, em que um serviço obtém um token em nome de outro usuário, não ganha substituto direto. O time sugere CIBA com consentimento do usuário final ou um serviço de tokens próprio, e diz que um serviço de impersonation pode vir no futuro.',
+        ],
+      },
+      {
+        heading: 'OIDC, brokering e telas',
+        paragraphs: [
+          'Do lado do OpenID Connect e OAuth 2.0 saem extensões próprias do Keycloak, como endpoints de logout e de registro customizados e respostas em JWT no endpoint de introspecção. O registro dinâmico de clients passa a aceitar só os metadados do padrão. Um ponto que pede auditoria: o switch "Full scope allowed" desaparece, então todo client terá de declarar explicitamente quais roles entram no token.',
+          'No brokering de identidade, os provedores Twitter e Instagram são removidos e o Identity Brokering V2 vira a única forma de obter tokens externos de contas vinculadas. As telas de login, de conta e de administração passam do PatternFly 5 para o 6 e deixam o React 18, o que quebra temas customizados.',
+        ],
+      },
+      {
+        heading: 'Servidor, alta disponibilidade e extensões',
+        paragraphs: [
+          'O comando start perde o flag --optimized, o arquivo persistence.xml deixa de ser lido (unidades de persistência próprias passam a ser configuradas por propriedades) e a base vai para o Quarkus 4, com Jackson 3, Hibernate ORM 8 e Vert.x 5. O servidor exige OpenJDK 21 ou superior, e as bibliotecas cliente, OpenJDK 11 ou superior.',
+          'Em alta disponibilidade, o Multi-Cluster v1 (multi-site), o recurso experimental clusterless e as falhas de login guardadas em memória saem; o modelo suportado é o Multi-Cluster v2 (stateless), e as falhas de login vão para o banco por padrão. A opção Unmanaged Attributes também acaba: atributos do usuário precisam estar definidos no user profile do realm. Extensões próprias devem esperar pequenas quebras, porque várias classes e métodos depreciados das APIs públicas e das SPIs serão removidos.',
+        ],
+      },
+      {
+        heading: 'O que fazer desde já',
+        paragraphs: [
+          'Quase tudo o que será removido já aparece como depreciado no Keycloak 26.8. O plano sugerido pelo time é: atualizar para o 26.8 e eliminar ali os recursos e campos depreciados, testar os temas com PatternFly 6, revisar os clients que dependem do "Full scope allowed", mapear o uso de Token Exchange V1 e impersonation, migrar para o Multi-Cluster v2 se houver vários data centers, subir o Java e revisar extensões que usam APIs antigas ou bibliotecas do Quarkus diretamente. As builds nightly e os guias de migração devem ser acompanhados conforme forem publicados.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Keycloak',
+      url: 'https://www.keycloak.org/2026/12/keycloak-27-breaking-changes',
+    },
+  },
+  {
+    id: 'postgresql-bimonthly-minor-releases',
+    title: 'PostgreSQL passa a lançar versões de correção a cada dois meses a partir de fevereiro de 2027',
+    category: 'Dados & Infraestrutura',
+    topics: ['PostgreSQL'],
+    publishedAt: '2026-12-11',
+    summary: [
+      'O PostgreSQL Global Development Group anunciou em 11 de dezembro de 2026 que as minor releases, as versões que trazem só correções de bugs e de segurança, passam a sair a cada dois meses a partir de fevereiro de 2027, sempre na segunda quinta-feira dos meses pares.',
+      'O motivo é entregar correções mais rápido: nos últimos seis meses o projeto corrigiu mais vulnerabilidades de segurança do que nos dez anos anteriores.',
+    ],
+    highlights: [
+      'Nova regra: segunda quinta-feira de fevereiro, abril, junho, agosto, outubro e dezembro.',
+      'Datas de 2027: 11/02, 08/04, 10/06, 12/08, 14/10 e 09/12.',
+      'Minor releases trazem apenas correções de bugs e de segurança, sem mudar o formato dos dados.',
+      'Motivo: aumento grande de relatos; em seis meses foram corrigidas mais vulnerabilidades do que nos dez anos anteriores.',
+      'Times que operam PostgreSQL devem planejar janelas de atualização com o dobro da frequência.',
+    ],
+    article: [
+      {
+        heading: 'O que é uma minor release',
+        paragraphs: [
+          'No PostgreSQL, a versão major (como a 18 ou a 19) traz recursos novos e sai uma vez por ano. As minor releases, como 19.1 e 19.2, trazem só correções de bugs e de falhas de segurança e são aplicadas sem dump e restore: basta trocar os binários e reiniciar o servidor. O projeto sempre recomendou rodar a minor release mais recente da sua versão major.',
+        ],
+      },
+      {
+        heading: 'O novo calendário',
+        paragraphs: [
+          'Em 11 de dezembro de 2026, o PostgreSQL Global Development Group anunciou que, a partir de fevereiro de 2027, as minor releases saem na segunda quinta-feira de cada mês par. Em 2027 as datas serão 11 de fevereiro, 8 de abril, 10 de junho, 12 de agosto, 14 de outubro e 9 de dezembro.',
+        ],
+      },
+      {
+        heading: 'Por que mudou',
+        paragraphs: [
+          'Assim como outros projetos open source, o PostgreSQL recebeu um volume muito maior de relatos de problemas. Segundo o anúncio, nos últimos seis meses o projeto corrigiu mais vulnerabilidades de segurança do que nos dez anos anteriores somados. Com lançamentos mais frequentes, diminui o tempo entre a correção ser feita e ela chegar a quem usa o banco.',
+        ],
+      },
+      {
+        heading: 'O impacto para quem opera',
+        paragraphs: [
+          'Para times de infraestrutura, a mudança significa reservar janelas de manutenção com mais frequência ou automatizar a troca de versão. Em Kubernetes, operadores como o CloudNativePG já fazem isso com rolling update; em serviços gerenciados de nuvem, vale conferir como o provedor acompanha o novo ritmo. Os detalhes ficam na política de versionamento e no calendário oficial do projeto.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Notícias do PostgreSQL',
+      url: 'https://www.postgresql.org/about/news/changes-to-the-postgresql-minor-release-schedule-3482/',
+    },
+  },
   {
     id: 'cloudnativepg-1-31',
     title: 'CloudNativePG 1.31: failover mais seguro, logs via OpenTelemetry e suporte ao PostgreSQL 19',
