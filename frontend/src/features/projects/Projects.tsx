@@ -1,6 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
-import { Bot, Network, Radar, type LucideIcon } from 'lucide-react';
+import { Bot, Earth, Network, Radar, Sun, Telescope, type LucideIcon } from 'lucide-react';
 import { IconTile } from '../../shared/components/IconTile';
 import { Container, Section, Grid } from '../../shared/components/Layout';
 import { Card } from '../../shared/components/Card';
@@ -30,8 +30,14 @@ const ProjectDescription = styled.p`
   flex: 1;
 `;
 
-const ProjectLink = styled.a`
+const ProjectLinks = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.md};
   margin-top: ${({ theme }) => theme.spacing.md};
+`;
+
+const ProjectLink = styled.a`
   color: ${({ theme }) => theme.colors.glow};
   font-weight: 600;
   text-decoration: none;
@@ -45,7 +51,13 @@ interface Project {
   icon: LucideIcon;
   name: string;
   description: string;
-  link?: { href: string; label: string; external?: boolean };
+  links: ProjectLinkData[];
+}
+
+interface ProjectLinkData {
+  href: string;
+  label: string;
+  external?: boolean;
 }
 
 const projects: Project[] = [
@@ -54,21 +66,51 @@ const projects: Project[] = [
     name: 'Radar da Reforma Tributária',
     description:
       'Plataforma de monitoramento de notícias, legislação e atualizações técnicas relacionadas à Reforma Tributária e aos documentos fiscais eletrônicos.',
-    link: { href: '#radar', label: 'Ver o Radar' },
+    links: [{ href: '#radar', label: 'Ver o Radar' }],
   },
   {
     icon: Network,
     name: 'PDV Offline-First Multi-ERP Multi-tenant',
     description:
       'PDV para varejo multi-ERP em .NET que continua vendendo sem internet, com mensageria RabbitMQ e Outbox/Inbox, NFC-e emitida na loja, NF-e na nuvem e integração com diferentes ERPs.',
-    link: { href: 'https://github.com/maraMoreir/retail-flow', label: 'Ver o RetailFlow no GitHub', external: true },
+    links: [{ href: 'https://github.com/maraMoreir/retail-flow', label: 'Ver o RetailFlow no GitHub', external: true }],
   },
   {
     icon: Bot,
     name: 'Inteligência Artificial e MCP',
     description:
       'Agente de carreira integrado ao Claude Desktop via MCP, que busca vagas, calcula a compatibilidade com o perfil e prepara a candidatura, sempre com aprovação humana.',
-    link: { href: 'https://github.com/maraMoreir/career-agent', label: 'Ver o Career Agent no GitHub', external: true },
+    links: [{ href: 'https://github.com/maraMoreir/career-agent', label: 'Ver o Career Agent no GitHub', external: true }],
+  },
+  {
+    icon: Telescope,
+    name: 'ExoAtlas',
+    description:
+      'Catálogo de exoplanetas em .NET 11 com os dados do NASA Exoplanet Archive, imagens da NASA, filtros combinados e indicadores de habitabilidade comparados à Terra e a Júpiter.',
+    links: [
+      { href: 'https://exoatlas-web.onrender.com/', label: 'Ver online', external: true },
+      { href: 'https://github.com/maraMoreir/exo-atlas', label: 'GitHub', external: true },
+    ],
+  },
+  {
+    icon: Earth,
+    name: 'Planetary Pulse',
+    description:
+      'Monitoramento de eventos naturais em .NET 11: sincroniza a EONET da NASA, cruza incêndios, tempestades e vulcões com áreas monitoradas e avisa por webhook, com painel em globo 3D.',
+    links: [
+      { href: 'https://planetary-pulse-4opd.onrender.com/', label: 'Ver online', external: true },
+      { href: 'https://github.com/maraMoreir/planetary-pulse', label: 'GitHub', external: true },
+    ],
+  },
+  {
+    icon: Sun,
+    name: 'Space Weather Telemetry',
+    description:
+      'Painel em tempo real do clima espacial em ASP.NET Core 11: lê flares, CMEs, tempestades geomagnéticas e asteroides da NASA, calcula o risco e envia alertas via SignalR.',
+    links: [
+      { href: 'https://swt-api-qo6i.onrender.com/', label: 'Ver online', external: true },
+      { href: 'https://github.com/maraMoreir/space-weather-telemetry', label: 'GitHub', external: true },
+    ],
   },
 ];
 
@@ -83,14 +125,17 @@ export const Projects: React.FC = () => (
               <ProjectIcon icon={project.icon} />
               <ProjectTitle>{project.name}</ProjectTitle>
               <ProjectDescription>{project.description}</ProjectDescription>
-              {project.link && (
-                <ProjectLink
-                  href={project.link.href}
-                  {...(project.link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                >
-                  {project.link.label} {project.link.external ? '↗' : '→'}
-                </ProjectLink>
-              )}
+              <ProjectLinks>
+                {project.links.map((link) => (
+                  <ProjectLink
+                    key={link.href}
+                    href={link.href}
+                    {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  >
+                    {link.label} {link.external ? '↗' : '→'}
+                  </ProjectLink>
+                ))}
+              </ProjectLinks>
             </ProjectCard>
           ))}
         </Grid>
