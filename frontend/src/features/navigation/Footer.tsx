@@ -119,23 +119,6 @@ export const Footer: React.FC = () => {
               <ContactList translate="no">
                 <ContactItem>
                   <ContactLink
-                    href="https://www.linkedin.com/in/silmaraa/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Perfil do LinkedIn de Mara Moreira (abre em nova aba)"
-                  >
-                    <IconWrapper aria-hidden="true">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                        <rect x="2" y="9" width="4" height="12" />
-                        <circle cx="4" cy="4" r="2" />
-                      </svg>
-                    </IconWrapper>
-                    LinkedIn
-                  </ContactLink>
-                </ContactItem>
-                <ContactItem>
-                  <ContactLink
                     href="https://github.com/maraMoreir"
                     target="_blank"
                     rel="noopener noreferrer"
