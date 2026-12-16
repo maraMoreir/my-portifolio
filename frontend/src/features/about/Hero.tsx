@@ -193,13 +193,12 @@ export const Hero: React.FC = () => {
               modernização de sistemas legados.
             </Description>
             <Description>
-              Atualmente, na Invent Software, atuo no desenvolvimento do módulo de Documentos Fiscais Eletrônicos
-              integrado ao SAP Business One e aos serviços da SEFAZ.
+              Atualmente, atuo no desenvolvimento do módulo de Documentos Fiscais Eletrônicos integrado ao SAP Business
+              One e aos serviços da SEFAZ.
             </Description>
             <Description>
-              Antes disso, na Action Consultoria e na Liberty Group IT, participei de projetos complexos de integração
-              com ERP SAP, soluções envolvendo produtos Thomson Reuters, automação de fluxos operacionais e evolução de
-              plataformas legadas.
+              Antes disso, já participei de diversos projetos complexos de integração com ERP SAP, soluções envolvendo
+              produtos Thomson Reuters, automação de fluxos operacionais e evolução de plataformas legadas.
             </Description>
             <Description>
               Graduada em Análise e Desenvolvimento de Sistemas e pós-graduanda (MBA) em Engenharia de Software com IA,
