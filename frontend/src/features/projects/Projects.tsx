@@ -1,6 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
-import { Bot, Earth, Network, Radar, Sun, Telescope, type LucideIcon } from 'lucide-react';
+import { Earth, Network, Radar, Sun, Telescope, type LucideIcon } from 'lucide-react';
 import { IconTile } from '../../shared/components/IconTile';
 import { Container, Section, Grid } from '../../shared/components/Layout';
 import { Card } from '../../shared/components/Card';
@@ -74,13 +74,6 @@ const projects: Project[] = [
     description:
       'PDV para varejo multi-ERP em .NET que continua vendendo sem internet, com mensageria RabbitMQ e Outbox/Inbox, NFC-e emitida na loja, NF-e na nuvem e integração com diferentes ERPs.',
     links: [{ href: 'https://github.com/maraMoreir/retail-flow', label: 'Ver o RetailFlow no GitHub', external: true }],
-  },
-  {
-    icon: Bot,
-    name: 'Inteligência Artificial e MCP',
-    description:
-      'Agente de carreira integrado ao Claude Desktop via MCP, que busca vagas, calcula a compatibilidade com o perfil e prepara a candidatura, sempre com aprovação humana.',
-    links: [{ href: 'https://github.com/maraMoreir/career-agent', label: 'Ver o Career Agent no GitHub', external: true }],
   },
   {
     icon: Telescope,
