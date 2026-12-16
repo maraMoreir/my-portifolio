@@ -35,9 +35,256 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-14';
+export const LAST_REVIEWED_AT = '2026-12-16';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'keycloak-26-8-3-security-release',
+    title: 'Keycloak 26.8.3 corrige mais de 20 falhas de segurança: atualização recomendada',
+    category: 'Backend',
+    topics: ['Keycloak', 'JWT'],
+    publishedAt: '2026-12-15',
+    summary: [
+      'O Keycloak 26.8.3 saiu em 15 de dezembro de 2026 com uma lista longa de correções de segurança: são 23 CVEs do próprio Keycloak, entre elas falhas de tomada de conta, escalada de privilégio de administradores delegados e desvios de etapas obrigatórias do login.',
+      'Por ser uma versão de correção da linha 26.8, a troca é direta, mas quem expõe o Keycloak na internet deve tratar a atualização como prioridade.',
+    ],
+    highlights: [
+      '23 CVEs do Keycloak corrigidas, além de vulnerabilidades em dependências como Jackson, Vert.x e drivers JDBC.',
+      'Há casos graves: tomada de conta via login passwordless com WebAuthn e um account takeover específico do 26.8.2.',
+      'Administradores delegados podiam virar realm-admin movendo grupos, e o papel "impersonation" alcançava admins de outros realms.',
+      'A asserção SAML com OneTimeUse passa a ser recusada se reutilizada, com idade máxima configurável (padrão de 1 hora).',
+      'Se o recurso PAR estiver desligado, o discovery do OpenID Connect deixa de anunciar o endpoint de PAR.',
+    ],
+    article: [
+      {
+        heading: 'O que é uma versão de correção do Keycloak',
+        paragraphs: [
+          'O Keycloak numera suas versões como major.minor.patch. Uma versão como a 26.8.3 não traz recursos novos grandes: ela corrige bugs e falhas de segurança da linha 26.8, que é a mesma que o time mantém com suporte até setembro de 2027. Por isso a atualização costuma ser simples, mas ainda vale ler o guia de upgrade antes de aplicar em produção.',
+        ],
+      },
+      {
+        heading: 'As falhas mais sérias',
+        paragraphs: [
+          'A lista de segurança é extensa. Entre os pontos mais graves estão uma tomada de conta sem clique por meio do login passwordless com WebAuthn, um account takeover que afetava o 26.8.2 porque uma marcação do fluxo de login pós-broker não ficava presa ao usuário certo, e um esgotamento de memória sem autenticação por meio de pushed authorization requests (PAR).',
+          'Também foram corrigidos problemas de permissão administrativa: um administrador delegado conseguia se tornar realm-admin movendo grupos, o papel "impersonation" permitia se passar por administradores de outros realms e o papel view-clients ainda permitia ler o segredo de um client, porque a correção anterior desse problema estava incompleta.',
+          'Outro grupo de falhas permitia pular etapas obrigatórias do login, como o cadastro de OTP, a verificação de perfil e o aceite de termos, ou contornar o nível de autenticação exigido (ACR). Há ainda casos em que um código HOTP podia ser reaproveitado em logins simultâneos e em que o mapper de notas de sessão expunha tokens de acesso de outro provedor.',
+        ],
+      },
+      {
+        heading: 'Mudanças de comportamento',
+        paragraphs: [
+          'Duas mudanças aparecem como destaque. No brokering com SAML, uma asserção marcada com a condição OneTimeUse agora é recusada se chegar de novo, o que impede ataques de repetição no fluxo iniciado pelo provedor de identidade; o provedor SAML ganhou a opção "OneTimeUse maximum age", com padrão de 1 hora.',
+          'No OpenID Connect, quando o recurso PAR está desligado, o documento de discovery deixa de anunciar o endpoint de PAR e o parâmetro require_pushed_authorization_requests. Com o PAR ligado, nada muda.',
+        ],
+      },
+      {
+        heading: 'O que fazer',
+        paragraphs: [
+          'Quem usa o Keycloak como servidor de identidade de APIs ASP.NET Core ou de aplicações front-end deve atualizar para a 26.8.3, revisando antes o guia de upgrade oficial. Vale também conferir quem tem papéis administrativos delegados e de impersonation, já que várias falhas dependiam desses papéis. Para quem já planeja o Keycloak 27, manter a linha 26.8 em dia é o primeiro passo.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Keycloak',
+      url: 'https://www.keycloak.org/2026/12/keycloak-2683-released',
+    },
+  },
+  {
+    id: 'pgbouncer-1-26-2-security-release',
+    title: 'PgBouncer 1.26.2 corrige dez falhas de segurança, incluindo login com senha errada',
+    category: 'Dados & Infraestrutura',
+    topics: ['PostgreSQL'],
+    publishedAt: '2026-12-15',
+    summary: [
+      'O PgBouncer, o pool de conexões mais usado na frente do PostgreSQL, lançou a versão 1.26.2 em 15 de dezembro de 2026 só com correções: dez CVEs, várias ligadas à autenticação. O projeto recomenda que todos os usuários atualizem.',
+      'Há falhas que permitiam entrar sem a senha certa em configurações com auth_query ou LDAP, e uma que podia mandar parte de um pacote para a conexão de outro usuário no pooling por transação.',
+    ],
+    highlights: [
+      'Dez CVEs corrigidas numa única versão, apelidada de "Ten for the price of one".',
+      'Com auth_query retornando senha NULL, o PgBouncer aceitava a palavra "md5" como senha (afeta da 1.6.0 à 1.26.1).',
+      'Com auth_type = hba e regras LDAP, conexões de replicação podiam entrar sem autenticação (1.25.0 a 1.26.1).',
+      'No pooling por transação ou por statement, parte de um pacote podia ir para outra conexão; o modo session não é afetado.',
+      'Também corrige travamentos e use-after-free; recomendação oficial: todos devem atualizar.',
+    ],
+    article: [
+      {
+        heading: 'O que é o PgBouncer',
+        paragraphs: [
+          'O PostgreSQL cria um processo para cada conexão, o que fica caro quando muitas aplicações abrem e fecham conexões o tempo todo. O PgBouncer fica entre a aplicação e o banco e reaproveita um número pequeno de conexões reais. Ele tem três modos: session (a conexão fica com o cliente até ele sair), transaction (a conexão volta ao pool no fim de cada transação) e statement (volta a cada comando). Como ele também autentica os clientes, uma falha nele pode abrir a porta do banco.',
+        ],
+      },
+      {
+        heading: 'As falhas de autenticação',
+        paragraphs: [
+          'Várias das dez CVEs atingem o login. Quando a consulta auth_query devolvia uma senha NULL, o PgBouncer guardava o texto "md5" como senha e aceitava esse valor no login. Com auth_type = hba e regras LDAP, a regra errada era verificada para conexões de replicação, o que deixava clientes sem autenticação entrarem como usuários sem entrada no auth_file.',
+          'Outras correções: o scram-sha-256 aceitava senha vazia quando a senha guardada também era vazia; com auth_query, um cliente podia terminar o login ainda segurando a conexão do auth_user e rodar consultas com os privilégios dele; e uma senha em texto claro longa demais podia travar o processo quando max_packet_size era aumentado além do padrão.',
+        ],
+      },
+      {
+        heading: 'Falhas no pool e na memória',
+        paragraphs: [
+          'Nos modos transaction e statement, uma conexão com o servidor podia ser devolvida ao pool no meio de um pacote, e o restante podia seguir para outra conexão, possivelmente de outro pool e de outro usuário. O modo session não é afetado. As demais correções tratam de memória liberada duas vezes ou lida depois de liberada, com risco de queda, e completam uma correção antiga de estouro de pilha com nonces SCRAM longos vindos de um backend malicioso.',
+        ],
+      },
+      {
+        heading: 'O que fazer',
+        paragraphs: [
+          'A orientação oficial é que todos os usuários atualizem para a 1.26.2. Em especial, quem usa auth_query, LDAP via HBA ou pooling por transação, o modo mais comum em APIs com muitas conexões curtas, deve tratar a troca como urgente. Em Kubernetes, isso normalmente significa atualizar a imagem do PgBouncer usada pelo seu operador ou chart. O changelog oficial do PgBouncer lista cada CVE com as versões afetadas.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Changelog do PgBouncer',
+      url: 'https://www.pgbouncer.org/changelog.html#pgbouncer-126x',
+    },
+  },
+  {
+    id: 'opentelemetry-transform-processor-v1',
+    title: 'Transform processor do OpenTelemetry Collector chega à v1 e vira estável',
+    category: 'Dados & Infraestrutura',
+    topics: ['OpenTelemetry'],
+    publishedAt: '2026-12-15',
+    summary: [
+      'O transform processor, o componente do OpenTelemetry Collector que altera traces, métricas e logs com a linguagem OTTL, foi declarado estável a partir do opentelemetry-collector-contrib v1.6.0, anunciado em 15 de dezembro de 2026.',
+      'Na prática, a configuração e o comportamento passam a ter garantia de compatibilidade em toda a linha 1.x, mas antes de atualizar é preciso conferir algumas mudanças, como o novo padrão de error_mode.',
+    ],
+    highlights: [
+      'Estável para traces, métricas e logs a partir do collector-contrib v1.6.0.',
+      'Configuração e funções do processor congeladas: nada é removido ou renomeado na linha 1.x.',
+      'O error_mode padrão mudou de propagate para ignore: uma instrução com erro não derruba mais o lote inteiro.',
+      'flatten_data foi substituído por flatten.log, e dois feature gates antigos foram removidos.',
+      'O próximo componente a mirar a estabilidade é o filter processor.',
+    ],
+    article: [
+      {
+        heading: 'O que faz o transform processor',
+        paragraphs: [
+          'O OpenTelemetry Collector recebe telemetria das aplicações, processa e envia para ferramentas como Seq, Grafana ou um serviço de nuvem. O transform processor é a etapa em que você reescreve esses dados com instruções em OTTL, a linguagem de transformação do OpenTelemetry: renomear atributos, mascarar dados sensíveis, converter tipos de métrica ou extrair campos de um log, por exemplo. Ele nasceu em 2022, chegou a beta na versão 0.126.0 e vem nas distribuições otelcol, otelcol-contrib e otelcol-k8s.',
+        ],
+      },
+      {
+        heading: 'O que significa ser v1',
+        paragraphs: [
+          'O componente cumpriu os critérios de estabilidade do Collector em testes, benchmarks, documentação e telemetria. A partir daí, toda a linha 1.x promete compatibilidade de configuração e de comportamento: opções novas podem surgir em versões minor, mas as existentes não serão removidas nem renomeadas. As funções próprias do processor, como convert_sum_to_gauge e os parsers de logs nos formatos CEF, CLF, ELF e LEEF, também ficam congeladas. Funções novas entram como experimentais atrás de um feature gate e só são promovidas depois de pelo menos duas versões minor.',
+          'Ficam fora da garantia o sinal de profiles, as funções experimentais da própria OTTL e algumas APIs Go experimentais, que passaram para um módulo separado ainda na versão 0.x.',
+        ],
+      },
+      {
+        heading: 'O que muda para quem atualiza',
+        paragraphs: [
+          'A mudança mais importante é o error_mode: o padrão passou de propagate para ignore. Antes, uma única instrução com erro descartava o lote de dados inteiro; agora o erro é registrado em log no nível warn e o processamento segue. Quem depende do comportamento antigo precisa definir error_mode: propagate de forma explícita.',
+          'Além disso, flatten_data foi substituído por flatten.log, e os feature gates processor.transform.defaultErrorModeIgnore e processor.transform.ConvertBetweenSumAndGaugeMetricContext foram removidos, então precisam sair das flags do Collector antes da atualização. As duas sintaxes de instruções, a lista simples e a agrupada por contexto, continuam valendo; o time recomenda o estilo com contexto no caminho, que deve permanecer numa futura v2.',
+        ],
+      },
+      {
+        heading: 'Monitoramento e próximos passos',
+        paragraphs: [
+          'O processor não emite métricas próprias; para acompanhar o que entra e sai, use as métricas gerais de processor do Collector, como otelcol_processor_incoming_items e otelcol_processor_outgoing_items. Nos próximos passos estão o filter processor como próximo componente estável, suporte a profiles e a função flatten também para traces e métricas.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do OpenTelemetry',
+      url: 'https://opentelemetry.io/blog/2026/transform-processor-v1/',
+    },
+  },
+  {
+    id: 'kubernetes-sorona-vulnerability-disclosure-statement',
+    title: 'Kubernetes e etcd alertam: vulnerabilidades só devem ser reportadas pelos canais oficiais',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes'],
+    publishedAt: '2026-12-15',
+    summary: [
+      'Em 15 de dezembro de 2026, o Steering Committee e o Security Response Committee do Kubernetes, junto com o SIG Security e o comitê de segurança do etcd, publicaram uma declaração conjunta sobre o site sorona.xyz, que oferecia recompensas por falhas nos dois projetos sem autorização deles.',
+      'O recado é direto: os termos desse site permitem revender os relatos a terceiros, e os únicos canais válidos são os oficiais de cada projeto.',
+    ],
+    highlights: [
+      'O sorona.xyz se apresentava como canal de divulgação e bug bounty para Kubernetes e etcd sem o consentimento dos mantenedores.',
+      'Pelos termos do site, um relato podia ser vendido a terceiros, inclusive "parceiros de inteligência".',
+      'Kubernetes: reporte só pelo e-mail do Security Response Committee ou pelo HackerOne.',
+      'etcd: reporte só pelo formulário de Security Vulnerability Reporting no GitHub.',
+      'O Security Response Committee é a única autoridade que emite CVEs para os dois projetos.',
+    ],
+    article: [
+      {
+        heading: 'O que é divulgação coordenada',
+        paragraphs: [
+          'Quando alguém encontra uma falha de segurança num projeto open source, o caminho responsável é avisar os mantenedores em sigilo, dar tempo para a correção e só depois tornar o problema público, já com um CVE e uma versão corrigida. Esse acordo protege quem usa o software, porque a falha não fica circulando antes de existir um remédio.',
+        ],
+      },
+      {
+        heading: 'O que aconteceu',
+        paragraphs: [
+          'Em 10 de dezembro, os mantenedores souberam que o site sorona.xyz se apresentava como canal para divulgar vulnerabilidades do Kubernetes e do etcd e pagava recompensas por elas. Os projetos não tinham sido consultados antes de entrar na lista. Eles pediram a retirada dos dois programas, e, segundo a declaração, o site parece ter pausado o programa por tempo indefinido. Muitos outros projetos também foram listados e publicaram declarações parecidas.',
+        ],
+      },
+      {
+        heading: 'Por que isso é um problema',
+        paragraphs: [
+          'O ponto central é a falta de consentimento. Além disso, os termos do site dão a ele uma licença perpétua e irrevogável para usar, divulgar e vender os relatos e seus derivados, inclusive para clientes e parceiros de inteligência. Na prática, uma falha relatada ali poderia chegar a pessoas mal-intencionadas e nunca ao projeto, ficando explorável sem correção. Quem relata também perde o controle sobre o uso do próprio relato.',
+        ],
+      },
+      {
+        heading: 'Os canais oficiais',
+        paragraphs: [
+          'Para o Kubernetes, vulnerabilidades devem ser reportadas apenas pelo e-mail do Security Response Committee ou pelo programa no HackerOne. Para o etcd, apenas pelo formulário de Security Vulnerability Reporting do repositório no GitHub. O Security Response Committee é o único emissor de CVEs para os dois projetos. Para quem opera clusters, a lição é acompanhar alertas de segurança só por essas fontes oficiais.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/15/sorona-statement/',
+    },
+  },
+  {
+    id: 'dotnet-idecisionclient-experimental',
+    title: 'IDecisionClient: .NET ganha uma API experimental para pedir decisões a modelos de IA',
+    category: 'Inteligência Artificial',
+    topics: ['.NET', 'C#', 'LLMs'],
+    publishedAt: '2026-12-15',
+    summary: [
+      'O time do .NET apresentou em 15 de dezembro de 2026 o IDecisionClient, uma abstração experimental do Microsoft.Extensions.AI 11.1.0 para modelos de decisão: em vez de gerar texto, o modelo escolhe entre opções que você define e devolve a probabilidade de cada uma.',
+      'Com essas probabilidades, a aplicação decide quando agir sozinha e quando encaminhar o caso para uma pessoa, por exemplo na triagem de chamados de suporte.',
+    ],
+    highlights: [
+      'Faz parte do Microsoft.Extensions.AI 11.1.0, no mesmo padrão de IChatClient e IEmbeddingGenerator.',
+      'Três tipos de pergunta: binária (sim ou não), escolha entre opções e nota numa escala.',
+      'API tipada: mapeia as respostas direto para um record em C#.',
+      'Funciona com o protocolo de decisões da OpenAI no Azure e com modelos abertos locais via Ollama.',
+      'Ainda é experimental: a forma da API deve mudar, e as probabilidades não são calibradas.',
+    ],
+    article: [
+      {
+        heading: 'O que é um modelo de decisão',
+        paragraphs: [
+          'Um modelo de linguagem comum responde com texto livre, o que é ótimo para conversar mas difícil de usar como regra de negócio. Um modelo de decisão recebe uma pergunta fechada e uma lista de opções, e responde com a probabilidade de cada opção. Isso permite regras claras: se a chance de um chamado ser sobre reembolso passar de um limite, ele segue automático; abaixo disso, vai para um atendente.',
+        ],
+      },
+      {
+        heading: 'Como a API funciona',
+        paragraphs: [
+          'O IDecisionClient segue o mesmo padrão de outras abstrações do Microsoft.Extensions.AI. O método principal é o GetDecisionAsync, e as perguntas podem ser binárias, de escolha entre opções ou de nota numa escala ordenada, que também devolve uma nota esperada. Na versão tipada, você descreve a decisão com DecisionDefinition<T> e recebe um record em C# já preenchido; na versão sem tipos, monta as perguntas uma a uma e lê as respostas.',
+          'A entrada pode ser qualquer objeto .NET, que é serializado em JSON, e também imagens. A definição pode virar uma ferramenta para um modelo de chat com AsAIFunction, e o cliente se registra na injeção de dependência com AddDecisionClient.',
+        ],
+      },
+      {
+        heading: 'Provedores e exemplos',
+        paragraphs: [
+          'O post mostra o uso com o protocolo de decisões da OpenAI, servido pela OpenAI e pelo Azure OpenAI no Microsoft Foundry, e com o protocolo System One, usado por modelos no Foundry e por modelos abertos rodando localmente com llama.cpp ou Ollama. Também é possível implementar o próprio IDecisionClient. Entre os exemplos estão a classificação de chamados de suporte, o roteamento entre um modelo de chat mais caro e um mais barato e o uso de um modelo de decisão como avaliador de respostas.',
+        ],
+      },
+      {
+        heading: 'Limitações atuais',
+        paragraphs: [
+          'Por ser experimental, a API ainda pode mudar com o feedback da comunidade. Ainda não há integração com OpenTelemetry nem cache distribuído para decisões, e as probabilidades não são calibradas, então os limites devem ser definidos com dados reais da sua aplicação. Os exemplos exigem o SDK do .NET 11 e estão num repositório de amostras citado no post.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do .NET',
+      url: 'https://devblogs.microsoft.com/dotnet/decisions-dotnet-preview/',
+    },
+  },
   {
     id: 'keycloak-27-breaking-changes',
     title: 'Keycloak 27 chega em março de 2027 com remoções importantes: hora de planejar a migração',
