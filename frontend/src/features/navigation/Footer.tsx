@@ -1,13 +1,29 @@
 import React from 'react';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 import { motion } from 'framer-motion';
 
+const horizonGlow = keyframes`
+  0%, 100% { opacity: 0.8; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-6px); }
+`;
+
 const FooterWrapper = styled.footer`
-  background: rgba(5, 1, 15, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-top: 1px solid rgba(123, 44, 255, 0.2);
-  padding: ${({ theme }) => theme.spacing.xl} 0 ${({ theme }) => theme.spacing.lg};
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(96px, 12vw, 160px) 0 ${({ theme }) => theme.spacing.lg};
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0 0;
+    z-index: -1;
+    background: url('/media/scenes/footer-horizon.webp') center bottom / cover no-repeat;
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 55%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 55%);
+    animation: ${horizonGlow} 10s ease-in-out infinite;
+    pointer-events: none;
+  }
 `;
 
 const FooterInner = styled.div`
