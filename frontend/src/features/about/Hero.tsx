@@ -188,7 +188,7 @@ export const Hero: React.FC = () => {
         <AboutLayout>
           <HeroContent {...fadeUp(0.1)}>
             <Description>
-              Desenvolvo sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Desde
+              Desenvolvo sites, sistemas distribuídos, APIs e integrações corporativas de missão crítica com C# e .NET. Desde
               2020, ajudo empresas a conectarem seus processos de negócio por meio de arquiteturas resilientes e da
               modernização de sistemas legados.
             </Description>
