@@ -182,8 +182,8 @@ export const Hero: React.FC = () => {
       <BlackHole />
       <Container>
         <HeroHeading>
-          <Name {...fadeUp(0)}>Silmara Moreira</Name>
-          <Role {...fadeUp(0.05)}>.NET, ASP.NET Core - Integrações SAP &amp; Soluções Fiscais</Role>
+          <Name {...fadeUp(0)}>Silmara M</Name>
+          <Role {...fadeUp(0.05)}>.NET, ASP.NET Core, React, TypeScript - Integrações SAP &amp; Soluções Fiscais</Role>
         </HeroHeading>
         <AboutLayout>
           <HeroContent {...fadeUp(0.1)}>

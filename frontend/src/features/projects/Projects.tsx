@@ -1,6 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
-import { Earth, Network, Radar, Sun, Telescope, type LucideIcon } from 'lucide-react';
+import { Car, Earth, Network, Radar, Sun, Telescope, type LucideIcon } from 'lucide-react';
 import { IconTile } from '../../shared/components/IconTile';
 import { Container, Section, Grid } from '../../shared/components/Layout';
 import { Card } from '../../shared/components/Card';
@@ -103,6 +103,15 @@ const projects: Project[] = [
     links: [
       { href: 'https://swt-api-qo6i.onrender.com/', label: 'Ver online', external: true },
       { href: 'https://github.com/maraMoreir/space-weather-telemetry', label: 'GitHub', external: true },
+    ],
+  },
+  {
+    icon: Car,
+    name: 'Saga BMW Goiânia',
+    description:
+      'Redesign do site da concessionária Saga BMW Goiânia em React 19 e TypeScript, com visual escuro premium, efeito vidro, animações com GSAP e ScrollTrigger e efeitos de luz em Canvas/WebGL.',
+    links: [
+      { href: 'https://saga-bmw.onrender.com/', label: 'Ver online', external: true },
     ],
   },
 ];
