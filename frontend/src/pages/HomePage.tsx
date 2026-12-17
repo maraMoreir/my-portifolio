@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import { Hero } from '../features/about/Hero';
+import { About } from '../features/about/About';
 import { Technologies } from '../features/about/Technologies';
 import { Engineering } from '../features/about/Engineering';
 import { Fiscal } from '../features/about/Fiscal';
@@ -14,6 +15,7 @@ const TaxReformRadar = lazy(() =>
 export const HomePage: React.FC = () => (
   <>
     <Hero />
+    <About />
     <Reveal nebula="left"><Suspense fallback={null}><TaxReformRadar /></Suspense></Reveal>
     <Reveal nebula="right"><News /></Reveal>
     <Reveal nebula="left"><Technologies /></Reveal>

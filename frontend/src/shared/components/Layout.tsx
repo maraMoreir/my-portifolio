@@ -12,13 +12,13 @@ export const Container = styled.div<{ $maxWidth?: string }>`
 `;
 
 export const Section = styled.section<{ $background?: string }>`
-  padding: ${({ theme }) => theme.spacing.xl} 0;
+  padding: clamp(72px, 9vw, 120px) 0;
   background: ${({ $background }) => $background || 'transparent'};
   display: flex;
   align-items: center;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
-    padding: ${({ theme }) => theme.spacing.lg} 0;
+    padding: 56px 0;
   }
 `;
 
