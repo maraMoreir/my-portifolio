@@ -35,9 +35,157 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-16';
+export const LAST_REVIEWED_AT = '2026-12-17';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'redis-security-incident-december-2026',
+    title: 'Redis relata incidente de segurança em sistemas de desenvolvimento e build',
+    category: 'Dados & Infraestrutura',
+    topics: ['Redis', 'CI/CD'],
+    publishedAt: '2026-12-16',
+    summary: [
+      'Em 16 de dezembro de 2026 a Redis publicou um relato de um incidente de segurança iniciado em 13 de dezembro: um invasor obteve credenciais, usou tokens do GitHub para inserir workflows maliciosos em repositórios da empresa e executou código nos sistemas de build e teste.',
+      'Até a publicação, a Redis não confirmou adulteração de pacotes nem de imagens de contêiner, mas a investigação continua e a chave de assinatura do repositório APT está sendo trocada.',
+    ],
+    highlights: [
+      'O ataque começou por um serviço que guarda resultados de testes e seguiu com chaves e tokens do GitHub comprometidos.',
+      'Workflows maliciosos apareceram em nove repositórios públicos, incluindo os de Redis Search, RedisJSON e Redis Time Series.',
+      'GitHub Actions foi desligado em 208 repositórios e os tokens do GitHub foram revogados em 14 de dezembro.',
+      'Nenhuma adulteração confirmada em pacotes, na distribuição do Redis Software ou nas imagens do Docker Hub analisadas.',
+      'A chave de assinatura do repositório APT está sendo rotacionada: mantenha a verificação de assinatura ligada.',
+    ],
+    article: [
+      {
+        heading: 'Por que um ataque à cadeia de build importa',
+        paragraphs: [
+          'Quando alguém invade os sistemas que compilam e publicam um software, o risco não fica só dentro da empresa: um pacote ou uma imagem adulterada pode chegar a todos que instalam aquela versão. Por isso incidentes em pipelines de CI/CD, como o GitHub Actions, são tratados com cuidado, mesmo quando não há sinal de que algo publicado foi alterado.',
+        ],
+      },
+      {
+        heading: 'O que aconteceu',
+        paragraphs: [
+          'Segundo o relato oficial, em 13 de dezembro o invasor acessou um serviço que a Redis usa para guardar resultados de testes e, com uma chave de acesso comprometida, leu credenciais armazenadas. No dia 14, usou tokens do GitHub para adicionar workflows maliciosos em repositórios públicos e internos e executar código nos sistemas de build e teste. Esses workflows expuseram credenciais na saída dos jobs.',
+          'O invasor também baixou 8,4 MB de backups de 26 bancos de entrada comprados por serviços de terceiros e guardados em armazenamento da Redis. A empresa diz que a exposição se limita a esse nível e que já contatou os donos desses bancos.',
+        ],
+      },
+      {
+        heading: 'O que foi verificado até agora',
+        paragraphs: [
+          'Nos repositórios públicos, nove tinham arquivos de workflow maliciosos, entre eles os projetos que fornecem Redis Search, RedisJSON e Redis Time Series no Redis 8 e no Redis Stack. O invasor leu arquivos da área de distribuição do Redis Software, mas os registros de auditoria analisados não mostram escrita nem exclusão. Nas organizações redis e redislabs do Docker Hub não houve atividade confirmada do invasor. A versão 2.21.0 do provider Terraform do Redis Cloud ainda passa por conferência contra o código-fonte.',
+          'Como resposta, a Redis isolou os sistemas afetados, desligou o GitHub Actions em 208 repositórios, revogou os tokens, trocou três chaves de release de GitHub Apps e está rotacionando a chave que assina o repositório APT.',
+        ],
+      },
+      {
+        heading: 'O que fazer',
+        paragraphs: [
+          'Quem instala Redis por APT deve manter a verificação de assinatura ligada e acompanhar a atualização que a Redis prometeu publicar com instruções para a nova chave. Quem atualizou o Redis Software a partir de 14 de dezembro, usa versões fixas em Docker, Helm ou Terraform, ou tem dúvidas sobre backups no Redis Cloud, deve seguir a orientação do comunicado e falar com o suporte informando versões e pacotes usados. Para qualquer equipe, o caso é um bom lembrete de restringir o escopo de tokens do GitHub e de proteger os segredos usados nos pipelines.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog da Redis',
+      url: 'https://redis.io/blog/security-incident-redis-development-systems-122026/',
+    },
+  },
+  {
+    id: 'patroni-5',
+    title: 'Patroni 5.0: alta disponibilidade do PostgreSQL ciente de sites e com ajustes por papel',
+    category: 'Dados & Infraestrutura',
+    topics: ['PostgreSQL'],
+    publishedAt: '2026-12-16',
+    summary: [
+      'O Patroni, ferramenta open source de alta disponibilidade para PostgreSQL, chegou à versão 5.0.0 em 16 de dezembro de 2026. A novidade principal é entender em qual site (datacenter ou zona) cada nó está, para preferir fontes de cópia e candidatos de failover locais.',
+      'É uma versão major: o modo síncrono estrito mudou e a forma de configurar Citus também, então vale ler as notas de upgrade antes de atualizar.',
+    ],
+    highlights: [
+      'Cada nó pode declarar um site; bootstrap, reinicialização e failover passam a preferir o site local.',
+      'Nova opção synchronous_cross_site para escolher onde ficam as réplicas síncronas.',
+      'Parâmetros, pg_hba e pg_ident podem ser diferentes para primário, réplica e standby leader.',
+      'No modo síncrono estrito, só réplicas registradas pelo Patroni liberam commits síncronos.',
+      'Durante a promoção, patronictl list mostra o papel "promoted" em vez de "leader".',
+    ],
+    article: [
+      {
+        heading: 'O que o Patroni faz',
+        paragraphs: [
+          'O PostgreSQL replica dados entre servidores, mas não decide sozinho quem vira primário quando o atual cai. O Patroni cuida disso: ele roda ao lado de cada instância, usa um armazenamento de consenso (como Etcd ou ZooKeeper) para saber quem é o líder e promove uma réplica quando o primário falha.',
+        ],
+      },
+      {
+        heading: 'Gerenciamento ciente de sites',
+        paragraphs: [
+          'Na versão 5.0, cada nó pode receber um valor de site. Com isso, ao criar ou recriar uma réplica, o Patroni prefere copiar dados de um nó do mesmo site, e no failover automático prefere candidatos do site do antigo líder quando estão igualmente atualizados. O comando patronictl switchover --site e a API REST aceitam uma preferência de site, que é uma preferência e não uma garantia de posicionamento.',
+          'A nova opção synchronous_cross_site define onde ficam as réplicas síncronas, com valores como prefer_local, prefer_remote, local_only, remote_only e balanced; o padrão é any.',
+        ],
+      },
+      {
+        heading: 'Outras novidades',
+        paragraphs: [
+          'Agora é possível ter parameters, pg_hba, pg_ident e pg_hosts diferentes para primário, réplica e standby leader. Há gerenciamento dinâmico de synchronized_standby_slots no PostgreSQL 17 ou superior, opções configuráveis para o pg_rewind, novas métricas para Prometheus e a opção primary_race_backoff, que evita uma disputa de liderança quando o primário fica lento por um instante mas o WAL continua avançando. Para Citus, o Patroni passa a gerenciar vários bancos.',
+        ],
+      },
+      {
+        heading: 'Cuidados no upgrade',
+        paragraphs: [
+          'Atualize todos os membros para a 5.0.0 antes de usar site ou trocar citus.database por citus.databases; definir site exige reinício. No modo síncrono estrito, membros nosync, réplicas atrasadas e receptores externos como pg_receivewal --synchronous não liberam mais commits. No PostgreSQL 17 ou superior, uma réplica pode remover slots lógicos inativos marcados com failover=true e synced=false no primeiro ciclo após o upgrade. Scripts que leem o papel em patronictl list ou em /cluster devem considerar o novo estado "promoted". As notas completas estão no repositório do projeto.',
+        ],
+      },
+    ],
+    source: {
+      name: 'PostgreSQL News',
+      url: 'https://www.postgresql.org/about/news/patroni-500-released-3494/',
+    },
+  },
+  {
+    id: 'anthropic-model-hardware-standard-arm',
+    title: 'Anthropic e Arm avançam o Model Hardware Standard para agentes operarem dispositivos físicos',
+    category: 'Inteligência Artificial',
+    topics: ['Agentes de IA', 'Integração com APIs e ferramentas'],
+    publishedAt: '2026-12-16',
+    summary: [
+      'Em 16 de dezembro de 2026 a Anthropic anunciou avanços no Model Hardware Standard (MHS), uma especificação em research preview que permite a agentes de IA operar dispositivos físicos com segurança, por uma interface única e com limites definidos para cada aparelho.',
+      'A Arm é a principal codesenvolvedora: ajudou a levar o padrão de um dispositivo para frotas inteiras e até para chips pequenos, como o de um sensor de temperatura.',
+    ],
+    highlights: [
+      'O MHS dá aos agentes uma interface única para vários tipos de dispositivo, com limites de segurança por aparelho.',
+      'A Arm construiu os recursos de rede: agentes autorizados podem descobrir e operar muitos dispositivos numa rede.',
+      'O padrão roda até em chips com pouca memória e energia, sem um computador intermediário.',
+      'Infineon, NXP, Universal Robots, AWS (Strands Agents) e Oracle estão adotando ou avaliando o MHS.',
+      'Anthropic, Arm e HHMI Janelia preparam a abertura do código do padrão; ainda não foi publicado.',
+    ],
+    article: [
+      {
+        heading: 'O problema que o MHS resolve',
+        paragraphs: [
+          'Agentes de IA já usam ferramentas de software por padrões como o Model Context Protocol (MCP). Controlar equipamentos físicos, como braços robóticos, câmeras e sensores, é mais delicado: cada fabricante tem sua própria interface e um erro pode causar dano real. O Model Hardware Standard propõe uma interface comum para que agentes operem dispositivos diferentes, sempre dentro de limites de segurança configurados para cada aparelho.',
+        ],
+      },
+      {
+        heading: 'O papel da Arm',
+        paragraphs: [
+          'Segundo a Anthropic, a Arm ajudou a construir a parte de rede do padrão. Com isso, o MHS deixou de tratar um dispositivo por vez e passou a cobrir frotas: um agente autorizado consegue encontrar e operar vários aparelhos numa rede, como coordenar robôs e câmeras de fabricantes diferentes no chão de fábrica.',
+          'O trabalho também alcança dispositivos com pouca memória e energia. O MHS pode rodar no próprio chip de um sensor de temperatura, e o agente lê o valor diretamente, sem um computador no meio para repassar os dados.',
+        ],
+      },
+      {
+        heading: 'Quem está adotando',
+        paragraphs: [
+          'A Infineon está tornando seus chips compatíveis com o MHS, e a NXP avalia incluir o padrão no software de IA que entrega a fabricantes. A Universal Robots já usou o MHS para que agentes programassem seus braços colaborativos respeitando os limites de cada robô. A AWS está adicionando suporte ao Strands Agents, seu kit open source para construir agentes, e a Oracle estuda usar o padrão para coordenar robôs em data centers e laboratórios automatizados. Empresas de ciências da vida, manufatura avançada, robótica e aeroespacial já usam o MHS.',
+        ],
+      },
+      {
+        heading: 'O que isso significa para quem desenvolve',
+        paragraphs: [
+          'O MHS ainda está em research preview e não é um padrão aberto finalizado: Anthropic, Arm e HHMI Janelia estão preparando a abertura do código, sem data anunciada. Para quem trabalha com integração de sistemas, a ideia é familiar: assim como o MCP padronizou o acesso de agentes a APIs e ferramentas, o MHS tenta padronizar o acesso a hardware, com segurança configurada por dispositivo. Os primeiros caminhos de integração devem aparecer em frameworks de agentes como o Strands Agents e nos fabricantes parceiros.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Anthropic News',
+      url: 'https://www.anthropic.com/news/model-hardware-standard-arm',
+    },
+  },
   {
     id: 'keycloak-26-8-3-security-release',
     title: 'Keycloak 26.8.3 corrige mais de 20 falhas de segurança: atualização recomendada',
