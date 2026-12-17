@@ -112,7 +112,6 @@ const projects: Project[] = [
       'Redesign do site da concessionária Saga BMW Goiânia em React 19 e TypeScript, com visual escuro premium, efeito vidro, animações com GSAP e ScrollTrigger e efeitos de luz em Canvas/WebGL.',
     links: [
       { href: 'https://saga-bmw.onrender.com/', label: 'Ver online', external: true },
-      { href: 'https://github.com/maraMoreir/saga-bmw', label: 'GitHub', external: true },
     ],
   },
 ];
