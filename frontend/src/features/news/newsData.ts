@@ -35,9 +35,160 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-17';
+export const LAST_REVIEWED_AT = '2026-12-18';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'kubernetes-v1-38',
+    title: 'Kubernetes v1.38 chega com recursos por Pod e redimensionamento sem recriar o Pod',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes'],
+    publishedAt: '2026-12-16',
+    summary: [
+      'O Kubernetes v1.38, apelidado de "The Lotus of the Heart", foi lançado em 16 de dezembro de 2026 com 69 melhorias: 12 viraram estáveis, 28 chegaram a beta e 29 entram como alfa.',
+      'O destaque é a graduação para estável dos recursos definidos no nível do Pod e do redimensionamento desses recursos com o Pod em execução, ligados por padrão em nós Linux.',
+    ],
+    highlights: [
+      '69 melhorias no total: 12 estáveis, 28 em beta e 29 em alfa.',
+      'Recursos no nível do Pod (KEP 2837): um orçamento único de CPU, memória e hugepages em spec.resources, compartilhado pelos contêineres.',
+      'Redimensionamento no nível do Pod (KEP 5419): ajustar requests e limits de CPU e memória sem recriar o Pod.',
+      'As duas funcionalidades são estáveis e vêm ligadas por padrão em nós Linux.',
+      'Quem usa LimitedSwap nos nós deve ler a mudança no comportamento de swap antes de atualizar.',
+      'Suporte da versão 1.38: entra em manutenção em 28/12/2027 e chega ao fim da vida em 28/02/2028.',
+    ],
+    article: [
+      {
+        heading: 'Como funcionam os lançamentos do Kubernetes',
+        paragraphs: [
+          'O Kubernetes, orquestrador de contêineres usado para rodar aplicações em clusters, lança versões menores algumas vezes por ano. Cada funcionalidade nova passa por três estágios: alfa (experimental e desligada por padrão), beta (mais madura) e estável (GA, pronta para produção). A v1.38 reúne 69 dessas melhorias: 12 chegaram a estável, 28 a beta e 29 começam como alfa.',
+          'O nome da versão é "The Lotus of the Heart". O logo redesenha o símbolo do Kubernetes como um kolam, desenho tradicional do sul da Índia feito numa linha contínua que contorna todos os pontos e termina onde começou.',
+        ],
+      },
+      {
+        heading: 'Recursos definidos no nível do Pod',
+        paragraphs: [
+          'Até aqui, o normal era declarar requests e limits de CPU e memória em cada contêiner de um Pod. Com os recursos no nível do Pod (KEP 2837), você define um orçamento único em spec.resources, com CPU, memória e hugepages, e os contêineres do Pod podem dividir esse orçamento entre si. Isso simplifica Pods com sidecars, em que é difícil prever quanto cada contêiner vai consumir.',
+        ],
+      },
+      {
+        heading: 'Redimensionar sem recriar o Pod',
+        paragraphs: [
+          'Com o redimensionamento no nível do Pod (KEP 5419), dá para mudar os requests e limits de CPU e memória de um Pod que já está rodando, sem recriá-lo. Na prática, um serviço que precisa de mais memória num pico pode receber o ajuste sem reinício, sem perder conexões nem cache em memória.',
+          'As duas funcionalidades, coordenadas pelo SIG Node, se tornaram estáveis na v1.38 e vêm ligadas por padrão em nós Linux.',
+        ],
+      },
+      {
+        heading: 'Antes de atualizar',
+        paragraphs: [
+          'O anúncio avisa que quem usa LimitedSwap nos nós deve ler a mudança no comportamento de swap ligada aos recursos por Pod antes de atualizar o cluster. Pela página oficial de lançamentos, a 1.38.0 saiu em 16/12/2026, o primeiro patch (1.38.1) está previsto para 12/01/2027, a versão entra em modo de manutenção em 28/12/2027 e chega ao fim da vida em 28/02/2028.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/',
+    },
+  },
+  {
+    id: 'docker-sandboxes-built-in-inference',
+    title: 'Docker Sandboxes passa a oferecer modelos de IA embutidos, sem chave de API',
+    category: 'Dados & Infraestrutura',
+    topics: ['Docker', 'Agentes de IA'],
+    publishedAt: '2026-12-17',
+    summary: [
+      'Em 17 de dezembro de 2026 a Docker anunciou inferência embutida no Docker Sandboxes: agentes de código rodando nas sandboxes podem usar modelos de pesos abertos direto pela Docker, sem configurar chave de API nem conta em outro provedor.',
+      'O recurso é opcional e pré-pago, e veio junto com um novo plano, o sbx+, de US$ 20 por mês.',
+    ],
+    highlights: [
+      'Modelos disponíveis no lançamento: GLM 5.3, GLM 5.3 Flash, Kimi K3.1 Pro e DeepSeek 4.1 Flash.',
+      'As chamadas do agente ao modelo passam pela Docker, sem retenção de dados nem logs que durem mais que a sandbox.',
+      'Funciona com Claude Code, Codex, Hermes, OpenCode e agentes próprios montados com sandbox kits.',
+      'Modelos de ponta continuam disponíveis trazendo a sua própria chave; a inferência embutida não é obrigatória.',
+      'sbx+: US$ 20/mês com uma sandbox na nuvem 24/7 e US$ 30 de inferência por mês; sandboxes locais continuam gratuitas.',
+    ],
+    article: [
+      {
+        heading: 'O que é o Docker Sandboxes',
+        paragraphs: [
+          'O Docker Sandboxes é um ambiente isolado para rodar agentes de IA que escrevem e executam código. A ideia é que o agente trabalhe dentro de uma sandbox, local ou na nuvem, e não diretamente na sua máquina, limitando o estrago se ele fizer algo errado. Segundo a Docker, o produto se apoia em três pilares: um ambiente seguro e isolado, capacidade que pode se estender para a nuvem e, agora, acesso a modelos de IA.',
+        ],
+      },
+      {
+        heading: 'O que muda com a inferência embutida',
+        paragraphs: [
+          'Até então, para o agente funcionar era preciso configurar a chave de API de algum provedor de modelos. Com a novidade, o agente pode usar modelos de pesos abertos servidos pela própria Docker. No lançamento são quatro: GLM 5.3, GLM 5.3 Flash, Kimi K3.1 Pro e DeepSeek 4.1 Flash, e a Docker diz que outros virão nos próximos meses.',
+          'As requisições do agente ao modelo são roteadas automaticamente pela Docker, tanto em sandboxes locais quanto na nuvem. A empresa afirma que não há retenção de dados nem logs que sobrevivam à sandbox. Os agentes citados como compatíveis são Claude Code, Codex, Hermes e OpenCode, além de agentes próprios criados com sandbox kits.',
+        ],
+      },
+      {
+        heading: 'Preços e planos',
+        paragraphs: [
+          'A inferência é opcional e pré-paga, com preço por token para cada modelo; dá para adicionar crédito ou ligar a recarga automática. O novo plano sbx+ custa US$ 20 por mês, sem fidelidade, e inclui uma sandbox na nuvem disponível 24 horas, US$ 30 de inferência por mês e um crédito de computação de US$ 250 resgatável até o fim de janeiro de 2027. Quando os US$ 30 acabam, a inferência pausa até a renovação, a menos que você adicione créditos.',
+          'O plano pago por uso, agora chamado sbx flex, dá US$ 50 de crédito de computação e depois cobra US$ 0,07 por vCPU-hora. As sandboxes locais continuam gratuitas: só as da nuvem pagam computação.',
+        ],
+      },
+      {
+        heading: 'Para quem desenvolve',
+        paragraphs: [
+          'Para experimentar agentes de código num ambiente isolado, a barreira de entrada cai: não é preciso criar conta em provedor de modelos nem gerenciar chaves. Quem já usa um modelo de ponta, como o Claude, pode continuar com a própria chave, porque a inferência da Docker é só mais uma opção. Vale comparar o custo por token e a qualidade dos modelos abertos com o que você já usa antes de trocar.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog da Docker',
+      url: 'https://www.docker.com/blog/docker-sandboxes-built-in-inference/',
+    },
+  },
+  {
+    id: 'anthropic-claude-conjectures',
+    title: 'Anthropic lança Claude Conjectures, catálogo aberto de possíveis descobertas em biologia',
+    category: 'Inteligência Artificial',
+    topics: ['Agentes de IA', 'LLMs'],
+    publishedAt: '2026-12-17',
+    summary: [
+      'Em 17 de dezembro de 2026 a Anthropic publicou o Claude Conjectures, um catálogo aberto com algumas centenas de hipóteses em biologia encontradas por cientistas da empresa e por agentes Claude analisando dados científicos públicos.',
+      'Junto com o catálogo vieram um programa de até US$ 100 milhões em bolsas para testar as hipóteses em laboratório, um artigo técnico e duas ferramentas abertas.',
+    ],
+    highlights: [
+      'Uma "conjectura" é uma afirmação com evidência forte que ainda não foi confirmada por experimento.',
+      'Equipes de agentes Claude, muitas vezes milhares, vasculharam dados públicos de genomas e estruturas de proteínas.',
+      'Outros agentes criticam cada pista, checam a novidade na literatura, tentam reproduzir a análise e dão uma nota.',
+      'Bolsas de US$ 120 mil em dinheiro mais US$ 100 mil em créditos de Claude por projeto, uma por conjectura.',
+      'Ferramentas abertas: o algoritmo VIA-align e um conector público do Claude para o banco de dados mgdb.',
+    ],
+    article: [
+      {
+        heading: 'O que é o Claude Conjectures',
+        paragraphs: [
+          'É um catálogo online e aberto de candidatas a descobertas em biologia. A Anthropic chama cada uma de conjectura: uma afirmação apoiada por evidência forte, mas que ainda não foi confirmada em laboratório. Das dezenas de milhares de candidatas encontradas, algumas centenas foram selecionadas, e pesquisadores podem examinar a evidência por trás de cada uma.',
+        ],
+      },
+      {
+        heading: 'Como os agentes trabalharam',
+        paragraphs: [
+          'O trabalho usou muitos agentes Claude em paralelo, muitas vezes milhares, com uma orientação geral: encontrar algo novo, incomum ou sem precedentes em dados públicos de genomas e estruturas de proteínas. Uma das técnicas, chamada pela Anthropic de "genome gazing", entrega ao Claude até 64 mil letras de DNA bruto e pede que ele encontre padrões sem software especializado.',
+          'Depois, outros agentes fazem o papel de revisores: criticam cada pista, verificam na literatura se ela é mesmo nova, tentam reproduzir a análise e avaliam sua importância. Só então os cientistas da Anthropic revisam as pistas promissoras e as transformam em conjecturas. É um bom exemplo de arquitetura multiagente, com agentes que geram e agentes que verificam.',
+        ],
+      },
+      {
+        heading: 'Exemplos de conjecturas',
+        paragraphs: [
+          'Entre os exemplos citados estão códigos genéticos que talvez leiam oito ou 16 letras por vez, em vez de três; um gene pouco notado que está ativo no cérebro humano; editores de genes naturais que poderiam inspirar ferramentas médicas; um processo de splicing de RNA em células humanas que pode contribuir para algumas doenças autoimunes pós-virais; e uma nova família de receptores olfativos que pode explicar o olfato dos tubarões.',
+        ],
+      },
+      {
+        heading: 'Bolsas e ferramentas',
+        paragraphs: [
+          'O programa de bolsas soma até US$ 100 milhões. Cada projeto aceito recebe US$ 120 mil em dinheiro, incluindo até US$ 20 mil para custos indiretos, mais US$ 100 mil em créditos de Claude, com uma bolsa por conjectura. Podem se candidatar pesquisadores ligados a instituições acadêmicas ou sem fins lucrativos, com aprovação da instituição e acesso ao Claude pelo plano Enterprise ou Team. As inscrições estão abertas, sem prazo fixo, e a análise começa na primeira semana de janeiro. Os resultados, inclusive os negativos, devem ser publicados em até seis meses, e os laboratórios continuam donos do que descobrirem.',
+          'A Anthropic também publicou um artigo técnico com testes preliminares de quatro conjecturas, o VIA-align, algoritmo open source de comparação de estruturas de proteínas, e um conector público do Claude para o mgdb, banco de dados de proteínas e DNA.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Anthropic',
+      url: 'https://www.anthropic.com/conjectures',
+    },
+  },
   {
     id: 'redis-security-incident-december-2026',
     title: 'Redis relata incidente de segurança em sistemas de desenvolvimento e build',
