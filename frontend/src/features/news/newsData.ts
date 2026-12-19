@@ -35,9 +35,315 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-17';
+export const LAST_REVIEWED_AT = '2026-12-19';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'nodejs-json-parse-critical-vulnerability-december-2026',
+    title: 'Node.js 26.15.1 corrige falha crítica no JSON.parse: atualize agora',
+    category: 'Backend',
+    topics: ['Node.js'],
+    publishedAt: '2026-12-17',
+    summary: [
+      'Em 17 de dezembro de 2026 o projeto Node.js publicou um alerta de segurança crítico (CVE-2026-143945): uma falha de corrupção de memória no JSON.parse() do Node.js 26, que pode derrubar o processo e, em certas condições, permitir execução remota de código.',
+      'A correção está no Node.js 26.15.1. As linhas 24 e 22 não são afetadas. Não há contorno: atualizar é a única solução.',
+    ],
+    highlights: [
+      'CVE-2026-143945, classificada como crítica.',
+      'Afetados: Node.js 26 até a 26.15.0 (corrigido na 26.15.1) e as alfas do Node.js 27 até a 27.0.0-alpha.0.3.0 (corrigido na 27.0.0-alpha.0.4.0).',
+      'Node.js 24 e 22 não são afetados, porque usam versões mais antigas do V8.',
+      'Envolver o JSON.parse() em try/catch, ou confiar no parser de JSON do framework, não protege a aplicação.',
+      'Depois de atualizar, é preciso reiniciar todos os processos Node.js, inclusive serviços longos e contêineres feitos com imagens antigas.',
+      'A falha foi reportada por Tyler Nighswander em colaboração com o Claude e a Anthropic Research; a correção veio do time do V8.',
+    ],
+    article: [
+      {
+        heading: 'O que aconteceu',
+        paragraphs: [
+          'O JSON.parse() é implementado pelo V8, o motor JavaScript que vem dentro do Node.js. O parser de JSON do V8 14.6, usado pelo Node.js 26, deixa o estado interno inconsistente quando rejeita certos documentos malformados com aninhamento muito profundo. Ele lança o SyntaxError esperado, mas o processo continua rodando com a memória corrompida.',
+          'Isso quer dizer que basta um atacante mandar um JSON malformado específico para um endpoint que faça o parse do corpo da requisição. Como o erro parece normal, a aplicação segue em frente sem perceber o estrago.',
+        ],
+      },
+      {
+        heading: 'Qual o impacto',
+        paragraphs: [
+          'O efeito mínimo é negação de serviço: o processo cai. O mais grave é execução remota de código. Um exploit funcional contra o binário oficial do Node.js 26.15.0, rodando uma aplicação HTTP mínima, foi reportado e reproduzido pela equipe de segurança do Node.js.',
+          'Esse exploit precisou de três condições: um endpoint que devolve o JSON parseado na resposta, o binário exato do Node.js para o qual foi escrito e conexão direta com o Node.js, sem proxy reverso. Com nginx na frente, ele não funcionou. O próprio aviso alerta que essas condições não são garantia: aplicações fora desse cenário, inclusive atrás de nginx, ainda podem ser derrubadas, e podem existir outros caminhos de exploração.',
+        ],
+      },
+      {
+        heading: 'O que fazer',
+        paragraphs: [
+          'Rode node --version. Se aparecer qualquer v26 abaixo da v26.15.1, atualize já. Em seguida reinicie todos os processos Node.js: serviços de longa duração, workers e contêineres construídos a partir de imagens base antigas, que continuam com a versão vulnerável até serem reconstruídos.',
+          'Não existe mitigação no código. Capturar a exceção com try/catch não resolve, porque a memória já foi corrompida quando o erro é lançado. Quem está nas linhas 24 ou 22 não precisa fazer nada por causa desta falha.',
+        ],
+      },
+      {
+        heading: 'Um detalhe sobre o momento',
+        paragraphs: [
+          'A correção saiu na versão regular 26.15.1, publicada no mesmo dia 17. O impacto total só foi confirmado depois que essa versão já estava pronta, e por isso o aviso veio em seguida. O projeto pediu desculpas pelo horário: normalmente não publica correções de segurança numa quinta ou sexta nem perto de feriados. A correção é um backport de uma mudança do V8, entregue no PR 68338 do repositório do Node.js.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Node.js',
+      url: 'https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability',
+    },
+  },
+  {
+    id: 'kubernetes-v1-38-workload-aware-scheduling-beta',
+    title: 'Kubernetes v1.38: o núcleo do agendamento por carga de trabalho chega a beta',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes'],
+    publishedAt: '2026-12-17',
+    summary: [
+      'Um dia depois do lançamento do Kubernetes v1.38, o blog oficial detalhou uma das novidades: o núcleo do Workload-Aware Scheduling (WAS), que agenda um grupo de Pods como uma unidade só, está em beta pela primeira vez.',
+      'Com isso, agendamento em gangue, preempção por carga de trabalho, agendamento por topologia e a API CompositePodGroup estão todos em beta. A integração com Job também é beta, e a com Deployment estreia em alfa.',
+    ],
+    highlights: [
+      'Agendamento por topologia e a API CompositePodGroup passam a beta no v1.38.',
+      'Agendamento em gangue e preempção por carga de trabalho já tinham chegado a beta no v1.37.',
+      'É a primeira vez que todo o núcleo do WAS está em beta.',
+      'Integração com Job: beta. Integração com Deployment: estreia em alfa.',
+      'Foco da versão: kube-apiserver e kube-scheduler aplicam as mesmas regras de consistência, falhas aparecem nos objetos que o usuário olha primeiro e a preempção prefere vítimas mais baratas.',
+    ],
+    article: [
+      {
+        heading: 'Que problema isso resolve',
+        paragraphs: [
+          'O agendador padrão do Kubernetes sempre pensou Pod a Pod. Isso funciona bem para aplicações web, mas atrapalha cargas distribuídas, como treinamento de IA e processamento em lote. Nesses casos não adianta subir metade dos Pods: o treino só começa com todos no ar, e eles rendem mais se ficarem próximos na rede. Agendar um por um pode deixar recursos presos em Pods que ficam esperando os outros.',
+          'O Workload-Aware Scheduling, que vem sendo construído dentro do kube-scheduler desde o v1.35, trata o grupo como unidade: coloca todos os Pods ou nenhum (agendamento em gangue), mantém o grupo junto na topologia do cluster e, quando precisa liberar espaço, preempta o grupo inteiro em vez de Pods soltos.',
+        ],
+      },
+      {
+        heading: 'O que chegou a beta',
+        paragraphs: [
+          'No v1.37, o agendamento em gangue e a preempção por carga de trabalho já tinham virado beta. Agora, no v1.38, o agendamento por topologia e a API CompositePodGroup também passam a beta, e com isso o núcleo completo do WAS fica em beta pela primeira vez.',
+          'Os blocos compartilhados que os controladores embutem nas próprias APIs também avançam junto. A vantagem é que uma restrição de gangue ou de topologia é escrita do mesmo jeito em qualquer carga, seja um Job ou um Deployment. A integração com Job, construída sobre esses recursos, está em beta; a integração com Deployment estreia em alfa.',
+        ],
+      },
+      {
+        heading: 'Mais confiável, não só mais recursos',
+        paragraphs: [
+          'Segundo os autores, o foco desta versão foi tornar o que já existia mais confiável. O kube-apiserver e o kube-scheduler passam a aplicar as mesmas regras de consistência em todos os níveis de uma carga de trabalho. Falhas de agendamento são informadas nos objetos que o usuário costuma checar primeiro. A preempção passa a preferir vítimas mais baratas. E o agendamento por topologia deixou de avaliar todas as combinações possíveis, o que o mantém rápido em clusters grandes.',
+        ],
+      },
+      {
+        heading: 'Para quem opera clusters',
+        paragraphs: [
+          'Recurso em beta no Kubernetes já é considerado bem testado, mas ainda pode mudar. Para quem roda treinos distribuídos ou jobs em lote que precisam de todos os Pods ao mesmo tempo, é um bom momento para testar o WAS num ambiente de homologação com o v1.38 e acompanhar a documentação de agendamento. O artigo foi escrito por Antoni Zawodny, Dominik Marciński, Maciej Wyrzuc e Matt Matejczyk (Google) e Heba Elayoty (Microsoft).',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/',
+    },
+  },
+  {
+    id: 'anthropic-expanding-safeguards-ai-research',
+    title: 'Anthropic vai bloquear pesquisa de pré-treino de LLMs a partir do próximo Opus',
+    category: 'Inteligência Artificial',
+    topics: ['LLMs'],
+    publishedAt: '2026-12-18',
+    summary: [
+      'Em 18 de dezembro de 2026 a Anthropic anunciou que, a partir do próximo modelo Opus, o Claude vai bloquear trabalho de pesquisa sobre pré-treino de modelos de linguagem: dados de pré-treino, tokenizadores, arquiteturas, otimizadores e escalonamento.',
+      'A empresa admite que alguns usos legítimos serão bloqueados. Os bloqueios são visíveis para o usuário e o trabalho bloqueado pode cair automaticamente para um modelo Claude anterior.',
+    ],
+    highlights: [
+      'Começa no próximo modelo Opus, sem data exata informada.',
+      'Bloqueia pesquisa sobre dados de pré-treino, tokenizadores, arquiteturas, otimizadores e escalonamento de LLMs, em qualquer tamanho de modelo.',
+      'A maior parte do trabalho com aprendizado por reforço (RL) e com kernels não será bloqueada nesse modelo, mas novos bloqueios podem vir.',
+      'Bloqueios são visíveis; nos apps da Anthropic o pedido cai para um modelo anterior, e na API o fallback é opcional.',
+      'IA que não é LLM, como modelos financeiros, recomendação e prevenção a fraude, não é alvo.',
+      'Desde o Claude Fable 5.2 os modelos públicos já são treinados para evoluir mais devagar nesses temas.',
+    ],
+    article: [
+      {
+        heading: 'O que foi anunciado',
+        paragraphs: [
+          'O texto, assinado por Sam McCandlish, cofundador e Responsible Scaling Officer da Anthropic, diz que a partir do próximo modelo Opus o Claude vai bloquear pesquisa sobre como pré-treinar modelos de linguagem. Entram nisso dados de pré-treino, tokenizadores, arquiteturas de modelo, otimizadores e escalonamento, em qualquer tamanho de modelo.',
+          'A maior parte do trabalho com aprendizado por reforço e com kernels de GPU não será bloqueada nesse modelo, mas a empresa avisa que mais bloqueios, possivelmente incluindo RL, podem vir depois.',
+        ],
+      },
+      {
+        heading: 'Mudanças que já estavam valendo',
+        paragraphs: [
+          'Além dos bloqueios, a Anthropic conta que, desde o Claude Fable 5.2, mudou a forma de treinar os modelos públicos para que cada novo modelo melhore mais devagar em métodos de pré-treino, arquiteturas de IA e kernels. Essas mudanças estão no próprio modelo, limitando o que ele sabe, e não dependem do pedido feito.',
+          'A empresa reconhece que não explicou essas mudanças em detalhe quando lançou o Fable 5.2, e que uma salvaguarda adotada em junho piorou respostas do Claude sem avisar o usuário. Ela chama essa decisão de disparar a proteção de forma invisível de "a escolha errada".',
+        ],
+      },
+      {
+        heading: 'Como fica para quem usa o Claude',
+        paragraphs: [
+          'Os bloqueios valem para todos os usuários por padrão e aparecem para quem foi bloqueado. Nos apps da Anthropic, o trabalho bloqueado passa automaticamente para um modelo Claude anterior; quem usa a API pode optar por esse mesmo fallback. A empresa diz esperar que a medida seja impopular e que parte do trabalho legítimo, e até de trabalho sem relação com o tema, será afetada.',
+          'Trabalhos de IA que não envolvem LLMs, como modelos financeiros, sistemas de recomendação e prevenção a fraude, não são alvo. Kernels são tratados mais pelo treino do que por bloqueio, o que deixa passar usos vizinhos, como código de GPU para jogos. Os modelos internos de pesquisa da Anthropic não têm esses limites, e avaliadores externos recebem acesso parecido com o de funcionários para conferir o trabalho de segurança.',
+        ],
+      },
+      {
+        heading: 'Por que a Anthropic diz que faz isso',
+        paragraphs: [
+          'O argumento central é que melhorias de algoritmo que reduzem a computação necessária para treinar um modelo se espalham rápido, por artigos, vazamentos, código ou troca de emprego, e não podem ser recolhidas depois de compartilhadas. A empresa cita ainda o risco de alguém usar o Claude para criar um modelo que não recusa pedidos perigosos, o risco de o progresso ficar mais rápido que o controle humano se a IA passar a melhorar a própria IA, e a concorrência com laboratórios chineses, que segundo ela raramente ficam mais de seis a doze meses atrás.',
+          'Para quem desenvolve sistemas com LLMs no dia a dia, como integrações, agentes e RAG, o impacto direto tende a ser pequeno. Quem faz pesquisa de treinamento de modelos com ajuda do Claude deve se preparar para bloqueios a partir do próximo Opus.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Anthropic News',
+      url: 'https://www.anthropic.com/news/expanding-safeguards-ai-research',
+    },
+  },
+  {
+    id: 'kubernetes-v1-38',
+    title: 'Kubernetes v1.38 chega com recursos por Pod e redimensionamento sem recriar o Pod',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes'],
+    publishedAt: '2026-12-16',
+    summary: [
+      'O Kubernetes v1.38, apelidado de "The Lotus of the Heart", foi lançado em 16 de dezembro de 2026 com 69 melhorias: 12 viraram estáveis, 28 chegaram a beta e 29 entram como alfa.',
+      'O destaque é a graduação para estável dos recursos definidos no nível do Pod e do redimensionamento desses recursos com o Pod em execução, ligados por padrão em nós Linux.',
+    ],
+    highlights: [
+      '69 melhorias no total: 12 estáveis, 28 em beta e 29 em alfa.',
+      'Recursos no nível do Pod (KEP 2837): um orçamento único de CPU, memória e hugepages em spec.resources, compartilhado pelos contêineres.',
+      'Redimensionamento no nível do Pod (KEP 5419): ajustar requests e limits de CPU e memória sem recriar o Pod.',
+      'As duas funcionalidades são estáveis e vêm ligadas por padrão em nós Linux.',
+      'Quem usa LimitedSwap nos nós deve ler a mudança no comportamento de swap antes de atualizar.',
+      'Suporte da versão 1.38: entra em manutenção em 28/12/2027 e chega ao fim da vida em 28/02/2028.',
+    ],
+    article: [
+      {
+        heading: 'Como funcionam os lançamentos do Kubernetes',
+        paragraphs: [
+          'O Kubernetes, orquestrador de contêineres usado para rodar aplicações em clusters, lança versões menores algumas vezes por ano. Cada funcionalidade nova passa por três estágios: alfa (experimental e desligada por padrão), beta (mais madura) e estável (GA, pronta para produção). A v1.38 reúne 69 dessas melhorias: 12 chegaram a estável, 28 a beta e 29 começam como alfa.',
+          'O nome da versão é "The Lotus of the Heart". O logo redesenha o símbolo do Kubernetes como um kolam, desenho tradicional do sul da Índia feito numa linha contínua que contorna todos os pontos e termina onde começou.',
+        ],
+      },
+      {
+        heading: 'Recursos definidos no nível do Pod',
+        paragraphs: [
+          'Até aqui, o normal era declarar requests e limits de CPU e memória em cada contêiner de um Pod. Com os recursos no nível do Pod (KEP 2837), você define um orçamento único em spec.resources, com CPU, memória e hugepages, e os contêineres do Pod podem dividir esse orçamento entre si. Isso simplifica Pods com sidecars, em que é difícil prever quanto cada contêiner vai consumir.',
+        ],
+      },
+      {
+        heading: 'Redimensionar sem recriar o Pod',
+        paragraphs: [
+          'Com o redimensionamento no nível do Pod (KEP 5419), dá para mudar os requests e limits de CPU e memória de um Pod que já está rodando, sem recriá-lo. Na prática, um serviço que precisa de mais memória num pico pode receber o ajuste sem reinício, sem perder conexões nem cache em memória.',
+          'As duas funcionalidades, coordenadas pelo SIG Node, se tornaram estáveis na v1.38 e vêm ligadas por padrão em nós Linux.',
+        ],
+      },
+      {
+        heading: 'Antes de atualizar',
+        paragraphs: [
+          'O anúncio avisa que quem usa LimitedSwap nos nós deve ler a mudança no comportamento de swap ligada aos recursos por Pod antes de atualizar o cluster. Pela página oficial de lançamentos, a 1.38.0 saiu em 16/12/2026, o primeiro patch (1.38.1) está previsto para 12/01/2027, a versão entra em modo de manutenção em 28/12/2027 e chega ao fim da vida em 28/02/2028.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/',
+    },
+  },
+  {
+    id: 'docker-sandboxes-built-in-inference',
+    title: 'Docker Sandboxes passa a oferecer modelos de IA embutidos, sem chave de API',
+    category: 'Dados & Infraestrutura',
+    topics: ['Docker', 'Agentes de IA'],
+    publishedAt: '2026-12-17',
+    summary: [
+      'Em 17 de dezembro de 2026 a Docker anunciou inferência embutida no Docker Sandboxes: agentes de código rodando nas sandboxes podem usar modelos de pesos abertos direto pela Docker, sem configurar chave de API nem conta em outro provedor.',
+      'O recurso é opcional e pré-pago, e veio junto com um novo plano, o sbx+, de US$ 20 por mês.',
+    ],
+    highlights: [
+      'Modelos disponíveis no lançamento: GLM 5.3, GLM 5.3 Flash, Kimi K3.1 Pro e DeepSeek 4.1 Flash.',
+      'As chamadas do agente ao modelo passam pela Docker, sem retenção de dados nem logs que durem mais que a sandbox.',
+      'Funciona com Claude Code, Codex, Hermes, OpenCode e agentes próprios montados com sandbox kits.',
+      'Modelos de ponta continuam disponíveis trazendo a sua própria chave; a inferência embutida não é obrigatória.',
+      'sbx+: US$ 20/mês com uma sandbox na nuvem 24/7 e US$ 30 de inferência por mês; sandboxes locais continuam gratuitas.',
+    ],
+    article: [
+      {
+        heading: 'O que é o Docker Sandboxes',
+        paragraphs: [
+          'O Docker Sandboxes é um ambiente isolado para rodar agentes de IA que escrevem e executam código. A ideia é que o agente trabalhe dentro de uma sandbox, local ou na nuvem, e não diretamente na sua máquina, limitando o estrago se ele fizer algo errado. Segundo a Docker, o produto se apoia em três pilares: um ambiente seguro e isolado, capacidade que pode se estender para a nuvem e, agora, acesso a modelos de IA.',
+        ],
+      },
+      {
+        heading: 'O que muda com a inferência embutida',
+        paragraphs: [
+          'Até então, para o agente funcionar era preciso configurar a chave de API de algum provedor de modelos. Com a novidade, o agente pode usar modelos de pesos abertos servidos pela própria Docker. No lançamento são quatro: GLM 5.3, GLM 5.3 Flash, Kimi K3.1 Pro e DeepSeek 4.1 Flash, e a Docker diz que outros virão nos próximos meses.',
+          'As requisições do agente ao modelo são roteadas automaticamente pela Docker, tanto em sandboxes locais quanto na nuvem. A empresa afirma que não há retenção de dados nem logs que sobrevivam à sandbox. Os agentes citados como compatíveis são Claude Code, Codex, Hermes e OpenCode, além de agentes próprios criados com sandbox kits.',
+        ],
+      },
+      {
+        heading: 'Preços e planos',
+        paragraphs: [
+          'A inferência é opcional e pré-paga, com preço por token para cada modelo; dá para adicionar crédito ou ligar a recarga automática. O novo plano sbx+ custa US$ 20 por mês, sem fidelidade, e inclui uma sandbox na nuvem disponível 24 horas, US$ 30 de inferência por mês e um crédito de computação de US$ 250 resgatável até o fim de janeiro de 2027. Quando os US$ 30 acabam, a inferência pausa até a renovação, a menos que você adicione créditos.',
+          'O plano pago por uso, agora chamado sbx flex, dá US$ 50 de crédito de computação e depois cobra US$ 0,07 por vCPU-hora. As sandboxes locais continuam gratuitas: só as da nuvem pagam computação.',
+        ],
+      },
+      {
+        heading: 'Para quem desenvolve',
+        paragraphs: [
+          'Para experimentar agentes de código num ambiente isolado, a barreira de entrada cai: não é preciso criar conta em provedor de modelos nem gerenciar chaves. Quem já usa um modelo de ponta, como o Claude, pode continuar com a própria chave, porque a inferência da Docker é só mais uma opção. Vale comparar o custo por token e a qualidade dos modelos abertos com o que você já usa antes de trocar.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog da Docker',
+      url: 'https://www.docker.com/blog/docker-sandboxes-built-in-inference/',
+    },
+  },
+  {
+    id: 'anthropic-claude-conjectures',
+    title: 'Anthropic lança Claude Conjectures, catálogo aberto de possíveis descobertas em biologia',
+    category: 'Inteligência Artificial',
+    topics: ['Agentes de IA', 'LLMs'],
+    publishedAt: '2026-12-17',
+    summary: [
+      'Em 17 de dezembro de 2026 a Anthropic publicou o Claude Conjectures, um catálogo aberto com algumas centenas de hipóteses em biologia encontradas por cientistas da empresa e por agentes Claude analisando dados científicos públicos.',
+      'Junto com o catálogo vieram um programa de até US$ 100 milhões em bolsas para testar as hipóteses em laboratório, um artigo técnico e duas ferramentas abertas.',
+    ],
+    highlights: [
+      'Uma "conjectura" é uma afirmação com evidência forte que ainda não foi confirmada por experimento.',
+      'Equipes de agentes Claude, muitas vezes milhares, vasculharam dados públicos de genomas e estruturas de proteínas.',
+      'Outros agentes criticam cada pista, checam a novidade na literatura, tentam reproduzir a análise e dão uma nota.',
+      'Bolsas de US$ 120 mil em dinheiro mais US$ 100 mil em créditos de Claude por projeto, uma por conjectura.',
+      'Ferramentas abertas: o algoritmo VIA-align e um conector público do Claude para o banco de dados mgdb.',
+    ],
+    article: [
+      {
+        heading: 'O que é o Claude Conjectures',
+        paragraphs: [
+          'É um catálogo online e aberto de candidatas a descobertas em biologia. A Anthropic chama cada uma de conjectura: uma afirmação apoiada por evidência forte, mas que ainda não foi confirmada em laboratório. Das dezenas de milhares de candidatas encontradas, algumas centenas foram selecionadas, e pesquisadores podem examinar a evidência por trás de cada uma.',
+        ],
+      },
+      {
+        heading: 'Como os agentes trabalharam',
+        paragraphs: [
+          'O trabalho usou muitos agentes Claude em paralelo, muitas vezes milhares, com uma orientação geral: encontrar algo novo, incomum ou sem precedentes em dados públicos de genomas e estruturas de proteínas. Uma das técnicas, chamada pela Anthropic de "genome gazing", entrega ao Claude até 64 mil letras de DNA bruto e pede que ele encontre padrões sem software especializado.',
+          'Depois, outros agentes fazem o papel de revisores: criticam cada pista, verificam na literatura se ela é mesmo nova, tentam reproduzir a análise e avaliam sua importância. Só então os cientistas da Anthropic revisam as pistas promissoras e as transformam em conjecturas. É um bom exemplo de arquitetura multiagente, com agentes que geram e agentes que verificam.',
+        ],
+      },
+      {
+        heading: 'Exemplos de conjecturas',
+        paragraphs: [
+          'Entre os exemplos citados estão códigos genéticos que talvez leiam oito ou 16 letras por vez, em vez de três; um gene pouco notado que está ativo no cérebro humano; editores de genes naturais que poderiam inspirar ferramentas médicas; um processo de splicing de RNA em células humanas que pode contribuir para algumas doenças autoimunes pós-virais; e uma nova família de receptores olfativos que pode explicar o olfato dos tubarões.',
+        ],
+      },
+      {
+        heading: 'Bolsas e ferramentas',
+        paragraphs: [
+          'O programa de bolsas soma até US$ 100 milhões. Cada projeto aceito recebe US$ 120 mil em dinheiro, incluindo até US$ 20 mil para custos indiretos, mais US$ 100 mil em créditos de Claude, com uma bolsa por conjectura. Podem se candidatar pesquisadores ligados a instituições acadêmicas ou sem fins lucrativos, com aprovação da instituição e acesso ao Claude pelo plano Enterprise ou Team. As inscrições estão abertas, sem prazo fixo, e a análise começa na primeira semana de janeiro. Os resultados, inclusive os negativos, devem ser publicados em até seis meses, e os laboratórios continuam donos do que descobrirem.',
+          'A Anthropic também publicou um artigo técnico com testes preliminares de quatro conjecturas, o VIA-align, algoritmo open source de comparação de estruturas de proteínas, e um conector público do Claude para o mgdb, banco de dados de proteínas e DNA.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Anthropic',
+      url: 'https://www.anthropic.com/conjectures',
+    },
+  },
   {
     id: 'redis-security-incident-december-2026',
     title: 'Redis relata incidente de segurança em sistemas de desenvolvimento e build',
