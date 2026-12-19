@@ -35,9 +35,164 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-18';
+export const LAST_REVIEWED_AT = '2026-12-19';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'nodejs-json-parse-critical-vulnerability-december-2026',
+    title: 'Node.js 26.15.1 corrige falha crítica no JSON.parse: atualize agora',
+    category: 'Backend',
+    topics: ['Node.js'],
+    publishedAt: '2026-12-17',
+    summary: [
+      'Em 17 de dezembro de 2026 o projeto Node.js publicou um alerta de segurança crítico (CVE-2026-143945): uma falha de corrupção de memória no JSON.parse() do Node.js 26, que pode derrubar o processo e, em certas condições, permitir execução remota de código.',
+      'A correção está no Node.js 26.15.1. As linhas 24 e 22 não são afetadas. Não há contorno: atualizar é a única solução.',
+    ],
+    highlights: [
+      'CVE-2026-143945, classificada como crítica.',
+      'Afetados: Node.js 26 até a 26.15.0 (corrigido na 26.15.1) e as alfas do Node.js 27 até a 27.0.0-alpha.0.3.0 (corrigido na 27.0.0-alpha.0.4.0).',
+      'Node.js 24 e 22 não são afetados, porque usam versões mais antigas do V8.',
+      'Envolver o JSON.parse() em try/catch, ou confiar no parser de JSON do framework, não protege a aplicação.',
+      'Depois de atualizar, é preciso reiniciar todos os processos Node.js, inclusive serviços longos e contêineres feitos com imagens antigas.',
+      'A falha foi reportada por Tyler Nighswander em colaboração com o Claude e a Anthropic Research; a correção veio do time do V8.',
+    ],
+    article: [
+      {
+        heading: 'O que aconteceu',
+        paragraphs: [
+          'O JSON.parse() é implementado pelo V8, o motor JavaScript que vem dentro do Node.js. O parser de JSON do V8 14.6, usado pelo Node.js 26, deixa o estado interno inconsistente quando rejeita certos documentos malformados com aninhamento muito profundo. Ele lança o SyntaxError esperado, mas o processo continua rodando com a memória corrompida.',
+          'Isso quer dizer que basta um atacante mandar um JSON malformado específico para um endpoint que faça o parse do corpo da requisição. Como o erro parece normal, a aplicação segue em frente sem perceber o estrago.',
+        ],
+      },
+      {
+        heading: 'Qual o impacto',
+        paragraphs: [
+          'O efeito mínimo é negação de serviço: o processo cai. O mais grave é execução remota de código. Um exploit funcional contra o binário oficial do Node.js 26.15.0, rodando uma aplicação HTTP mínima, foi reportado e reproduzido pela equipe de segurança do Node.js.',
+          'Esse exploit precisou de três condições: um endpoint que devolve o JSON parseado na resposta, o binário exato do Node.js para o qual foi escrito e conexão direta com o Node.js, sem proxy reverso. Com nginx na frente, ele não funcionou. O próprio aviso alerta que essas condições não são garantia: aplicações fora desse cenário, inclusive atrás de nginx, ainda podem ser derrubadas, e podem existir outros caminhos de exploração.',
+        ],
+      },
+      {
+        heading: 'O que fazer',
+        paragraphs: [
+          'Rode node --version. Se aparecer qualquer v26 abaixo da v26.15.1, atualize já. Em seguida reinicie todos os processos Node.js: serviços de longa duração, workers e contêineres construídos a partir de imagens base antigas, que continuam com a versão vulnerável até serem reconstruídos.',
+          'Não existe mitigação no código. Capturar a exceção com try/catch não resolve, porque a memória já foi corrompida quando o erro é lançado. Quem está nas linhas 24 ou 22 não precisa fazer nada por causa desta falha.',
+        ],
+      },
+      {
+        heading: 'Um detalhe sobre o momento',
+        paragraphs: [
+          'A correção saiu na versão regular 26.15.1, publicada no mesmo dia 17. O impacto total só foi confirmado depois que essa versão já estava pronta, e por isso o aviso veio em seguida. O projeto pediu desculpas pelo horário: normalmente não publica correções de segurança numa quinta ou sexta nem perto de feriados. A correção é um backport de uma mudança do V8, entregue no PR 68338 do repositório do Node.js.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Node.js',
+      url: 'https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability',
+    },
+  },
+  {
+    id: 'kubernetes-v1-38-workload-aware-scheduling-beta',
+    title: 'Kubernetes v1.38: o núcleo do agendamento por carga de trabalho chega a beta',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes'],
+    publishedAt: '2026-12-17',
+    summary: [
+      'Um dia depois do lançamento do Kubernetes v1.38, o blog oficial detalhou uma das novidades: o núcleo do Workload-Aware Scheduling (WAS), que agenda um grupo de Pods como uma unidade só, está em beta pela primeira vez.',
+      'Com isso, agendamento em gangue, preempção por carga de trabalho, agendamento por topologia e a API CompositePodGroup estão todos em beta. A integração com Job também é beta, e a com Deployment estreia em alfa.',
+    ],
+    highlights: [
+      'Agendamento por topologia e a API CompositePodGroup passam a beta no v1.38.',
+      'Agendamento em gangue e preempção por carga de trabalho já tinham chegado a beta no v1.37.',
+      'É a primeira vez que todo o núcleo do WAS está em beta.',
+      'Integração com Job: beta. Integração com Deployment: estreia em alfa.',
+      'Foco da versão: kube-apiserver e kube-scheduler aplicam as mesmas regras de consistência, falhas aparecem nos objetos que o usuário olha primeiro e a preempção prefere vítimas mais baratas.',
+    ],
+    article: [
+      {
+        heading: 'Que problema isso resolve',
+        paragraphs: [
+          'O agendador padrão do Kubernetes sempre pensou Pod a Pod. Isso funciona bem para aplicações web, mas atrapalha cargas distribuídas, como treinamento de IA e processamento em lote. Nesses casos não adianta subir metade dos Pods: o treino só começa com todos no ar, e eles rendem mais se ficarem próximos na rede. Agendar um por um pode deixar recursos presos em Pods que ficam esperando os outros.',
+          'O Workload-Aware Scheduling, que vem sendo construído dentro do kube-scheduler desde o v1.35, trata o grupo como unidade: coloca todos os Pods ou nenhum (agendamento em gangue), mantém o grupo junto na topologia do cluster e, quando precisa liberar espaço, preempta o grupo inteiro em vez de Pods soltos.',
+        ],
+      },
+      {
+        heading: 'O que chegou a beta',
+        paragraphs: [
+          'No v1.37, o agendamento em gangue e a preempção por carga de trabalho já tinham virado beta. Agora, no v1.38, o agendamento por topologia e a API CompositePodGroup também passam a beta, e com isso o núcleo completo do WAS fica em beta pela primeira vez.',
+          'Os blocos compartilhados que os controladores embutem nas próprias APIs também avançam junto. A vantagem é que uma restrição de gangue ou de topologia é escrita do mesmo jeito em qualquer carga, seja um Job ou um Deployment. A integração com Job, construída sobre esses recursos, está em beta; a integração com Deployment estreia em alfa.',
+        ],
+      },
+      {
+        heading: 'Mais confiável, não só mais recursos',
+        paragraphs: [
+          'Segundo os autores, o foco desta versão foi tornar o que já existia mais confiável. O kube-apiserver e o kube-scheduler passam a aplicar as mesmas regras de consistência em todos os níveis de uma carga de trabalho. Falhas de agendamento são informadas nos objetos que o usuário costuma checar primeiro. A preempção passa a preferir vítimas mais baratas. E o agendamento por topologia deixou de avaliar todas as combinações possíveis, o que o mantém rápido em clusters grandes.',
+        ],
+      },
+      {
+        heading: 'Para quem opera clusters',
+        paragraphs: [
+          'Recurso em beta no Kubernetes já é considerado bem testado, mas ainda pode mudar. Para quem roda treinos distribuídos ou jobs em lote que precisam de todos os Pods ao mesmo tempo, é um bom momento para testar o WAS num ambiente de homologação com o v1.38 e acompanhar a documentação de agendamento. O artigo foi escrito por Antoni Zawodny, Dominik Marciński, Maciej Wyrzuc e Matt Matejczyk (Google) e Heba Elayoty (Microsoft).',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/17/kubernetes-v1-38-workload-aware-scheduling/',
+    },
+  },
+  {
+    id: 'anthropic-expanding-safeguards-ai-research',
+    title: 'Anthropic vai bloquear pesquisa de pré-treino de LLMs a partir do próximo Opus',
+    category: 'Inteligência Artificial',
+    topics: ['LLMs'],
+    publishedAt: '2026-12-18',
+    summary: [
+      'Em 18 de dezembro de 2026 a Anthropic anunciou que, a partir do próximo modelo Opus, o Claude vai bloquear trabalho de pesquisa sobre pré-treino de modelos de linguagem: dados de pré-treino, tokenizadores, arquiteturas, otimizadores e escalonamento.',
+      'A empresa admite que alguns usos legítimos serão bloqueados. Os bloqueios são visíveis para o usuário e o trabalho bloqueado pode cair automaticamente para um modelo Claude anterior.',
+    ],
+    highlights: [
+      'Começa no próximo modelo Opus, sem data exata informada.',
+      'Bloqueia pesquisa sobre dados de pré-treino, tokenizadores, arquiteturas, otimizadores e escalonamento de LLMs, em qualquer tamanho de modelo.',
+      'A maior parte do trabalho com aprendizado por reforço (RL) e com kernels não será bloqueada nesse modelo, mas novos bloqueios podem vir.',
+      'Bloqueios são visíveis; nos apps da Anthropic o pedido cai para um modelo anterior, e na API o fallback é opcional.',
+      'IA que não é LLM, como modelos financeiros, recomendação e prevenção a fraude, não é alvo.',
+      'Desde o Claude Fable 5.2 os modelos públicos já são treinados para evoluir mais devagar nesses temas.',
+    ],
+    article: [
+      {
+        heading: 'O que foi anunciado',
+        paragraphs: [
+          'O texto, assinado por Sam McCandlish, cofundador e Responsible Scaling Officer da Anthropic, diz que a partir do próximo modelo Opus o Claude vai bloquear pesquisa sobre como pré-treinar modelos de linguagem. Entram nisso dados de pré-treino, tokenizadores, arquiteturas de modelo, otimizadores e escalonamento, em qualquer tamanho de modelo.',
+          'A maior parte do trabalho com aprendizado por reforço e com kernels de GPU não será bloqueada nesse modelo, mas a empresa avisa que mais bloqueios, possivelmente incluindo RL, podem vir depois.',
+        ],
+      },
+      {
+        heading: 'Mudanças que já estavam valendo',
+        paragraphs: [
+          'Além dos bloqueios, a Anthropic conta que, desde o Claude Fable 5.2, mudou a forma de treinar os modelos públicos para que cada novo modelo melhore mais devagar em métodos de pré-treino, arquiteturas de IA e kernels. Essas mudanças estão no próprio modelo, limitando o que ele sabe, e não dependem do pedido feito.',
+          'A empresa reconhece que não explicou essas mudanças em detalhe quando lançou o Fable 5.2, e que uma salvaguarda adotada em junho piorou respostas do Claude sem avisar o usuário. Ela chama essa decisão de disparar a proteção de forma invisível de "a escolha errada".',
+        ],
+      },
+      {
+        heading: 'Como fica para quem usa o Claude',
+        paragraphs: [
+          'Os bloqueios valem para todos os usuários por padrão e aparecem para quem foi bloqueado. Nos apps da Anthropic, o trabalho bloqueado passa automaticamente para um modelo Claude anterior; quem usa a API pode optar por esse mesmo fallback. A empresa diz esperar que a medida seja impopular e que parte do trabalho legítimo, e até de trabalho sem relação com o tema, será afetada.',
+          'Trabalhos de IA que não envolvem LLMs, como modelos financeiros, sistemas de recomendação e prevenção a fraude, não são alvo. Kernels são tratados mais pelo treino do que por bloqueio, o que deixa passar usos vizinhos, como código de GPU para jogos. Os modelos internos de pesquisa da Anthropic não têm esses limites, e avaliadores externos recebem acesso parecido com o de funcionários para conferir o trabalho de segurança.',
+        ],
+      },
+      {
+        heading: 'Por que a Anthropic diz que faz isso',
+        paragraphs: [
+          'O argumento central é que melhorias de algoritmo que reduzem a computação necessária para treinar um modelo se espalham rápido, por artigos, vazamentos, código ou troca de emprego, e não podem ser recolhidas depois de compartilhadas. A empresa cita ainda o risco de alguém usar o Claude para criar um modelo que não recusa pedidos perigosos, o risco de o progresso ficar mais rápido que o controle humano se a IA passar a melhorar a própria IA, e a concorrência com laboratórios chineses, que segundo ela raramente ficam mais de seis a doze meses atrás.',
+          'Para quem desenvolve sistemas com LLMs no dia a dia, como integrações, agentes e RAG, o impacto direto tende a ser pequeno. Quem faz pesquisa de treinamento de modelos com ajuda do Claude deve se preparar para bloqueios a partir do próximo Opus.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Anthropic News',
+      url: 'https://www.anthropic.com/news/expanding-safeguards-ai-research',
+    },
+  },
   {
     id: 'kubernetes-v1-38',
     title: 'Kubernetes v1.38 chega com recursos por Pod e redimensionamento sem recriar o Pod',
