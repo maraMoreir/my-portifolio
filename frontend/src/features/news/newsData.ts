@@ -35,9 +35,105 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-19';
+export const LAST_REVIEWED_AT = '2026-12-20';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'kubernetes-v1-38-volume-file-owner-beta',
+    title: 'Kubernetes v1.38: dono dos arquivos de ConfigMap e Secret configurável, agora em beta',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes'],
+    publishedAt: '2026-12-18',
+    summary: [
+      'No Kubernetes v1.38, os campos que definem o usuário (UID) dono dos arquivos montados a partir de volumes configMap, secret, downwardAPI e projected passaram a beta e vêm ligados por padrão, pelo feature gate AtomicWriteVolumeUserFields.',
+      'Na prática, dá para entregar um arquivo de chave ou de configuração já com o dono certo, sem precisar de um initContainer rodando como root só para fazer chown.',
+    ],
+    highlights: [
+      'Volumes cobertos: configMap, secret, downwardAPI e projected.',
+      'Feature gate AtomicWriteVolumeUserFields: beta e habilitado por padrão no v1.38.',
+      'defaultUser, no nível do volume, define o UID dono de todos os arquivos.',
+      'user, no nível de cada item, define o dono de um arquivo específico e tem prioridade sobre defaultUser.',
+      'Resolve casos como o keyfile de replica set do MongoDB e as chaves de host do SSHD, que exigem dono específico.',
+      'Funciona em clusters com o Pod Security Standard restricted, onde o contorno com initContainer como root não é permitido.',
+    ],
+    article: [
+      {
+        heading: 'O problema',
+        paragraphs: [
+          'Quando o Kubernetes monta um ConfigMap ou um Secret como volume, os arquivos criados pertencem ao root. Muitos programas, porém, conferem quem é o dono do arquivo antes de usá-lo. Exemplos citados no artigo: o arquivo de chave de um replica set do MongoDB e as chaves de host do SSHD. Se o dono não for o usuário do processo, o programa simplesmente recusa o arquivo.',
+          'O contorno conhecido era adicionar um initContainer rodando como root para executar chown nos arquivos antes da aplicação subir. Isso tem dois custos: é mais uma peça para manter e, pior, não funciona em clusters que aplicam o Pod Security Standard restricted, no qual todos os contêineres, inclusive init containers e sidecars, precisam rodar sem root e sem nenhuma capability.',
+        ],
+      },
+      {
+        heading: 'Como funciona',
+        paragraphs: [
+          'São dois campos novos. O defaultUser fica no nível do volume e define o UID dono de todos os arquivos de dados no momento em que são criados. O user fica em cada item da lista items e define o dono daquele arquivo específico; quando os dois estão presentes, o user do item vence.',
+          'Um exemplo: num volume configMap com defaultUser: 1000, a chave foo vira um arquivo do UID 1000, enquanto a chave bar, declarada com user: 1001, fica com o UID 1001. Num volume projected, um item sem user continua pertencendo ao root, e outro com user: 1000 passa a ser do UID 1000.',
+        ],
+      },
+      {
+        heading: 'O que muda para quem opera clusters',
+        paragraphs: [
+          'Como o recurso chegou a beta com o feature gate ligado por padrão, clusters no v1.38 já aceitam esses campos sem configuração extra. Vale revisar os manifestos que usam initContainers só para ajustar dono de arquivo: eles podem ser trocados por defaultUser ou user, o que simplifica o Pod e permite adotar o perfil restricted.',
+          'Beta no Kubernetes significa recurso bem testado, mas que ainda pode sofrer ajustes antes de virar estável. Os detalhes estão na seção "User ownership (UID)" da documentação de volumes. O artigo foi escrito por Gavin Lam.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/18/kubernetes-v1-38-atomic-write-volume-user-fields-beta/',
+    },
+  },
+  {
+    id: 'mysql-27-1-early-access',
+    title: 'MySQL 27.1.0 Early Access: relay log em memória e commits rápidos de transações grandes',
+    category: 'Dados & Infraestrutura',
+    topics: ['MySQL'],
+    publishedAt: '2026-12-19',
+    summary: [
+      'A Oracle disponibilizou no MySQL Labs a build MySQL 27.1.0 Early Access, uma versão de pré-lançamento para testes. O blog oficial do MySQL apresentou as principais novidades: relay log em memória, BOLT para transações grandes, um plano de contagem no otimizador Hypergraph e métricas de requisições do MySQL REST Service.',
+      'Por ser Early Access, não é para produção: serve para experimentar os recursos antes da versão final.',
+    ],
+    highlights: [
+      'Build de pré-lançamento disponível no MySQL Labs, ainda não é GA.',
+      'Relay log em memória por padrão em novos canais de replicação assíncrona que usam o Change Stream Applier.',
+      'BOLT (Binlog Optimization for Large Transactions), contribuição da AWS, evita copiar transações enormes para o binary log.',
+      'O otimizador Hypergraph pode escolher um plano dedicado de contagem; no EXPLAIN ANALYZE ele aparece como "Count rows".',
+      'O MySQL REST Service ganha instrumentação no Performance Schema: tempo e status HTTP das requisições consultáveis via SQL.',
+    ],
+    article: [
+      {
+        heading: 'O que é uma build Early Access',
+        paragraphs: [
+          'O MySQL Labs é o lugar onde a Oracle publica versões ainda em desenvolvimento. A 27.1.0 Early Access aparece lá como build de pré-lançamento: dá para baixar e testar, mas ela não tem o compromisso de estabilidade de uma versão GA. A apresentação foi feita por Scott Stroz, Developer Advocate do MySQL, no calendário de advento do blog oficial.',
+        ],
+      },
+      {
+        heading: 'Replicação com menos disco',
+        paragraphs: [
+          'Na replicação assíncrona, a réplica grava em disco, no relay log, tudo o que recebe da origem antes de aplicar. Na 27.1, novos canais que usam o Change Stream Applier passam a manter esse relay log em memória por padrão, o que corta boa parte da escrita em disco. Transações grandes demais para a memória continuam indo para o disco.',
+        ],
+      },
+      {
+        heading: 'BOLT: commit de transação grande sem travar as outras',
+        paragraphs: [
+          'Quando uma transação grande faz commit, o MySQL copia as mudanças de um arquivo temporário para o binary log, e faz isso segurando um lock. Enquanto a cópia acontece, commits pequenos de outras sessões ficam esperando. O BOLT permite que uma transação elegível reaproveite esse arquivo temporário como o próximo arquivo do binary log, sem fazer a cópia.',
+          'O recurso foi contribuído pela AWS e incorporado ao MySQL. Num benchmark citado no blog, o commit de uma transação de 50 GiB caiu de cerca de sete minutos para cerca de 2,5 segundos.',
+        ],
+      },
+      {
+        heading: 'Otimizador e observabilidade',
+        paragraphs: [
+          'O otimizador Hypergraph agora pode escolher um plano específico para consultas de contagem sem filtro, como um COUNT(*) sobre a tabela inteira. Para conferir se ele foi usado, basta olhar o EXPLAIN ANALYZE e procurar por "Count rows".',
+          'Já o MySQL REST Service, que expõe dados do banco via HTTP, ganhou instrumentação no Performance Schema. Depois de habilitada, é possível consultar por SQL o tempo de cada requisição e o código de status HTTP retornado, o que ajuda a investigar lentidão e erros sem ferramenta externa.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog oficial do MySQL (Oracle)',
+      url: 'https://blogs.oracle.com/mysql/a-first-look-at-mysql-27-1',
+    },
+  },
   {
     id: 'nodejs-json-parse-critical-vulnerability-december-2026',
     title: 'Node.js 26.15.1 corrige falha crítica no JSON.parse: atualize agora',
