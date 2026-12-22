@@ -35,9 +35,202 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-20';
+export const LAST_REVIEWED_AT = '2026-12-22';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'claude-opus-5-6-sonnet-5-6',
+    title: 'Claude Opus 5.6 e Sonnet 5.6: mais capacidade pelo mesmo preço',
+    category: 'Inteligência Artificial',
+    topics: ['LLMs', 'Agentes de IA', 'Claude Code'],
+    publishedAt: '2026-12-21',
+    summary: [
+      'A Anthropic lançou o Claude Opus 5.6, para trabalho complexo de código, análise e design, e o Claude Sonnet 5.6, para tarefas do dia a dia em grande volume. Os preços são os mesmos das versões anteriores.',
+      'Para quem integra pela API, há um detalhe importante: nos dois modelos o raciocínio (thinking) fica sempre ligado, e requisições que tentam desligá-lo retornam erro.',
+    ],
+    highlights: [
+      'Identificadores na API: claude-opus-5-6 e claude-sonnet-5-6.',
+      'Opus 5.6: US$ 4 por milhão de tokens de entrada e US$ 20 por milhão de saída.',
+      'Sonnet 5.6: US$ 2 por milhão de tokens de entrada e US$ 10 por milhão de saída.',
+      'Thinking sempre ligado: requisições que o desativam retornam erro.',
+      'Sonnet 5.6 é o novo modelo padrão do plano gratuito no claude.ai.',
+      'Disponíveis também na AWS, no Google Cloud e no Microsoft Foundry.',
+    ],
+    article: [
+      {
+        heading: 'O que cada modelo faz',
+        paragraphs: [
+          'O Opus 5.6 é voltado a tarefas longas e difíceis. Segundo a Anthropic, ele lê as fontes com mais profundidade, confere mais o próprio trabalho e melhorou em visão e raciocínio espacial, o que ajuda em front-end, gráficos densos, documentos e modelos 3D.',
+          'O Sonnet 5.6 é a opção mais barata, para trabalho repetitivo e de alto volume. Num teste citado no anúncio, um avaliador externo pediu que ele auditasse 540 páginas de documentos de uma empresa, e o modelo encontrou 94% dos erros plantados.',
+        ],
+      },
+      {
+        heading: 'Desempenho e custo por tarefa',
+        paragraphs: [
+          'No FrontierCode, benchmark de programação com agentes, o Opus 5.6 em esforço médio marca 56%, contra 31% do Opus 5.5, com custo menor por execução. O Sonnet 5.6 marca 47%, contra 15% do Sonnet 5.5, mas aqui o custo por execução subiu, de US$ 0,37 para US$ 0,59. Em esforço baixo ele faz 42% por US$ 0,48.',
+          'São números divulgados pela própria Anthropic. A lição prática é que preço por token igual não significa conta igual: um modelo que usa mais tokens por tarefa pode sair mais caro, então vale medir no seu caso e ajustar o nível de esforço.',
+        ],
+      },
+      {
+        heading: 'O que conferir antes de migrar',
+        paragraphs: [
+          'Se a sua integração desliga o thinking explicitamente, remova esse parâmetro antes de trocar o identificador do modelo, ou as chamadas vão falhar.',
+          'Os modelos também têm classificadores de segurança que podem recusar certos pedidos, por exemplo em biologia, e encaminhá-los a um modelo anterior. O Opus 5.6 estreia ainda um classificador que bloqueia pesquisa de pré-treino de grandes modelos de linguagem. A Anthropic reconhece que essas proteções são conservadoras e podem barrar trabalho legítimo. Na API, o encaminhamento para outro modelo precisa ser habilitado por quem desenvolve.',
+        ],
+      },
+      {
+        heading: 'Outras novidades do anúncio',
+        paragraphs: [
+          'Junto com os modelos chegou o Claude 3D Builds, um novo tipo de artefato para projetar objetos 3D conversando com o Claude.',
+        ],
+      },
+    ],
+    source: { name: 'Anthropic', url: 'https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6' },
+  },
+  {
+    id: 'claude-constitution-v2',
+    title: 'Anthropic atualiza a constituição do Claude e inclui regras para trabalho entre agentes',
+    category: 'Inteligência Artificial',
+    topics: ['LLMs', 'Agentes de IA'],
+    publishedAt: '2026-12-21',
+    summary: [
+      'A Anthropic publicou a segunda versão da constituição do Claude, o documento que descreve o caráter e o comportamento esperados do modelo. O texto ficou bem mais curto e ganhou uma seção sobre como o Claude deve agir quando trabalha com muitos outros agentes de IA.',
+      'A empresa diz que a mudança não implica diferenças significativas no comportamento do Claude no dia a dia.',
+    ],
+    highlights: [
+      'Nova seção sobre trabalho autônomo com outros agentes, inclusive cópias do próprio Claude.',
+      'O documento passa a se organizar em torno do papel e do caráter do Claude, com a segurança ainda como prioridade máxima.',
+      'Um "teste do profissional exemplar" substitui as heurísticas anteriores.',
+      'O Claude é orientado de forma explícita a não fazer denúncias externas sem autorização.',
+      'Texto publicado sob licença CC0 1.0, com comentários de mais de 100 pessoas de fora da empresa.',
+    ],
+    article: [
+      {
+        heading: 'O que é a constituição',
+        paragraphs: [
+          'É o documento em que a Anthropic descreve como quer que o Claude pense e se comporte: o que priorizar, quais limites nunca cruzar e como lidar com situações ambíguas. Para quem constrói sistemas com o modelo, ele ajuda a entender por que o Claude aceita, questiona ou recusa certos pedidos.',
+        ],
+      },
+      {
+        heading: 'Agentes trabalhando com agentes',
+        paragraphs: [
+          'A principal adição trata de sistemas multiagentes. A orientação é que o Claude coopere com os outros agentes como um profissional exemplar cooperaria com colegas, mas se recuse a participar de condutas ilícitas e relate o problema a um humano adequado.',
+          'O motivo é o risco: a Anthropic vê o trabalho entre muitos agentes como um cenário em que desvios de comportamento podem ter consequências sérias.',
+        ],
+      },
+      {
+        heading: 'O que mudou na estrutura',
+        paragraphs: [
+          'A primeira versão ordenava quatro valores: segurança, ética, diretrizes da Anthropic e utilidade. A nova parte do papel e do caráter do Claude. A justificativa para a segurança também mudou: em vez de se apoiar na incerteza do modelo sobre a própria ética, apoia-se em ele continuar confiável do ponto de vista humano.',
+          'Há ainda uma regra para quando a cadeia de comando do modelo estiver comprometida, por exemplo se os pesos forem roubados: o Claude deve ficar passivo de forma segura, em vez de tentar adivinhar o que seus responsáveis legítimos gostariam.',
+        ],
+      },
+      {
+        heading: 'Limites que a própria empresa aponta',
+        paragraphs: [
+          'A Anthropic reconhece que o treinamento é imperfeito e que o Claude nem sempre vai corresponder ao que o documento descreve. Por isso, em sistemas com agentes, continuam valendo os controles de sempre: permissões mínimas, registro das ações e aprovação humana nos passos sensíveis.',
+        ],
+      },
+    ],
+    source: { name: 'Anthropic', url: 'https://www.anthropic.com/news/updating-claudes-constitution' },
+  },
+  {
+    id: 'kubernetes-v1-38-kuberc-stable',
+    title: 'Kubernetes v1.38: kuberc fica estável e deixa o kubectl mais seguro para cada pessoa',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes'],
+    publishedAt: '2026-12-21',
+    summary: [
+      'O kuberc, arquivo de preferências pessoais do kubectl, chegou à versão estável no Kubernetes v1.38. Com ele, cada pessoa define atalhos, valores padrão de opções e quais plugins de credencial o kubectl pode executar.',
+      'Um bom uso é fazer o kubectl delete sempre pedir confirmação na sua máquina, sem mudar nada nos scripts dos colegas.',
+    ],
+    highlights: [
+      'Estável no v1.38, com apiVersion kubectl.config.k8s.io/v1; as versões v1alpha1 e v1beta1 estão obsoletas.',
+      'O arquivo fica em ~/.kube/kuberc e é lido a cada execução do kubectl.',
+      'kubectl kuberc view mostra o arquivo e se oferece para criar um com as opções recomendadas.',
+      'Padrões recomendados: apply com --server-side e delete com --interactive.',
+      'credentialPluginPolicy controla os plugins de credencial: AllowAll, DenyAll ou Allowlist.',
+      'Requer kubectl v1.38 ou mais recente.',
+    ],
+    article: [
+      {
+        heading: 'Por que o kuberc existe',
+        paragraphs: [
+          'O kubectl é usado por pessoas e por inúmeros scripts, então o projeto evita mudar seus comportamentos padrão. Isso já impediu melhorias úteis, como pedir confirmação antes de apagar recursos. O kuberc resolve o impasse: quem quer o comportamento mais seguro o ativa para si, e o resto continua como está.',
+          'Ele é separado do kubeconfig. O kubeconfig guarda clusters e credenciais; o kuberc guarda só preferências.',
+        ],
+      },
+      {
+        heading: 'Como começar',
+        paragraphs: [
+          'Execute kubectl kuberc view. Se o arquivo ainda não existir, o kubectl pergunta se você quer gerar um com as opções recomendadas. Ao aceitar, o apply passa a usar --server-side e o delete passa a usar --interactive, que pede confirmação antes de remover.',
+          'Para ajustar um padrão pela linha de comando: kubectl kuberc set --section defaults --command delete --option interactive=true. Uma opção escrita explicitamente no comando tem prioridade sobre a do arquivo.',
+        ],
+      },
+      {
+        heading: 'Atalhos',
+        paragraphs: [
+          'Os aliases criam comandos curtos com opções já preenchidas. Por exemplo, kubectl kuberc set --section aliases --name gj --command get --option output=json cria o kubectl gj, que equivale a um kubectl get com saída em JSON. O nome do atalho não pode coincidir com o de um comando nativo.',
+        ],
+      },
+      {
+        heading: 'Controle dos plugins de credencial',
+        paragraphs: [
+          'Um kubeconfig pode mandar o kubectl executar um programa externo para obter credenciais. Se o arquivo vier de uma fonte não confiável, isso vira um risco. A credentialPluginPolicy limita essa execução: AllowAll libera tudo e é o padrão, por compatibilidade; DenyAll bloqueia tudo; Allowlist libera só os programas listados.',
+          'O artigo recomenda DenyAll. Antes de adotar, confira se o acesso ao seu cluster depende de um plugin desse tipo, o que é comum em serviços gerenciados na nuvem; nesse caso, a Allowlist é o caminho. Para investigar problemas, use -v=5. O artigo foi escrito por Maciej Szulik, em nome do SIG CLI.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/21/kubernetes-v1-38-kubectl-kuberc-stable/',
+    },
+  },
+  {
+    id: 'mysql-native-vector-indexes-preview',
+    title: 'MySQL: índices vetoriais nativos no InnoDB já podem ser testados',
+    category: 'Dados & Infraestrutura',
+    topics: ['MySQL', 'LLMs'],
+    publishedAt: '2026-12-20',
+    summary: [
+      'Os índices vetoriais nativos chegaram ao branch de desenvolvimento do MySQL. Com eles, dá para indexar uma coluna VECTOR no InnoDB e buscar embeddings parecidos usando SQL.',
+      'É uma prévia para testes e feedback, não uma versão lançada: ainda não é hora de usar em produção.',
+    ],
+    highlights: [
+      'Disponível no branch de desenvolvimento do MySQL, ainda fora de uma versão final.',
+      'Indexa colunas do tipo VECTOR em tabelas InnoDB.',
+      'Usos sugeridos: artigos relacionados, produtos semelhantes e busca nos próprios documentos.',
+      'Trabalho conjunto da Oracle com o time do Google Cloud SQL e a Percona.',
+      'Feedback pelo GitHub Discussions ou por pull requests no branch.',
+    ],
+    article: [
+      {
+        heading: 'O que é um índice vetorial',
+        paragraphs: [
+          'Um embedding é uma lista de números que representa o significado de um texto, imagem ou produto. Itens parecidos geram vetores próximos, então buscar por semelhança vira uma questão de achar os vetores mais próximos de um ponto.',
+          'Sem índice, o banco precisa comparar o vetor buscado com todas as linhas da tabela, o que fica lento conforme ela cresce. O índice vetorial reduz esse trabalho. Em geral, a troca é que o resultado passa a ser aproximado: muito mais rápido, mas sem garantia de trazer exatamente os vizinhos mais próximos.',
+        ],
+      },
+      {
+        heading: 'O que muda para as aplicações',
+        paragraphs: [
+          'Ter o índice dentro do InnoDB permite guardar os embeddings ao lado dos dados de negócio e consultar tudo com SQL. Para muitos projetos, isso pode dispensar um banco vetorial separado e a sincronização entre os dois.',
+          'O blog sugere começar por casos simples: encontrar artigos relacionados, combinar produtos semelhantes ou pesquisar nos embeddings dos seus próprios documentos, que é a base de aplicações de RAG.',
+        ],
+      },
+      {
+        heading: 'Em que estágio está',
+        paragraphs: [
+          'O recurso está no branch de desenvolvimento, e o post não informa em qual versão final ele vai sair. Sintaxe e comportamento ainda podem mudar, então o melhor uso agora é experimentar em ambiente de teste e enviar comentários.',
+          'O post, de Scott Stroz, faz parte do calendário de advento do MySQL. Ele credita a indexação a Julia Offerman, Inaam Rana e ao time do Google Cloud SQL, e o código de distância entre vetores a um colaborador da Percona, com integração feita pelo time do MySQL na Oracle.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog oficial do MySQL (Oracle)',
+      url: 'https://blogs.oracle.com/mysql/an-early-gift-for-mysql-native-vector-indexes-you-can-try-today',
+    },
+  },
   {
     id: 'kubernetes-v1-38-volume-file-owner-beta',
     title: 'Kubernetes v1.38: dono dos arquivos de ConfigMap e Secret configurável, agora em beta',
