@@ -35,9 +35,126 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-22';
+export const LAST_REVIEWED_AT = '2026-12-23';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'keycloak-26-8-4-security-release',
+    title: 'Keycloak 26.8.4: nova rodada de correções de segurança, seis dias após a 26.8.3',
+    category: 'Backend',
+    topics: ['Keycloak', 'JWT'],
+    publishedAt: '2026-12-21',
+    summary: [
+      'O Keycloak 26.8.4 saiu em 21 de dezembro de 2026 com 18 correções de segurança: 15 falhas do próprio Keycloak e três do Undertow, uma das bibliotecas que ele usa. Várias permitiam emitir tokens para usuários ou clients já desativados, ou contornar proteções do login, como PKCE e OTP.',
+      'Quem atualizou para a 26.8.3 na semana passada precisa atualizar de novo, porque estas correções só estão na 26.8.4.',
+    ],
+    highlights: [
+      '18 CVEs corrigidas: 15 do Keycloak e três da dependência undertow-core.',
+      'Concluir a tela de consentimento podia gerar tokens mesmo depois de o usuário ser desativado (CVE-2026-133220).',
+      'O PKCE obrigatório por client não era aplicado em um dos caminhos do login (CVE-2026-125652).',
+      'Era possível contornar a lista de domínios permitidos nas URIs de redirecionamento (CVE-2026-118425).',
+      'Quatro correções envolvem o UMA, o recurso de permissões delegadas do Keycloak.',
+      'O QR code do cadastro de OTP ficou bem maior.',
+    ],
+    article: [
+      {
+        heading: 'Por que atualizar de novo',
+        paragraphs: [
+          'A 26.8.4 é uma versão de correção da linha 26.8, publicada seis dias depois da 26.8.3. O anúncio não traz recursos novos de destaque: é uma lista de falhas de segurança, fragilidades, pequenas melhorias e bugs resolvidos. Estar na 26.8.3 não protege contra os problemas descritos aqui.',
+        ],
+      },
+      {
+        heading: 'Desativado, mas ainda recebendo tokens',
+        paragraphs: [
+          'Um grupo de falhas atinge uma expectativa básica: ao desativar um usuário ou um client, o acesso deveria acabar. Uma delas deixava a conclusão do consentimento emitir tokens depois de o usuário ser desativado. Outra mantinha válida a URI de redirecionamento de um client desativado no logout, o que abria espaço para mandar a pessoa a um endereço indevido.',
+          'No UMA, o recurso em que o dono de um dado controla quem pode acessá-lo, ID tokens antigos ainda serviam para obter permissões novas após uma revogação, com o usuário desativado ou com a sessão expirada. Outra falha do UMA estava na comparação do final das URIs e permitia contornar a autorização.',
+        ],
+      },
+      {
+        heading: 'Proteções do login que podiam ser contornadas',
+        paragraphs: [
+          'O PKCE amarra o código de autorização a quem iniciou o login, para que um código interceptado não sirva a outra pessoa. A exigência de PKCE configurada no client não valia para códigos emitidos por um dos caminhos internos do login.',
+          'Também foram corrigidos casos em que ações obrigatórias pendentes podiam ser puladas, em que o nível mínimo de autenticação (ACR) não era cobrado quando o login começava pela redefinição de credenciais e em que um fluxo que exigia OTP aceitava uma sessão de SSO feita só com senha.',
+        ],
+      },
+      {
+        heading: 'Exposição de dados e outros ajustes',
+        paragraphs: [
+          'A contagem de usuários da API administrativa ignorava o filtro de quem o administrador pode ver, e um mapper usado com escopos parametrizados podia expor atributos de outros usuários.',
+          'Entre as fragilidades sem CVE, o e-mail de redefinição de senha não tinha intervalo mínimo entre envios, o que permitia lotar a caixa de alguém, e chaves expiradas em metadados SAML continuavam aceitas. Há ainda uma correção para clusters de dois nós que ficavam divididos após a queda do nó coordenador.',
+        ],
+      },
+      {
+        heading: 'O que fazer',
+        paragraphs: [
+          'Consulte o guia de migração, como o anúncio recomenda, teste a 26.8.4 em homologação e leve para produção com prioridade, principalmente se o servidor fica exposto na internet. Depois, vale testar o que as falhas atingiam: desative um usuário de teste e confirme que ele não recebe tokens novos, e confira se os clients que exigem PKCE recusam logins sem ele.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Keycloak',
+      url: 'https://www.keycloak.org/2026/12/keycloak-2684-released',
+    },
+  },
+  {
+    id: 'typescript-7-1',
+    title: 'TypeScript 7.1: nova API para ferramentas, menos memória e suporte a arquivos como .vue',
+    category: 'Frontend',
+    topics: ['TypeScript', 'JavaScript'],
+    publishedAt: '2026-12-17',
+    summary: [
+      'O TypeScript 7.1 está estável e traz o que faltava no 7.0: uma API para outras ferramentas usarem o compilador escrito em Go. Também estreia os content mappers, que permitem ao TypeScript entender arquivos como .vue, .astro e .module.css.',
+      'Nos projetos medidos pela Microsoft, a checagem ficou de 1,2 a 2,2 vezes mais rápida que no 7.0, com 27% a 49% menos memória.',
+    ],
+    highlights: [
+      'Instalação de sempre: npm install -D typescript.',
+      'Nova API com versões síncrona (typescript/sync) e assíncrona (typescript/async).',
+      'Content mappers são registrados no tsconfig.json e exigem a opção --runExternalCode no tsc.',
+      '--target es2026 e --lib es2026 agora são estáveis.',
+      'No código do VS Code, a checagem caiu de 19,4 s para 14,9 s em relação ao 7.0.',
+      'Atenção: mudanças nos tipos do DOM e em tipos condicionais podem gerar erros novos.',
+    ],
+    article: [
+      {
+        heading: 'A API que faltava',
+        paragraphs: [
+          'O TypeScript 7.0 trocou o compilador por um escrito em Go, muito mais rápido, mas saiu sem API programática. Ferramentas que usam o TypeScript por dentro ficaram esperando. O 7.1 entrega essa API, dividida em partes: uma síncrona, uma baseada em Promises e outras para lidar com arquivos e com a árvore de sintaxe do código.',
+          'Um cuidado para quem cria ferramentas: parte da memória fica do lado do Go, fora do alcance do coletor de lixo do JavaScript. Por isso os objetos API e Program precisam ser liberados, com a palavra-chave using ou chamando dispose() ou close().',
+        ],
+      },
+      {
+        heading: 'Content mappers: além dos arquivos .ts',
+        paragraphs: [
+          'Um content mapper é um plugin que traduz outro tipo de arquivo para uma versão virtual em TypeScript, guardando a ligação com o texto original. Assim, os erros de tipo apontam para o lugar certo do arquivo que você escreveu.',
+          'Já existem mappers, alguns ainda em pré-lançamento ou protótipo, para Astro, CSS Modules, Ember, MDX, Svelte e Vue. Como eles são programas executados durante a compilação, o tsc só os roda com a opção --runExternalCode. Use apenas mappers em que você confia.',
+        ],
+      },
+      {
+        heading: 'Desempenho',
+        paragraphs: [
+          'Os números são da própria Microsoft e medem a checagem de tipos sem gerar arquivos. No mui-docs, o melhor caso, o tempo caiu de 19,1 s para 8,77 s e a memória, quase pela metade. No VS Code, a memória foi de 8.401 MiB para 6.162 MiB. Menos memória ajuda principalmente em servidores de CI com máquinas pequenas.',
+        ],
+      },
+      {
+        heading: 'Novidades na linguagem',
+        paragraphs: [
+          'O alvo es2026 ficou estável e traz os tipos de recursos recentes do JavaScript, como Math.sumPrecise(), Iterator.concat(), Error.isError() e o getOrInsert() em Map e WeakMap.',
+          'Também dá para declarar tipos conforme o atributo do import, por exemplo para tratar todo import com type "css" do mesmo jeito, e há suporte à sintaxe proposta import source, útil hoje sobretudo com WebAssembly.',
+        ],
+      },
+      {
+        heading: 'O que conferir ao atualizar',
+        paragraphs: [
+          'Os tipos do DOM foram gerados de outra forma e a checagem de tipos condicionais ficou mais rigorosa, então um projeto que compilava no 7.0 pode mostrar erros novos. Atualize em uma branch, rode tsc --noEmit e resolva o que aparecer antes de levar para a principal.',
+          'Se o seu projeto depende de ferramentas que embutem o TypeScript, confira antes se a versão que você usa já suporta o 7.1. A equipe agora trabalha no 7.2, com foco em velocidade de build e uso de memória.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do TypeScript',
+      url: 'https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/',
+    },
+  },
   {
     id: 'claude-opus-5-6-sonnet-5-6',
     title: 'Claude Opus 5.6 e Sonnet 5.6: mais capacidade pelo mesmo preço',
