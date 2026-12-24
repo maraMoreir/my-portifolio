@@ -35,9 +35,231 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-23';
+export const LAST_REVIEWED_AT = '2026-12-24';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'pgpool-ii-4-8',
+    title: 'Pgpool-II 4.8: leituras mais seguras após uma escrita e parser do PostgreSQL 19',
+    category: 'Dados & Infraestrutura',
+    topics: ['PostgreSQL'],
+    publishedAt: '2026-12-23',
+    summary: [
+      'O Pgpool-II 4.8.0, primeira versão estável da linha 4.8, foi anunciado em 23 de dezembro de 2026. A ferramenta fica entre a aplicação e o PostgreSQL e distribui as leituras entre as réplicas.',
+      'O destaque é poder acompanhar quais tabelas foram alteradas há pouco e mandar as leituras delas para o primário, mesmo quando vêm de outra sessão. Também dá para trocar certificados SSL sem reiniciar.',
+    ],
+    highlights: [
+      'disable_load_balance_on_write ganhou o valor dml_adaptive_global, que vale entre sessões.',
+      'Inclui o parser SQL do PostgreSQL 19.',
+      'Certificados e ajustes de SSL são recarregados com SIGHUP; ligar ou desligar o SSL ainda exige reinício.',
+      'O atraso de replicação pode vir de um comando externo (replication_delay_source_cmd).',
+      'O protocolo de comunicação versão 2 foi removido: clientes precisam usar a versão 3.',
+      'pcp_promote_node -s e pcp_detach_node agora esperam os comandos de failover terminarem.',
+    ],
+    article: [
+      {
+        heading: 'O problema: ler logo depois de gravar',
+        paragraphs: [
+          'Com réplicas de leitura, o primário recebe as escritas e as cópias chegam às réplicas com um pequeno atraso. Se a aplicação grava um pedido e, logo em seguida, lê esse pedido em uma réplica atrasada, o dado parece não existir.',
+          'Isso fica mais difícil quando quem grava e quem lê usam conexões diferentes, algo comum em APIs com pool de conexões.',
+        ],
+      },
+      {
+        heading: 'Como a versão 4.8 trata isso',
+        paragraphs: [
+          'Com disable_load_balance_on_write em dml_adaptive_global, o Pgpool-II registra as tabelas modificadas recentemente e envia ao primário as leituras que tocam nelas, venham de qual sessão vierem. As demais leituras continuam sendo distribuídas.',
+          'O tempo de acompanhamento é calculado a partir do atraso de replicação observado, multiplicado por track_table_mutation_ttl_factor (5,0 por padrão). O parâmetro track_table_mutation_max_staleness limita por quanto tempo uma tabela pode forçar leituras no primário: 60 segundos por padrão.',
+        ],
+      },
+      {
+        heading: 'Operação do dia a dia',
+        paragraphs: [
+          'Ao receber um SIGHUP, o Pgpool-II recarrega os certificados: conexões novas usam o certificado novo e as abertas continuam funcionando. Isso facilita a renovação de certificados de vida curta.',
+          'O atraso das réplicas também pode ser informado por um comando seu, que recebe os endereços e devolve um valor em milissegundos para cada uma. E as mensagens Sync do protocolo estendido passam a ir só para os servidores que participaram da consulta, o que reduz idas e voltas na rede.',
+        ],
+      },
+      {
+        heading: 'O que conferir antes de atualizar',
+        paragraphs: [
+          'Scripts que usam pcp_promote_node -s ou pcp_detach_node podem demorar mais, porque esses comandos agora esperam o failover_command e o follow_primary_command, a menos que se use a opção -g. Se um deles falhar, a ferramenta devolve erro, mesmo que o estado do servidor já tenha mudado. Reveja os tempos limite e o tratamento de erro.',
+          'Quem usa o watchdog deve planejar a atualização dos nós: a mensagem trocada entre eles ganhou um campo, e nós 4.8 recusam mensagens sem ele vindas de nós 4.8 ou mais novos. Deixar wd_authkey vazio passa a gerar um aviso no log. Clientes muito antigos, que só falam o protocolo versão 2, deixam de conectar.',
+        ],
+      },
+    ],
+    source: {
+      name: 'PostgreSQL News (anúncio do Pgpool-II)',
+      url: 'https://www.postgresql.org/about/news/pgpool-ii-480-released-3503/',
+    },
+  },
+  {
+    id: 'redis-security-incident-review-complete',
+    title: 'Redis conclui revisão do incidente: nenhum software adulterado, mas é preciso trocar a chave',
+    category: 'Dados & Infraestrutura',
+    topics: ['Redis', 'CI/CD'],
+    publishedAt: '2026-12-22',
+    summary: [
+      'A Redis terminou a revisão das suas versões e concluiu que o invasor do incidente de dezembro não modificou, substituiu nem publicou nenhum software da empresa. A atualização de 22 de dezembro de 2026 diz que nenhum outro cliente afetado foi identificado até agora.',
+      'Há uma ação pendente para parte dos usuários: quem instala o Redis Open Source por packages.redis.io precisa remover a chave de assinatura antiga e configurar a nova.',
+    ],
+    highlights: [
+      'Não é preciso voltar, fixar nem reinstalar versões do Redis por causa do incidente.',
+      'A chave antiga do repositório APT foi revogada; os pacotes têm nova assinatura desde 16 de dezembro.',
+      'Em Dockerfiles e scripts com APT, troque packages.redis.io/gpg por packages.redis.io/keys/deb.',
+      'Imagens oficiais de contêiner, bibliotecas cliente e o provider Terraform 2.21.0 foram conferidos.',
+      'Houve tentativas de adivinhar senhas no Redis Cloud em 21 de dezembro; a Redis recomenda MFA ou SSO.',
+      'A investigação continua e novas versões do Redis estão pausadas.',
+    ],
+    article: [
+      {
+        heading: 'O que mudou desde o primeiro comunicado',
+        paragraphs: [
+          'Em 16 de dezembro, a Redis contou que um invasor havia chegado aos seus sistemas de desenvolvimento e build. Faltava a resposta mais importante para quem usa o produto: algum pacote publicado foi alterado? Em 17 de dezembro, a empresa concluiu a revisão e respondeu que não. No dia 22, publicou uma nova atualização e manteve a mesma orientação.',
+        ],
+      },
+      {
+        heading: 'O que foi conferido',
+        paragraphs: [
+          'A revisão cobriu o Redis Open Source, o Redis Software, o Redis Cloud, os módulos, as imagens de contêiner, as bibliotecas cliente e o provider Terraform. Os workflows maliciosos colocados nos repositórios de Redis Search, RedisJSON e Redis Time Series não chegaram a rodar, porque o GitHub os reteve à espera de aprovação.',
+          'No caso do provider Terraform 2.21.0, a equipe recompilou os 13 binários a partir do código-fonte e obteve arquivos idênticos aos publicados. É um bom exemplo do valor de builds reproduzíveis: eles permitem provar que o arquivo distribuído corresponde ao código.',
+        ],
+      },
+      {
+        heading: 'Quem precisa agir: a nova chave de assinatura',
+        paragraphs: [
+          'A chave de assinatura é o que permite ao gerenciador de pacotes confirmar que um arquivo veio mesmo da Redis. A antiga foi considerada comprometida e revogada, e agora há chaves separadas para APT e RPM.',
+          'No Debian e no Ubuntu, a documentação oficial mostra como localizar os arquivos que ainda guardam a chave antiga, apagá-los e baixar a nova de https://packages.redis.io/keys/deb. Confira a impressão digital da chave nova com a que aparece na documentação. Remover a chave antiga não desinstala nem interrompe o Redis que já está rodando. Para Rocky Linux e AlmaLinux há instruções próprias.',
+        ],
+      },
+      {
+        heading: 'Clientes do Redis Cloud',
+        paragraphs: [
+          'A exposição conhecida de dados de clientes continua sendo a dos backups de 26 bancos de entrada, comprados por serviços de terceiros, cujos donos já foram contatados. A Redis ainda vê tentativas de uso das credenciais expostas e informou ter restringido acessos obtidos com algumas delas.',
+          'Em 21 de dezembro, a empresa bloqueou tentativas automáticas de adivinhar senhas no login do Redis Cloud e, até agora, não encontrou sinal de conta acessada. Por precaução, ative a autenticação multifator ou o SSO e não repita essa senha em outros serviços.',
+        ],
+      },
+      {
+        heading: 'O que fazer agora',
+        paragraphs: [
+          'Procure packages.redis.io/gpg nos seus Dockerfiles, scripts e pipelines, porque é ali que a chave antiga costuma ficar esquecida. Faça a troca antes da próxima instalação ou atualização e acompanhe o comunicado, que segue sendo atualizado.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog da Redis',
+      url: 'https://redis.io/blog/security-incident-redis-development-systems-122026/',
+    },
+  },
+  {
+    id: 'mysql-heatwave-dbm-monitoring-end-of-life',
+    title: 'MySQL HeatWave: alarmes do OCI Database Management precisam migrar até 29 de janeiro',
+    category: 'Dados & Infraestrutura',
+    topics: ['MySQL'],
+    publishedAt: '2026-12-22',
+    summary: [
+      'O suporte do OCI Database Management (DBM) ao MySQL HeatWave termina em 29 de janeiro de 2027. Quem tem alarmes ou painéis baseados nas métricas do DBM precisa trocá-los antes, para não ficar sem monitoramento.',
+      'O HeatWave já publica métricas equivalentes direto no OCI Monitoring: 34 das 35 métricas básicas mantêm o mesmo nome.',
+    ],
+    highlights: [
+      'Data limite: 29 de janeiro de 2027.',
+      'Afetados: alarmes e painéis no namespace oracle_oci_database.',
+      'O destino é o namespace oci_mysql_database, com o resource group vazio.',
+      'Alarmes que já usam oci_mysql_database não mudam.',
+      'MonitoringStatus é a única métrica básica sem equivalente.',
+    ],
+    article: [
+      {
+        heading: 'O que está acabando',
+        paragraphs: [
+          'O DBM é um serviço da nuvem da Oracle (OCI) para acompanhar bancos de dados. Ele publicava métricas do MySQL HeatWave em um namespace próprio, e muitas equipes criaram alarmes em cima delas. Com o fim do suporte ao HeatWave, esses alarmes perdem a fonte de dados.',
+          'Quem usava o DBM só para ver gráficos pode passar para a aba de monitoramento do HeatWave no console.',
+        ],
+      },
+      {
+        heading: 'Como encontrar os alarmes afetados',
+        paragraphs: [
+          'A aba de alarmes de um banco mostra só os que usam o namespace novo, então ela não revela o que precisa mudar. Procure por oracle_oci_database nas definições de alarme do OCI Monitoring ou liste tudo pela CLI. Repita em cada região e compartimento, inclusive para alarmes que não estão disparando.',
+        ],
+      },
+      {
+        heading: 'Como migrar sem perder alertas',
+        paragraphs: [
+          'Crie o alarme novo ao lado do antigo, com o namespace oci_mysql_database, e copie consulta, limite, atraso, severidade e notificações. Deixe o resource group vazio: no teste dos autores, manter o filtro antigo mysql_database não retornou dados.',
+          'Depois compare as duas séries no mesmo período. Os autores viram médias diárias iguais, mas taxas de cinco minutos diferentes, o que importa quando o valor costuma ficar perto do limite.',
+          'Teste se a notificação chega e só então desative o alarme original. Um status OK sozinho não prova que há dados chegando.',
+        ],
+      },
+      {
+        heading: 'Não esqueça do resto',
+        paragraphs: [
+          'Painéis personalizados, consultas salvas, scripts e ferramentas externas também podem apontar para as métricas do DBM. Os alarmes sobre MonitoringStatus, que mede a coleta do próprio DBM, podem ser aposentados. Se você quer saber quando uma métrica para de chegar, use um alarme de ausência.',
+          'Vale terminar antes da data limite, enquanto as duas fontes ainda existem e podem ser comparadas.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do MySQL (Oracle)',
+      url: 'https://blogs.oracle.com/mysql/oci-database-management-dbm-end-of-life-migrating-mysql-heatwave-alarms',
+    },
+  },
+  {
+    id: 'kubernetes-v1-38-seccomp-oci-alpha',
+    title: 'Kubernetes v1.38: perfis seccomp baixados do registry, como as imagens (alpha)',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes', 'Docker'],
+    publishedAt: '2026-12-22',
+    summary: [
+      'O Kubernetes v1.38 permite, em alpha, que um Pod baixe seu perfil seccomp de um registry OCI, do mesmo jeito que baixa a imagem do contêiner. Antes, um perfil próprio precisava existir como arquivo em cada nó.',
+      'O perfil baixado é combinado com um perfil base do nó e só pode deixar o contêiner mais restrito, nunca mais solto. Por ser alpha, o recurso vem desligado e serve para testes.',
+    ],
+    highlights: [
+      'Exige o feature gate SecurityProfileOCI no API server e no kubelet.',
+      'No Pod: seccompProfile com type OCI e oci.ref apontando para o perfil.',
+      'A referência precisa ter digest; tags são recusadas.',
+      'O CRI-O oferece suporte a partir da v1.38; no containerd o trabalho está em andamento.',
+      'Namespaces com os padrões baseline ou restricted ainda recusam o tipo OCI.',
+      'A fase beta fica para a v1.41, no mínimo.',
+    ],
+    article: [
+      {
+        heading: 'O que é um perfil seccomp',
+        paragraphs: [
+          'Todo programa pede serviços ao kernel do Linux por meio de chamadas de sistema: abrir um arquivo, mudar uma permissão, criar um processo. O seccomp é um filtro que diz quais chamadas um contêiner pode fazer. Se alguém invade a aplicação, há menos caminhos para atacar o nó.',
+        ],
+      },
+      {
+        heading: 'O problema de distribuir o arquivo',
+        paragraphs: [
+          'Um perfil do tipo Localhost precisa estar gravado em todo nó que possa receber o Pod. As saídas eram colocá-lo na imagem do nó, copiá-lo com um DaemonSet privilegiado ou usar o Security Profiles Operator. Se o arquivo falta em um nó, o contêiner não sobe.',
+          'Os registries já resolvem isso para imagens, com versões, assinaturas e controle de acesso. A ideia é aproveitar o mesmo caminho para os perfis.',
+        ],
+      },
+      {
+        heading: 'Como funciona',
+        paragraphs: [
+          'O Pod aponta para o perfil com um digest, que identifica exatamente aquele conteúdo. O kubelet baixa o perfil antes de criar o Pod, usando as mesmas credenciais das imagens. Se o download falha, o Pod fica em Pending e tenta de novo; se o conteúdo não é um perfil válido, o Pod falha.',
+          'O runtime não aplica o perfil baixado sozinho: ele faz a interseção com um perfil base, normalmente o padrão do runtime. Uma operação só é permitida se os dois permitirem.',
+        ],
+      },
+      {
+        heading: 'Limites desta fase',
+        paragraphs: [
+          'Só perfis seccomp podem ser baixados; o AppArmor está nos planos para o beta. Contêineres privilegiados não podem usar o recurso.',
+          'O scheduler só coloca esses Pods em nós que declaram suporte. O cuidado é com quem fixa o nó manualmente, por exemplo com nodeName: um kubelet anterior à v1.38 não conhece o tipo OCI e roda o contêiner sem nenhum filtro seccomp.',
+          'Outro ponto é que um perfil já baixado em um nó fica disponível para qualquer Pod daquele nó que use o mesmo digest, sem nova checagem de credenciais.',
+        ],
+      },
+      {
+        heading: 'Vale usar agora?',
+        paragraphs: [
+          'Em produção, ainda não: recursos alpha podem mudar. Em um cluster de testes com CRI-O, o post oficial traz um Pod de exemplo que bloqueia o chmod. Enquanto isso, usar o tipo RuntimeDefault nos seus Pods já é um bom ponto de partida.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/22/kubernetes-v1-38-seccomp-profiles-from-oci-registries-alpha/',
+    },
+  },
   {
     id: 'keycloak-26-8-4-security-release',
     title: 'Keycloak 26.8.4: nova rodada de correções de segurança, seis dias após a 26.8.3',
