@@ -35,9 +35,126 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-24';
+export const LAST_REVIEWED_AT = '2026-12-25';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'mysql-post-quantum-cryptography',
+    title: 'MySQL e criptografia pós-quântica: versões LTS com suporte devem chegar no fim de janeiro',
+    category: 'Dados & Infraestrutura',
+    topics: ['MySQL'],
+    publishedAt: '2026-12-23',
+    summary: [
+      'A Oracle detalhou em que ponto está o suporte do MySQL à criptografia pós-quântica nas conexões. A linha Innovation já tem, na 26.10; as versões LTS 8.4.14 e 9.7.5 estão previstas para o fim de janeiro de 2027.',
+      'O motivo da pressa é que tráfego capturado hoje pode ser guardado e decifrado no futuro. Para a proteção valer, servidor e cliente precisam ter suporte.',
+    ],
+    highlights: [
+      'MySQL 26.10 Innovation, MySQL Shell 26.10 e o cliente mysql já têm builds com suporte.',
+      '8.4.14 LTS e 9.7.5 LTS: acesso antecipado, sob pedido, para clientes Enterprise Edition e OCI MySQL HeatWave.',
+      'A versão completa das duas LTS está planejada para o fim de janeiro de 2027.',
+      'O recurso exige OpenSSL 3.5 ou mais novo e TLS 1.3.',
+      'A troca de chaves híbrida não obriga a substituir os certificados RSA ou ECDSA atuais.',
+      'A variável de status Tls_key_exchange_algorithm mostra o que cada conexão usou.',
+    ],
+    article: [
+      {
+        heading: 'Por que se preocupar agora',
+        paragraphs: [
+          'Quando uma aplicação se conecta ao banco com TLS, os dois lados combinam uma chave secreta. Os algoritmos clássicos usados nesse passo poderiam ser quebrados por um computador quântico suficientemente poderoso.',
+          'Esse computador ainda não precisa existir para haver risco: alguém pode gravar o tráfego hoje e decifrá-lo anos depois. Segundo a Oracle, a NSA alertou em dezembro de 2026 que isso já está acontecendo. Dados que continuam sensíveis por muito tempo são os mais expostos.',
+        ],
+      },
+      {
+        heading: 'Quais versões têm suporte',
+        paragraphs: [
+          'O suporte começou no MySQL 26.7.0, da linha Innovation, e está disponível na 26.10. Quem usa LTS deve mirar a 8.4.14 ou a 9.7.5, planejadas para o fim de janeiro de 2027 nas edições e plataformas suportadas. Até lá, clientes Enterprise Edition e OCI MySQL HeatWave podem pedir builds antecipados ao suporte da Oracle.',
+          'Nos conectores a situação varia conforme a versão e o ambiente. O Connector/NET, por exemplo, depende do TLS do runtime e do sistema operacional, então atualizar só o servidor não basta.',
+        ],
+      },
+      {
+        heading: 'Como funciona',
+        paragraphs: [
+          'A opção preferida é híbrida: X25519MLKEM768 combina um algoritmo clássico com o ML-KEM, resistente a ataques quânticos. Se o outro lado não tiver suporte, a conexão usa um grupo clássico, a menos que você proíba isso.',
+          'A variável force_pqc, desligada por padrão, faz o servidor recusar conexões TLS novas sem troca de chaves pós-quântica. Já tls_kex define quais grupos são aceitos. Há controles separados para os canais de administração, replicação e X Plugin, e a pilha XCom do Group Replication fica fora do suporte.',
+        ],
+      },
+      {
+        heading: 'Como conferir uma conexão',
+        paragraphs: [
+          "Na própria conexão que você quer testar, rode SHOW SESSION STATUS LIKE 'Tls_key_exchange_algorithm'. X25519MLKEM768 indica troca híbrida pós-quântica; X25519 sozinho é o método clássico. Um valor vazio não prova nada: pode ser uma sessão TLS retomada, e vale repetir com uma conexão nova.",
+        ],
+      },
+      {
+        heading: 'Por onde começar',
+        paragraphs: [
+          'A recomendação da Oracle é definir um responsável, testar a atualização com as suas configurações e só depois levá-la a todos os servidores, conferindo se as conexões piloto usam mesmo o novo método.',
+          'Vale listar também tudo o que conversa com o banco: aplicações, réplicas, backup e monitoramento. Deixe force_pqc para o final, porque clientes antigos ou limitados ao TLS 1.2 serão recusados.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do MySQL (Oracle)',
+      url: 'https://blogs.oracle.com/mysql/what-every-leader-should-know-about-quantum-risk-to-mysql-data',
+    },
+  },
+  {
+    id: 'kubernetes-v1-38-per-pod-pid-limits-alpha',
+    title: 'Kubernetes v1.38: cada Pod pode ter seu próprio limite de processos (alpha)',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes'],
+    publishedAt: '2026-12-23',
+    summary: [
+      'O Kubernetes v1.38 permite, em alpha, definir quantos processos um Pod pode criar, no campo spec.resources.limits.pids. Até aqui, o limite era um só para todos os Pods do nó.',
+      'Com isso, dá para apertar o limite de um Pod que roda código não confiável, como a sandbox de um agente de IA, sem prejudicar os coletores de log e proxies que precisam de mais folga.',
+    ],
+    highlights: [
+      'Exige o feature gate PerPodPIDLimit no API server e no kubelet.',
+      'Vale o menor valor entre o limite do Pod e o podPidsLimit do nó.',
+      'Aceita números inteiros de 128 a 16384.',
+      'Só funciona em nós Linux com cgroup v2.',
+      'O limite é do Pod inteiro: não existe por contêiner nem como request.',
+      'A fase beta é planejada para a v1.39.',
+    ],
+    article: [
+      {
+        heading: 'O que é um PID e por que limitar',
+        paragraphs: [
+          'Cada processo ou thread no Linux recebe um número, o PID, e a quantidade disponível em um nó é finita. Se um programa cria processos sem parar, por erro ou de propósito (a chamada fork bomb), pode esgotar os PIDs e derrubar o que mais estiver no mesmo nó.',
+        ],
+      },
+      {
+        heading: 'O problema do limite único',
+        paragraphs: [
+          'Desde o Kubernetes 1.14, a opção podPidsLimit do kubelet define um teto por Pod, igual para todos os Pods do nó. Um teto alto dá liberdade demais ao código não confiável; um teto baixo pode sufocar agentes de monitoramento e proxies de service mesh.',
+        ],
+      },
+      {
+        heading: 'Como funciona',
+        paragraphs: [
+          'No Pod, basta informar pids dentro de spec.resources.limits. Se o nó permite 4096 e o Pod pede 512, vale 512. Se o Pod pede 8192, o kubelet aplica 4096 e registra o evento de aviso PIDLimitCapped. Pods sem o campo continuam seguindo o limite do nó.',
+          'Todos os contêineres do Pod dividem a mesma cota. Ao atingi-la, o kernel recusa novos processos naquele Pod, e os vizinhos não são afetados. O campo não altera a classe de QoS nem conta como capacidade no agendamento.',
+        ],
+      },
+      {
+        heading: 'Limites desta fase',
+        paragraphs: [
+          'Nós Windows ou com cgroup v1 recusam Pods que usam o campo. O scheduler verifica se o nó declara o recurso, mas não a versão do cgroup; em clusters mistos, o Pod ainda pode cair em um nó que vai recusá-lo.',
+          'O LimitRange ainda não define um valor padrão por namespace, e o status do Pod não mostra o limite de fato aplicado. O valor também não pode ser alterado com o Pod em execução.',
+          'O maior cuidado é ao voltar atrás: se o feature gate for desligado e o kubelet reiniciar, os Pods em execução que usam o campo são recusados e marcados como Failed.',
+        ],
+      },
+      {
+        heading: 'Vale usar agora?',
+        paragraphs: [
+          'Por enquanto, só em clusters de teste, já que recursos alpha vêm desligados e podem mudar. Em produção, vale conferir se o podPidsLimit dos seus nós está configurado: ele já protege contra o pior caso e continuará sendo o teto quando o limite por Pod amadurecer.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/23/kubernetes-v1-38-per-pod-pid-limits/',
+    },
+  },
   {
     id: 'pgpool-ii-4-8',
     title: 'Pgpool-II 4.8: leituras mais seguras após uma escrita e parser do PostgreSQL 19',
