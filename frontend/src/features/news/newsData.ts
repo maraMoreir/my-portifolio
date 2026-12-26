@@ -35,9 +35,75 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-25';
+export const LAST_REVIEWED_AT = '2026-12-26';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'anthropic-oss-scanner-early-results',
+    title: 'OSS Scanner, da Anthropic: 25% das falhas relatadas a projetos open source já foram corrigidas',
+    category: 'Inteligência Artificial',
+    topics: ['Agentes de IA', 'Desenvolvimento assistido por IA'],
+    publishedAt: '2026-12-22',
+    summary: [
+      'A Anthropic publicou os primeiros resultados do OSS Scanner, ferramenta gratuita que usa o Claude para achar vulnerabilidades em projetos open source e sugerir correções. São 594 projetos inscritos e 21.337 problemas já corrigidos.',
+      'Os números também mostram o limite atual: três em cada quatro relatos ainda não têm correção, e as novidades da ferramenta buscam aliviar o trabalho de quem mantém os projetos.',
+    ],
+    highlights: [
+      'Até 15 de dezembro foram enviados 85.077 relatos, dos quais 12.253 de severidade alta ou crítica.',
+      'Entre os de severidade alta ou crítica, cerca de 36% foram corrigidos.',
+      'Em uma amostra de 100 achados altos ou críticos, revisores externos confirmaram 99.',
+      '84% dos relatos foram acompanhados de pelo menos uma correção verificada.',
+      'Os relatos agora podem chegar como avisos de segurança privados no GitHub.',
+      'O custo de API, estimado em US$ 8,7 milhões, é pago pela Anthropic.',
+    ],
+    article: [
+      {
+        heading: 'O que é o OSS Scanner',
+        paragraphs: [
+          'É um serviço lançado em outubro de 2026 em que agentes de IA procuram falhas de segurança no código de projetos open source. Ele é opcional: só analisa projetos cujos mantenedores se inscreveram.',
+          'Cada achado passa por mais de uma dezena de etapas, como validação, remoção de duplicados e classificação de severidade. O Claude escreve algumas correções candidatas e um segundo agente verifica se elas resolvem o problema sem quebrar o que já funcionava. Até três correções aprovadas seguem para o mantenedor, que decide o que fazer.',
+        ],
+      },
+      {
+        heading: 'O que os números mostram',
+        paragraphs: [
+          'Dos 85.077 relatos enviados, 25% foram corrigidos. Nas correções feitas, o tempo mediano foi de 6,6 dias, e de 4,7 dias para severidade alta ou crítica.',
+          'Quanto à precisão, 99 de 100 achados altos ou críticos de uma amostra de dezembro foram confirmados. O centésimo era real, mas já era público. Em severidade baixa o resultado foi pior: 39 de 51. Nos comentários de mantenedores de 76 projetos, 3,5% dos achados foram apontados como algo que não era bug.',
+        ],
+      },
+      {
+        heading: 'As correções escritas pela IA',
+        paragraphs: [
+          'Entre as correções integradas aos projetos, 17% entraram exatamente como o Claude escreveu, 49% tiveram ajustes leves e 34% foram muito alteradas ou refeitas.',
+          'Segundo a Anthropic, 5% das correções do Claude aceitas sem edição criaram novos bugs, contra 22% das escritas por mantenedores. A própria empresa pede cautela com essa comparação, já que as pessoas podem ter ficado com os problemas mais difíceis.',
+        ],
+      },
+      {
+        heading: 'O que mudou na ferramenta',
+        paragraphs: [
+          'Os achados podem chegar como avisos de segurança privados no GitHub, cada um com a explicação, a forma de reproduzir e a correção. O projeto também pode definir uma severidade mínima e orientar o estilo dos relatos e das correções.',
+          'Projetos inscritos passam a ser avisados sobre problemas graves em suas dependências, por enquanto caso a caso. E há um aviso quando a análise não encontra nada, o que não garante que o código esteja livre de falhas.',
+        ],
+      },
+      {
+        heading: 'Quem pode participar',
+        paragraphs: [
+          'A inscrição é feita por um mantenedor principal, com um pull request no repositório anthropics/oss-scanner. O projeto precisa de um contato de segurança e de um Dockerfile que permita compilar o código sem internet. A prioridade é de projetos consolidados e críticos; os recém-criados e a maioria dos forks normalmente não são aceitos.',
+        ],
+      },
+      {
+        heading: 'O que isso ensina para o dia a dia',
+        paragraphs: [
+          'Vale lembrar que os dados são da própria Anthropic, e que projetos que se inscrevem tendem a ser os mais dispostos a corrigir. Ainda assim, há uma lição útil para quem usa IA no desenvolvimento: encontrar problemas ficou mais rápido do que revisar e corrigir.',
+          'Para quem só consome bibliotecas open source, o efeito prático é um possível aumento de versões com correções de segurança. Manter as dependências atualizadas, com alertas automáticos e bons testes, ajuda a receber essas correções sem sustos.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Anthropic Research',
+      url: 'https://www.anthropic.com/research/oss-scanner-dec-2026',
+    },
+  },
   {
     id: 'mysql-post-quantum-cryptography',
     title: 'MySQL e criptografia pós-quântica: versões LTS com suporte devem chegar no fim de janeiro',
