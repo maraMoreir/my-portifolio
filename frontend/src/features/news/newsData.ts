@@ -35,9 +35,69 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-26';
+export const LAST_REVIEWED_AT = '2026-12-30';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'pgbadger-14',
+    title: 'pgBadger 14: relatórios de log do PostgreSQL com pgAudit, histórico de consultas e mais velocidade',
+    category: 'Dados & Infraestrutura',
+    topics: ['PostgreSQL'],
+    publishedAt: '2026-12-29',
+    summary: [
+      'O pgBadger 14.0 foi anunciado no site do PostgreSQL em 29 de dezembro de 2026. A ferramenta lê os arquivos de log do banco e monta relatórios detalhados de desempenho.',
+      'A nova versão passa a mostrar os dados de auditoria do pgAudit e indica há quantos dias uma consulta pesada vem aparecendo. Quem usa o modo incremental tem dois pontos a conferir antes de atualizar.',
+    ],
+    highlights: [
+      'Relatórios de auditoria a partir do pgAudit, nas saídas em texto e JSON.',
+      'A opção --query-history mostra se uma consulta das listas principais é nova ou já apareceu em dias anteriores.',
+      'Segundo o projeto, a ferramenta está de 2 a 8 vezes mais rápida que a versão anterior e usa bem menos memória.',
+      'Relatórios incrementais são gerados em paralelo com -j ou -J.',
+      'Novos nomes de filtro: --include-db, --include-user, --include-app e --include-client.',
+      'Alguns relatórios semanais mudam de número e de pasta: use --rebuild para gerá-los de novo.',
+    ],
+    article: [
+      {
+        heading: 'O que é o pgBadger',
+        paragraphs: [
+          'É um analisador de desempenho open source para PostgreSQL. Em vez de consultar o banco, ele trabalha sobre os arquivos de log que o servidor já grava e transforma milhares de linhas em um relatório organizado.',
+          'No modo incremental, ele processa os logs aos poucos e mantém relatórios diários e semanais. É um jeito de acompanhar a evolução do banco sem reler tudo a cada execução.',
+        ],
+      },
+      {
+        heading: 'Auditoria com pgAudit',
+        paragraphs: [
+          'O pgAudit é uma extensão que registra no log quem executou o quê no banco. A informação é valiosa, mas difícil de ler em estado bruto.',
+          'O pgBadger 14 resume esses registros: comandos auditados por classe, usuário, banco, máquina e aplicação, objetos mais acessados, últimas mudanças em papéis e no esquema, e comandos recusados. O anúncio cita esses dados nas saídas em texto e JSON.',
+        ],
+      },
+      {
+        heading: 'Histórico de consultas',
+        paragraphs: [
+          'Uma consulta lenta no topo do relatório levanta sempre a mesma dúvida: isso é novo ou já era assim? Nos relatórios incrementais, cada consulta das listas principais agora informa em quantos dos dias anteriores ela foi vista, ou que é nova. O comportamento é ajustado pela opção --query-history.',
+          'Isso ajuda a ligar um problema a uma publicação recente da aplicação. Os relatórios diários e semanais também ganharam links para o anterior e o próximo.',
+        ],
+      },
+      {
+        heading: 'Mais rápido e com menos memória',
+        paragraphs: [
+          'O projeto fala em ganho de 2 a 8 vezes sobre a versão anterior, com a maior economia de memória no modo incremental. O anúncio não detalha como mediu, então vale comparar com os seus próprios logs.',
+          'Parte da mudança está na geração em paralelo dos relatórios e na união dos arquivos binários de cada dia encerrado em um só. A versão também corrige problemas no modo incremental, na leitura de logs em CSV e nas estatísticas de consultas canceladas e preparadas.',
+        ],
+      },
+      {
+        heading: 'O que conferir antes de atualizar',
+        paragraphs: [
+          'Os cuidados são para quem usa o modo incremental. Primeiro, o número e a pasta de alguns relatórios semanais mudam; a opção --rebuild gera esses relatórios novamente. Se houver links salvos ou scripts que apontam para essas pastas, revise-os.',
+          'Segundo, a primeira execução une os arquivos binários de todos os dias já encerrados e pode demorar. Para manter os arquivos como estão, use --no-merge. Se a tarefa roda agendada, é prudente fazer essa primeira execução à mão, fora do horário de pico.',
+        ],
+      },
+    ],
+    source: {
+      name: 'PostgreSQL News (anúncio do pgBadger)',
+      url: 'https://www.postgresql.org/about/news/pgbadger-v140-has-been-released-3506/',
+    },
+  },
   {
     id: 'anthropic-oss-scanner-early-results',
     title: 'OSS Scanner, da Anthropic: 25% das falhas relatadas a projetos open source já foram corrigidas',
