@@ -35,9 +35,75 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-30';
+export const LAST_REVIEWED_AT = '2026-12-31';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'kubernetes-v1-38-api-server-write-throughput',
+    title: 'Kubernetes v1.38: API Server aguenta mais escritas gastando menos memória e CPU',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes'],
+    publishedAt: '2026-12-29',
+    summary: [
+      'O projeto Kubernetes explicou como a versão 1.38 aumentou a capacidade de escrita do kube-apiserver sem mexer no etcd. No teste publicado, o limite saudável de atualizações de Pods foi de 1.800 por segundo, na v1.36, para 4.800.',
+      'O ganho vem de alocar menos memória em cada requisição, o que alivia o coletor de lixo do Go. Segundo o projeto, ele chega automaticamente com a atualização e interessa principalmente a clusters grandes.',
+    ],
+    highlights: [
+      'Com 1.000 escritas por segundo, o uso de CPU do API Server caiu 54% em relação à v1.36: de 15,6 para 7,1 núcleos.',
+      'No limite de cada versão, a latência P99 da atualização de Pods passou de 98 ms, na v1.36, para 49 ms.',
+      'Da v1.37 para a v1.38, em Protobuf, a memória alocada por requisição caiu cerca de 73% em watch e cerca de 40% em update e patch.',
+      'ConsistentGetFromCache passou para beta e vem ligado por padrão.',
+      'WatchCacheStallResume, também ligado por padrão, evita derrubar a conexão de quem acompanha as mudanças com atraso.',
+    ],
+    article: [
+      {
+        heading: 'O que o API Server faz em cada escrita',
+        paragraphs: [
+          'O kube-apiserver é a porta de entrada do Kubernetes: toda mudança no cluster passa por ele antes de ser guardada no etcd. Quando um cluster grande fica lento, a culpa costuma cair sobre o etcd, mas o artigo mostra que o gargalo pode estar no próprio API Server.',
+          'Para atualizar um objeto, ele precisa decodificar, converter, combinar, validar e codificar tudo de novo, mesmo que só um campo de status tenha mudado. Nesse caminho, a memória alocada podia chegar a cerca de 150 vezes o tamanho do objeto.',
+        ],
+      },
+      {
+        heading: 'Por que alocar memória vira gargalo',
+        paragraphs: [
+          'O API Server é escrito em Go, linguagem que libera a memória sem uso por meio de um coletor de lixo. Quanto mais memória o programa aloca por segundo, mais trabalho o coletor tem. Segundo o artigo, por volta de 6 a 8 GB alocados por segundo ele chega a um limite e passa a disputar recursos com as requisições.',
+          'Acrescentar réplicas do API Server não resolve, porque cada uma repete o mesmo trabalho de acompanhar as mudanças e manter o cache. A saída foi gastar menos memória em cada operação.',
+        ],
+      },
+      {
+        heading: 'O que mudou no código',
+        paragraphs: [
+          'Foram várias melhorias somadas: menos cópias de objetos na entrega de eventos, menos conversões no Server-Side Apply e no patch, e reaproveitamento de textos repetidos em managedFields, a parte do objeto que registra quem controla cada campo.',
+          'Os conflitos também ficaram mais baratos. Quando duas escritas disputam o mesmo objeto, o servidor agora espera o cache se atualizar e lê dali o objeto já decodificado. Em troca, essas transações em conflito demoram um pouco mais, mas o desempenho geral fica mais previsível.',
+        ],
+      },
+      {
+        heading: 'Conexões de watch mais estáveis',
+        paragraphs: [
+          'Controladores e outras ferramentas usam o watch para receber as mudanças do cluster em tempo real. Antes, um cliente que não acompanhava o ritmo tinha a conexão encerrada e precisava recomeçar, o que gerava ainda mais carga em um momento já difícil.',
+          'Com WatchCacheStallResume, o servidor recupera o atraso desse cliente a partir do histórico do cache, na mesma conexão. O projeto relata uma redução de 100 vezes nos encerramentos. O erro 410 Gone continua existindo para quando o ponto de retomada já saiu do histórico.',
+        ],
+      },
+      {
+        heading: 'Como ler os números',
+        paragraphs: [
+          'O teste de escrita usou 10.000 Pods de 30 KB, uma máquina c4d-standard-96 do Google Cloud e clientes em Protobuf. É um cenário pesado, bem diferente de um cluster pequeno. Com JSON também há ganho, mas a redução de memória em watch foi menor: cerca de 44%.',
+          'O próprio artigo lembra que ainda há o que melhorar: uma mudança pequena continua exigindo decodificar e codificar o objeto inteiro. Evitar isso é um dos próximos passos do projeto.',
+        ],
+      },
+      {
+        heading: 'O que fazer na prática',
+        paragraphs: [
+          'O artigo não pede configuração especial: a melhoria vem com a atualização para a v1.38. Em um serviço gerenciado, como o AKS, é preciso esperar que o provedor ofereça a versão.',
+          'Para medir o efeito no seu cluster, uma ideia é comparar, antes e depois, o que o próprio teste acompanhou: CPU e alocação de memória do API Server, atraso do cache de watch e conexões de watch encerradas. A ideia vale também para APIs em .NET, que têm coletor de lixo: antes de acrescentar servidores, vale medir quanta memória cada requisição aloca.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/29/kubernetes-v1-38-api-server-write-throughput/',
+    },
+  },
   {
     id: 'pgbadger-14',
     title: 'pgBadger 14: relatórios de log do PostgreSQL com pgAudit, histórico de consultas e mais velocidade',
