@@ -35,9 +35,188 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
-export const LAST_REVIEWED_AT = '2026-12-31';
+export const LAST_REVIEWED_AT = '2027-01-02';
 
 export const NEWS_ITEMS: NewsItem[] = [
+  {
+    id: 'postgresql-credcheck-6-1-security-release',
+    title: 'credcheck 6.1: extensão de senhas do PostgreSQL corrige falhas de segurança e pede atualização',
+    category: 'Dados & Infraestrutura',
+    topics: ['PostgreSQL'],
+    publishedAt: '2027-01-01',
+    summary: [
+      'O credcheck, extensão que aplica regras de senha no PostgreSQL, ganhou a versão 6.1. O anúncio, publicado no site do PostgreSQL em 1º de janeiro de 2027, trata a versão principalmente como uma correção de segurança e pede que todos atualizem.',
+      'Uma das falhas permitia que um usuário sem privilégios descobrisse a senha de qualquer papel do banco. Quem não usa essa extensão não é afetado: o problema não está no PostgreSQL em si.',
+    ],
+    highlights: [
+      'Com a política de reuso de senha ligada, um usuário comum podia descobrir a senha de outros papéis.',
+      'Era possível escapar da troca obrigatória de senha no primeiro login e ler dados.',
+      'O gatilho opcional de aviso de expiração, no PostgreSQL 17 ou superior, permitia executar código como superusuário.',
+      'Em alguns casos, senhas apareciam em texto puro no log do servidor.',
+      'Atualizar exige reiniciar o PostgreSQL e rodar ALTER EXTENSION credcheck UPDATE em cada banco.',
+    ],
+    article: [
+      {
+        heading: 'O que é o credcheck',
+        paragraphs: [
+          'É uma extensão open source mantida pela HexaCluster. Ela acrescenta ao PostgreSQL regras para usuários e senhas, como impedir o reuso de senhas antigas, exigir validade e bloquear quem erra o login muitas vezes.',
+          'Por ser instalada à parte, ela só existe nos servidores em que alguém decidiu usá-la. Para conferir, consulte a tabela pg_extension em cada banco e veja se credcheck aparece em shared_preload_libraries.',
+        ],
+      },
+      {
+        heading: 'A falha que revelava senhas',
+        paragraphs: [
+          'A política de reuso compara a senha nova com as anteriores. O problema era a ordem: essa comparação acontecia antes de verificar se a pessoa tinha permissão para mudar aquela senha. Pela mensagem de erro, dava para saber se o palpite estava certo.',
+          'Na prática, um usuário comum podia testar senhas de qualquer papel. Essas tentativas também não entravam na contagem de credcheck.max_auth_failure, o limite que bloqueia quem erra demais.',
+        ],
+      },
+      {
+        heading: 'As outras três correções de segurança',
+        paragraphs: [
+          'A primeira envolve a troca obrigatória de senha: por um caminho alternativo do protocolo, chamado fastpath, o papel conseguia ler dados sem trocar a senha. A segunda está no gatilho opcional que avisa sobre a expiração. Sua função roda com privilégios elevados e não fixava o search_path, então quem podia criar objetos em um schema conseguia executar código como superusuário.',
+          'A terceira é a exposição de senhas no log, mesmo com credcheck.no_password_logging. Acontecia com standard_conforming_strings desligado, no contexto de erros em PL/pgSQL e na opção sslpassword de conexões com servidores externos. Agora esses casos são mascarados.',
+        ],
+      },
+      {
+        heading: 'O que há de novo',
+        paragraphs: [
+          'A versão permite negar logins em certos dias da semana ou horários. Também traz credcheck.whitelist_password_valid, que dispensa alguns papéis da regra de validade sem abrir mão das demais verificações.',
+          'O histórico de senhas passou a respeitar transações: criar, alterar, renomear ou remover um papel só muda o histórico quando a transação é confirmada.',
+        ],
+      },
+      {
+        heading: 'Como atualizar',
+        paragraphs: [
+          'Depois de instalar a nova versão, reinicie o PostgreSQL para recarregar a biblioteca e rode ALTER EXTENSION credcheck UPDATE em cada banco que a usa. Com réplicas, atualize primeiro as standbys e depois o servidor primário. A extensão funciona do PostgreSQL 12 ao 19.',
+          'Quem usa o gatilho de aviso tem um passo a mais, em cada banco onde ele foi instalado: ALTER FUNCTION warning_valid_until() SET search_path = pg_catalog, pg_temp. Sem isso, atualizar a extensão não basta para essa falha.',
+          'Como cuidado adicional, vale procurar senhas em logs antigos, inclusive em cópias enviadas a ferramentas de observabilidade, e trocar as que tiverem sido expostas. Essa recomendação é nossa, não do anúncio.',
+        ],
+      },
+    ],
+    source: {
+      name: 'PostgreSQL News (anúncio do credcheck)',
+      url: 'https://www.postgresql.org/about/news/credcheck-v61-has-been-released-3511/',
+    },
+  },
+  {
+    id: 'kubernetes-v1-38-node-drain-progress-alpha',
+    title: 'Kubernetes v1.38: o kubectl drain passa a informar se o nó está sendo esvaziado (alpha)',
+    category: 'Dados & Infraestrutura',
+    topics: ['Kubernetes'],
+    publishedAt: '2026-12-31',
+    summary: [
+      'Na versão 1.38, o kubectl drain pode registrar no próprio nó que o esvaziamento começou, terminou ou falhou. Assim, outras ferramentas conseguem acompanhar a operação sem depender do terminal de quem rodou o comando.',
+      'O recurso está em alpha, vem desligado e é ativado por uma variável de ambiente. Ele só informa: nenhum componente central do Kubernetes muda de comportamento por causa disso.',
+    ],
+    highlights: [
+      'Duas condições aparecem no nó: DrainInProgress e Drained.',
+      'Para ativar, use KUBECTL_DRAIN_NODE_CONDITIONS=true com o kubectl v1.38 ou superior.',
+      'Drained=True não garante que o nó esteja sem Pods nem que possa ser desligado.',
+      'É preciso ter permissão de patch em nodes/status, separada da permissão para isolar o nó.',
+      'Se o kubectl for interrompido de forma brusca, DrainInProgress=True pode ficar desatualizado.',
+    ],
+    article: [
+      {
+        heading: 'O que é esvaziar um nó',
+        paragraphs: [
+          'Antes de atualizar ou desligar uma máquina do cluster, é comum rodar kubectl drain. O comando impede que novos Pods sejam agendados ali e retira os que estão rodando, para que sejam recriados em outros nós.',
+          'Até aqui, o andamento ficava visível só para quem executou o comando. Outra ferramenta via que o nó não aceitava novos Pods, mas não sabia se havia um drain em curso, concluído ou que tinha falhado.',
+        ],
+      },
+      {
+        heading: 'Duas condições no nó',
+        paragraphs: [
+          'Quando o comando começa, DrainInProgress fica True e Drained fica False. Quando os critérios são atendidos, os valores se invertem. Se o drain falha ou estoura o tempo, as duas ficam False.',
+          'Cada mudança traz um motivo, como KubectlDrainStarted, KubectlDrainCompleted ou KubectlDrainFailed. É esse motivo que diferencia um drain que falhou de um nó devolvido ao uso, já que nos dois casos as condições ficam False.',
+        ],
+      },
+      {
+        heading: 'Como experimentar',
+        paragraphs: [
+          'Com o kubectl v1.38 ou superior, rode KUBECTL_DRAIN_NODE_CONDITIONS=true kubectl drain seguido do nome do nó. Para ver o resultado, kubectl describe node mostra as condições.',
+          'Ao devolver o nó ao uso, repita a variável no kubectl uncordon: é isso que limpa as duas condições. A conta usada precisa de permissão de patch em nodes/status. Se a atualização do status falhar, o kubectl mostra um aviso, mas o resultado do drain não muda.',
+          'A documentação de referência também cita o feature gate NodeLifecycleConditions, que precisa ser ativado nos componentes relevantes do cluster para usar as condições de ciclo de vida do nó. Confira esse ponto antes do teste.',
+        ],
+      },
+      {
+        heading: 'O que Drained não quer dizer',
+        paragraphs: [
+          'Drained=True significa apenas que os critérios daquela execução foram cumpridos. Opções diferentes do comando selecionam Pods diferentes, então ainda pode haver Pods no nó, e outra ferramenta de drain poderia escolher outro conjunto.',
+          'Por isso, uma automação não deve desligar a máquina olhando só para essa condição. Também vale conferir os horários: se o kubectl ou a máquina que o executava cair no meio do caminho, DrainInProgress=True pode permanecer até que um administrador corrija.',
+        ],
+      },
+      {
+        heading: 'O que isso muda na prática',
+        paragraphs: [
+          'Por enquanto, o ganho é de visibilidade: painéis e alertas podem mostrar que um nó está em manutenção, em vez de tratar a queda de Pods como incidente. Programas que usam a biblioteca de drain do kubectl não publicam as condições sozinhos; precisam configurar o ConditionReporter.',
+          'O trabalho faz parte da KEP-5683, que define também condições para manutenção planejada, manutenção em andamento e desligamento gradual. Como está em alpha, o recurso pode mudar e é mais indicado para ambientes de teste.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Blog do Kubernetes',
+      url: 'https://kubernetes.io/blog/2026/12/31/kubernetes-v1-38-kubectl-drain-node-conditions/',
+    },
+  },
+  {
+    id: 'claude-code-advisor-turns-off-january-2027',
+    title: 'Claude Code: o advisor experimental será desligado a partir de 5 de janeiro',
+    category: 'Inteligência Artificial',
+    topics: ['Claude Code', 'Agentes de IA', 'Desenvolvimento assistido por IA'],
+    publishedAt: '2026-12-21',
+    summary: [
+      'A Anthropic vai desligar o advisor do Claude Code, recurso experimental em que o modelo principal consulta um segundo modelo durante a tarefa. Para assinaturas do Claude e contas do Anthropic Console, a data é 5 de janeiro de 2027 (UTC).',
+      'O motivo informado é que os modelos evoluíram e a maioria das tarefas não precisa mais dessa segunda opinião. Quem depende do recurso pode mantê-lo, por enquanto, com uma variável de ambiente.',
+    ],
+    highlights: [
+      'O desligamento vale para o Claude Code no terminal, no Claude Desktop e no VS Code.',
+      'Organizações Enterprise cobradas pelo AWS Marketplace têm até 20 de janeiro de 2027.',
+      'Para manter: CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR=1, no Claude Code 2.1.353 ou superior.',
+      'A recomendação oficial é escolher um único modelo forte com /model.',
+      'Subagentes com um modelo mais forte continuam sendo uma alternativa para pedir uma segunda opinião.',
+    ],
+    article: [
+      {
+        heading: 'O que o advisor faz',
+        paragraphs: [
+          'O advisor junta dois modelos na mesma sessão. O principal executa o trabalho e, em momentos decisivos, consulta outro, geralmente mais forte: antes de escolher um caminho, quando um erro se repete ou antes de dar a tarefa como concluída.',
+          'O conselheiro recebe a conversa inteira, com os resultados das ferramentas, e devolve uma orientação. A ideia era usar um modelo mais rápido no dia a dia e recorrer ao mais capaz só quando fizesse diferença.',
+        ],
+      },
+      {
+        heading: 'Quando ele será desligado',
+        paragraphs: [
+          'A data depende de como você acessa o Claude Code. Para assinaturas e contas do Anthropic Console, é 5 de janeiro de 2027. Para organizações Enterprise cobradas pelo AWS Marketplace, 20 de janeiro.',
+          'O dia 20 vale também para o Claude Platform on AWS e para os modelos Claude no Google Cloud administrados pela Anthropic, a partir da versão 2.1.353 do Claude Code. Todas as datas estão em UTC.',
+        ],
+      },
+      {
+        heading: 'Como saber se você usa',
+        paragraphs: [
+          'O recurso é opcional. Procure advisorModel no arquivo de configurações do Claude Code e a opção --advisor em scripts. Rodar /advisor sem argumentos abre a seleção do modelo conselheiro.',
+          'Se nada disso aparece no seu ambiente, não há o que fazer. Para desligar antes da data, use /advisor off.',
+        ],
+      },
+      {
+        heading: 'Como manter por mais um tempo',
+        paragraphs: [
+          'Defina a variável CLAUDE_CODE_ENABLE_DEPRECATED_ADVISOR com o valor 1 e reinicie o Claude Code, na versão 2.1.353 ou superior. O recurso está marcado como obsoleto, então trate isso como uma ponte, não como solução definitiva.',
+          'As consultas têm custo: conforme o plano e o modelo escolhido, contam nos limites de uso da assinatura ou são cobradas à parte.',
+        ],
+      },
+      {
+        heading: 'O que usar no lugar',
+        paragraphs: [
+          'O caminho recomendado é trabalhar com um só modelo forte, escolhido com /model. Para uma revisão independente, peça ao Claude que use um subagente com um modelo mais capaz. A diferença é que o subagente cuida de uma parte inteira do trabalho, enquanto o advisor só opinava em pontos específicos.',
+          'Há ainda o opusplan, que usa o Opus no modo de planejamento e passa para o Sonnet na execução. Em times, vale avisar quem mantém scripts e configurações compartilhadas antes da mudança.',
+        ],
+      },
+    ],
+    source: {
+      name: 'Claude Changelog (Anthropic)',
+      url: 'https://claude.com/changelog/claude-code-advisor-turns-off-by-default',
+    },
+  },
   {
     id: 'kubernetes-v1-38-api-server-write-throughput',
     title: 'Kubernetes v1.38: API Server aguenta mais escritas gastando menos memória e CPU',
